@@ -11,4 +11,6 @@ export const config = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
+  // Conexión a PostgreSQL (Neon). Cada entorno usa su propia rama de base de datos.
+  databaseUrl: process.env.DATABASE_URL,
 }
