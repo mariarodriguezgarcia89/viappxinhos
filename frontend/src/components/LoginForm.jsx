@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CampoFormulario from './CampoFormulario.jsx'
 
 function LoginForm() {
   const [email, setEmail] = useState('')
@@ -15,24 +16,22 @@ function LoginForm() {
     <form onSubmit={handleSubmit}>
       <h2>Iniciar sesión</h2>
 
-      <label htmlFor="email">Email</label>
-      <input
+      <CampoFormulario
         id="email"
-        type="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
+        etiqueta="Email"
+        tipo="email"
+        valor={email}
+        onChange={setEmail}
         autoComplete="email"
-        required
       />
 
-      <label htmlFor="password">Contraseña</label>
-      <input
+      <CampoFormulario
         id="password"
-        type="password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
+        etiqueta="Contraseña"
+        tipo="password"
+        valor={password}
+        onChange={setPassword}
         autoComplete="current-password"
-        required
       />
 
       <button type="submit">Entrar</button>
