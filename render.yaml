@@ -1,0 +1,23 @@
+# Blueprint de Render para la API (plan gratuito).
+# Los valores con sync: false se rellenan en el panel de Render, nunca aquí.
+services:
+  - type: web
+    name: viappxinhos-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
