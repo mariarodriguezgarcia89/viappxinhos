@@ -150,3 +150,6 @@ vite.config.ts.timestamp-*
 
 # Instrucciones locales para Claude Code
 CLAUDE.md
+
+# Vercel CLI
+.vercel

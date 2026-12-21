@@ -1,0 +1,9 @@
+# Lo que la CLI de Vercel no debe subir: solo hace falta frontend/
+backend
+docs
+CLAUDE.md
+.env
+.env.*
+!.env.example
+node_modules
+dist
