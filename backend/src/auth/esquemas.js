@@ -32,7 +32,7 @@ const pieza = z
 
 export const PARTES_AVATAR = [
   'piel', 'pelo', 'colorPelo', 'barba', 'gafas', 'colorGafas', 'ropa', 'colorRopa',
-  'abajo', 'colorAbajo', 'cabeza', 'colorCabeza', 'equipaje', 'colorEquipaje',
+  'cabeza', 'colorCabeza', 'equipaje', 'colorEquipaje',
 ]
 
 export const esquemaAvatar = z.strictObject(

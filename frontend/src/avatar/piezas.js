@@ -1,11 +1,14 @@
 // El personaje por piezas: qué se puede elegir y cómo se dibuja.
-// Cada pieza es una capa de filas de 12 letras: cada letra es un color y el punto,
-// transparente. Al dibujar, cada capa se amplía x3 redondeando las esquinas y se le
-// añaden detalles finos ('fino', ya en la rejilla grande de 36 x 63), contorno y sombras.
-// Para añadir un peinado o una prenda basta con una entrada más en su lista (el
-// servidor no las conoce una a una).
+// Es un retrato en pixel art. Cada pieza es una función que recibe los colores y devuelve
+// formas vectoriales (ver lienzo.js); al final se pasa todo junto a píxeles.
+// El dibujo mide 200 de ancho, con el centro de la cara en x = 100. Para añadir un peinado
+// o una prenda basta con una entrada más en su lista (el servidor no las conoce una a una).
+
+import { contornear, pintar, trazos } from './lienzo.js'
 
 const TINTA = '#12332e'
+const OSCURO = '#1f2b2a'
+const CREMA = '#f4f3e4'
 
 /* ---------- Colores ---------- */
 
@@ -46,423 +49,396 @@ const COLORES = {
   granate: { nombre: 'Granate', color: '#8a3f46' },
 }
 
+/* ---------- Ayudas para dibujar ---------- */
+
+const canales = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+
+// Mezcla dos colores: 0 deja el primero, 1 deja el segundo.
+function mezclar(color, otro, cuanto) {
+  const destino = canales(otro)
+  const mezcla = canales(color).map((v, i) => Math.round(v + (destino[i] - v) * cuanto))
+  return `#${mezcla.map((v) => v.toString(16).padStart(2, '0')).join('')}`
+}
+
+const ovalo = (x, y, rx, ry = rx) => {
+  const [a, b] = [rx * 0.55, ry * 0.55]
+  return (
+    `M${x - rx} ${y}C${x - rx} ${y - b} ${x - a} ${y - ry} ${x} ${y - ry}C${x + a} ${y - ry} ${x + rx} ${y - b} ${x + rx} ${y}` +
+    `C${x + rx} ${y + b} ${x + a} ${y + ry} ${x} ${y + ry}C${x - a} ${y + ry} ${x - rx} ${y + b} ${x - rx} ${y}Z`
+  )
+}
+const caja = (x, y, ancho, alto) => `M${x} ${y}H${x + ancho}V${y + alto}H${x}Z`
+
+// El mismo trazo en el otro lado de la cara. Solo para trazos sin H ni V.
+const reflejo = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${200 - x} ${y}`)
+const par = (forma) => [forma, { ...forma, d: reflejo(forma.d) }]
+
 /* ---------- Cuerpo ---------- */
 
-// Las piezas con 'fino' van en la rejilla grande: [x, y, ancho, alto, letra].
-// Repite lo mismo en el lado derecho (la rejilla tiene 36 columnas).
-const espejo = (lista) => lista.flatMap(([x, y, an, al, l]) => [
-  [x, y, an, al, l],
-  [36 - x - an, y, an, al, l],
-])
+const HOMBROS = 'M12 224C14 190 46 176 80 164Q100 186 120 164C154 176 186 190 188 224Z'
 
-// s piel · q piel en sombra · t parte de arriba · e costuras
-const TRONCO = {
-  fino: [
-    [14, 38, 8, 5, 'q'],
-    [12, 41, 12, 1, 't'],
-    [10, 42, 16, 1, 't'],
-    [9, 43, 18, 12, 't'],
-    ...espejo([
-      [6, 43, 3, 1, 't'],
-      [5, 44, 4, 6, 't'],
-      [5, 50, 4, 4, 's'],
-      [9, 45, 1, 8, 'e'],
-    ]),
-    [15, 41, 6, 1, 'q'],
-    [16, 42, 4, 1, 'q'],
-  ],
-}
+const cuello = (p) => [
+  { d: 'M84 128L84 172Q100 186 116 172L116 128Z', c: p.pielSombra },
+  { d: 'M84 128L84 146C94 154 106 154 116 146L116 128Z', c: p.pielOscura },
+]
 
-// k contorno
-const CABEZA = {
-  y: 0,
-  filas: [
-    '...kkkkkk...',
-    '..kssssssk..',
-    '.kssssssssk.',
-    '.kssssssssk.',
-    '.kssssssssk.',
-    '.kssssssssk.',
-    '.kssssssssk.',
-    '.kssssssssk.',
-    '.kssssssssk.',
-    '..kssssssk..',
-  ],
-}
+// Mangas y sombra del lado izquierdo, iguales en toda la ropa.
+const pliegues = (p, c = p.ropa) => [
+  { d: 'M10 224C12 196 30 184 52 175C42 192 40 206 42 224Z', c: p.ropaSombra, sobre: [c] },
+  ...par({ d: 'M46 200L44 224', c: p.ropaOscura, g: 2.6 }),
+]
+
+const cara = (p) => [
+  { d: ovalo(65, 99, 7, 10), c: p.pielSombra },
+  { d: ovalo(135, 99, 7, 10), c: p.piel },
+  { d: 'M136 95C139 97 139 102 136 104', c: p.pielSombra, g: 2.4 },
+  { d: 'M66 84C66 36 134 36 134 84L134 100C134 127 117 143 100 143C83 143 66 127 66 100Z', c: p.piel },
+  { d: 'M66 84C66 64 74 54 86 50C76 70 76 114 96 143C80 141 66 125 66 100Z', c: p.pielMedia },
+  { d: 'M100 94C100 101 96 105 102 107', c: p.pielOscura, g: 2.4 },
+  { d: 'M88 120Q100 130 112 120', c: p.boca, g: 3 },
+]
+
+const ojos = (p, cerrados) =>
+  [84, 116].flatMap((x) =>
+    cerrados
+      ? [{ d: caja(x - 4, 96, 8, 2), c: p.cejaOscura }]
+      : [
+          { d: caja(x - 4, 90, 8, 2), c: p.cejaOscura },
+          { d: caja(x - 6, 94, 12, 4), c: p.blancoOjo },
+          { d: caja(x - 4, 92, 8, 8), c: OSCURO },
+          { d: caja(x, 92, 2, 2), c: '#ffffff' },
+          { d: `${caja(x - 4, 98, 2, 2)}${caja(x + 2, 98, 2, 2)}`, c: p.piel },
+        ],
+  )
+const cejas = (p) => [
+  { d: 'M75 84Q83 79 91 82', c: p.ceja, g: 3.6 },
+  { d: 'M109 82Q117 79 125 84', c: p.ceja, g: 3.6 },
+]
+
 /* ---------- Piezas ---------- */
 
-// h pelo · l reflejos
+// Peinados: 'detras' va por detrás del cuerpo y 'delante', encima de la cara.
+const RECOGIDO = 'M64 92C56 50 76 36 100 36C124 36 144 50 136 92L133 92C132 74 120 62 100 60C80 62 68 74 67 92Z'
+const RAYA = 'M60 100C54 56 76 35 100 35C124 35 146 56 140 100C138 84 131 75 120 69C110 65 103 60 100 53C97 60 90 65 80 69C69 75 62 84 60 100Z'
+const FLEQUILLO = 'M60 98C54 56 76 35 104 36C136 38 146 66 140 98C136 82 126 70 110 60C100 74 80 80 68 82C64 86 62 92 60 98Z'
+
+const RIZOS = [
+  [62, 92, 9], [138, 90, 9], [60, 78, 11], [140, 76, 11], [62, 62, 12], [138, 60, 12], [72, 48, 13],
+  [128, 46, 13], [87, 39, 13], [104, 36, 13], [118, 40, 12], [80, 60, 12], [97, 55, 13], [115, 57, 12],
+  [128, 66, 9], [71, 72, 9],
+]
+
 const PELOS = {
   corto: {
     nombre: 'Corto',
-    capa: { y: 0, filas: ['...kkkkkk...', '..khhhhhhk..', '.khhllhhhhk.', '.khhhhhhhhk.', '.khh....hhk.', '.kh......hk.'] },
+    delante: (p) => [
+      { d: 'M62 94C55 52 72 33 104 34C134 35 146 54 138 94L134 94C134 80 131 73 125 67C108 71 88 69 78 61C71 68 67 80 66 94Z', c: p.pelo },
+      { d: 'M78 61C88 69 108 71 125 67C112 66 94 62 88 52C84 54 80 57 78 61Z', c: p.peloSombra },
+      { d: 'M92 44C104 41 116 43 125 50M104 53C112 53 120 55 126 60', c: p.peloLuz, g: 2.6 },
+    ],
   },
   rapado: {
     nombre: 'Muy corto',
-    capa: { y: 0, filas: ['...kkkkkk...', '..khhhhhhk..', '.khhhhhhhhk.', '.kh......hk.'] },
+    delante: (p) => [
+      { d: 'M64 88C60 52 76 41 100 41C124 41 140 52 136 88L133 88C132 74 127 67 118 65C106 62 94 62 82 65C73 67 68 74 67 88Z', c: p.peloRapado },
+      { d: 'M84 48C94 45 106 45 116 48', c: p.pelo, g: 2.4 },
+    ],
   },
   punta: {
     nombre: 'De punta',
-    capa: {
-      y: -1,
-      filas: ['...k..k.k...', '..khkkhkhk..', '..khhhhhhk..', '.khhlhhlhhk.', '.khhhhhhhhk.', '.kh.h..h.hk.'],
-    },
+    delante: (p) => [
+      { d: 'M63 92C58 74 58 62 60 48L69 54L71 36L83 44L90 26L101 40L113 25L118 43L131 34L130 52L141 50C143 64 142 78 137 92L133 92C133 78 129 70 123 66L114 74L106 63L96 74L87 62L77 72C70 76 68 82 67 92Z', c: p.pelo },
+      { d: 'M77 50L82 60M92 38L95 52M112 38L110 52M126 47L122 58', c: p.peloLuz, g: 2.6 },
+    ],
   },
   rizado: {
     nombre: 'Rizado',
-    capa: {
-      y: -1,
-      filas: [
-        '...kkkkkk...',
-        '.kkhhhhhhkk.',
-        'khhlhhhlhhhk',
-        'khhhhlhhhhhk',
-        'khlhhhhhhlhk',
-        'khhh....hhhk',
-        'khh......hhk',
-        'khh......hhk',
-        '.kh......hk.',
-      ],
-    },
+    delante: (p) => [
+      { d: 'M62 92C54 50 76 36 100 36C124 36 146 50 138 92C136 76 122 66 100 64C78 66 64 76 62 92Z', c: p.pelo },
+      ...RIZOS.map(([x, y, r]) => ({ d: ovalo(x, y, r), c: p.pelo })),
+      ...RIZOS.filter(([, , r]) => r > 10).flatMap(([x, y]) => [
+        { d: `M${x - 6} ${y + 1}C${x - 6} ${y - 5} ${x} ${y - 7} ${x + 4} ${y - 4}`, c: p.peloLuz, g: 2.4 },
+        { d: `M${x + 7} ${y + 1}C${x + 6} ${y + 6} ${x + 1} ${y + 8} ${x - 3} ${y + 7}`, c: p.peloSombra, g: 2.4 },
+      ]),
+    ],
   },
   melena: {
     nombre: 'Media melena',
-    capa: {
-      y: 0,
-      filas: [
-        '...kkkkkk...',
-        '..khhllhhk..',
-        '.khlhhhhlhk.',
-        '.khhhhhhhhk.',
-        '.khhhhh..hk.',
-        '.khhh....hk.',
-        '.kh......hk.',
-        '.kl......hk.',
-        '.kh......lk.',
-        '.khk....khk.',
-        '.kkk....kkk.',
-      ],
-    },
+    detras: (p) => [{ d: 'M100 34C56 32 50 62 51 92C52 112 48 126 52 142C62 152 76 150 84 144L116 144C124 150 138 152 148 142C152 126 148 112 149 92C150 62 144 32 100 34Z', c: p.peloSombra }],
+    delante: (p) => [
+      { d: FLEQUILLO, c: p.pelo },
+      ...par({ d: 'M61 84C54 100 60 122 54 140C58 146 66 146 70 142C68 126 64 110 66 88Z', c: p.pelo }),
+      { d: 'M76 56C86 45 102 42 116 47M126 58C132 65 135 73 136 82', c: p.peloLuz, g: 2.6 },
+    ],
   },
   largo: {
     nombre: 'Largo',
-    capa: {
-      y: 0,
-      filas: [
-        '...kkkkkk...',
-        '..khhllhhk..',
-        '.khlhhhhlhk.',
-        '.khhhhhhhhk.',
-        '.khh.hh.hhk.',
-        '.kh......hk.',
-        '.kh......lk.',
-        '.kl......hk.',
-        '.kh......hk.',
-        '.khk....klk.',
-        'khl......hhk', // cae por los hombros
-        'khh......lhk',
-        '.kh......hk.',
-      ],
-    },
+    detras: (p) => [
+      { d: 'M100 32C56 30 48 64 51 96C53 122 38 136 43 166C49 190 72 188 84 174L116 174C128 188 151 190 157 166C162 136 147 122 149 96C152 64 144 30 100 32Z', c: p.peloSombra },
+      ...par({ d: 'M54 122C54 138 48 148 52 168M64 146C64 156 62 164 66 174', c: p.peloOscuro, g: 2.4 }),
+    ],
+    delante: (p) => [
+      { d: FLEQUILLO, c: p.pelo },
+      ...par({ d: 'M61 84C52 108 62 122 54 138C60 136 66 128 66 112Z', c: p.pelo }),
+      { d: 'M76 56C86 45 102 42 116 47M126 58C132 65 135 73 136 82', c: p.peloLuz, g: 2.6 },
+    ],
   },
   trenzas: {
     nombre: 'Trenzas',
-    capa: {
-      y: 0,
-      filas: [
-        '...kkkkkk...',
-        '..khhllhhk..',
-        '.khlhllhlhk.',
-        '.khhh..hhhk.',
-        '.khh....hhk.',
-        '.kh......hk.',
-        '.kh......hk.',
-        '.kh......hk.',
-        '.kl......lk.',
-        '.khk....khk.',
-        '.kl......lk.',
-        '.kh......hk.',
-        '.kk......kk.',
-      ],
-    },
+    detras: (p) => [{ d: 'M100 34C58 32 52 62 54 96C54 116 54 124 58 132L142 132C146 124 146 116 146 96C148 62 142 32 100 34Z', c: p.peloSombra }],
+    delante: (p) => [
+      { d: RAYA, c: p.pelo },
+      { d: 'M100 37L100 52', c: p.peloOscuro, g: 2.2 },
+      ...par({ d: 'M74 60C80 50 87 46 93 44', c: p.peloLuz, g: 2.6 }),
+      ...[118, 133, 148, 163, 178].flatMap((y) => par({ d: ovalo(57, y, 9 - (y - 118) / 30, 9), c: p.pelo })),
+      ...[126, 141, 156, 171].flatMap((y) => par({ d: `M49 ${y - 3}L57 ${y + 1}L65 ${y - 3}`, c: p.peloOscuro, g: 2.2 })),
+      ...par({ d: 'M51 186L63 186', c: p.detalle, g: 4.4 }),
+      ...par({ d: 'M53 189L61 189L59 202L55 202Z', c: p.pelo }),
+    ],
   },
   mono: {
     nombre: 'Moño',
-    capa: {
-      y: -3,
-      filas: [
-        '....kkkk....',
-        '...khhhhk...',
-        '...khlhhk...',
-        '...kkkkkk...',
-        '..khhllhhk..',
-        '.khhhhhhhhk.',
-        '.khhhhhhhhk.',
-        '.khh....hhk.',
-        '.kh......hk.',
-      ],
-    },
+    detras: (p) => [
+      { d: ovalo(100, 23, 18, 16), c: p.pelo },
+      { d: 'M88 26C90 16 102 12 110 18M94 34C104 34 112 28 113 22', c: p.peloSombra, g: 2.6 },
+    ],
+    delante: (p) => [
+      { d: RECOGIDO, c: p.pelo },
+      { d: 'M86 37Q100 42 114 37', c: p.peloOscuro, g: 3 },
+      { d: 'M72 74C74 60 82 50 92 45M128 74C126 60 118 50 108 45', c: p.peloSombra, g: 2.4 },
+      { d: 'M80 56C85 50 90 47 96 46', c: p.peloLuz, g: 2.6 },
+    ],
   },
   monitos: {
     nombre: 'Dos moñitos',
-    capa: {
-      y: -2,
-      filas: [
-        '..kk....kk..',
-        '.khhk..khhk.',
-        '.khhkkkkhhk.',
-        '..khhhhhhk..',
-        '.khhllhhhhk.',
-        '.khhhhhhhhk.',
-        '.khh....hhk.',
-        '.kh......hk.',
-      ],
-    },
+    detras: (p) => [
+      ...par({ d: ovalo(66, 38, 16, 15), c: p.pelo }),
+      ...par({ d: 'M57 42C56 32 64 27 72 31', c: p.peloSombra, g: 2.6 }),
+    ],
+    delante: (p) => [
+      { d: RAYA, c: p.pelo },
+      { d: 'M100 37L100 52', c: p.peloOscuro, g: 2.2 },
+      ...par({ d: 'M70 53C74 47 78 44 82 42', c: p.peloOscuro, g: 2.6 }),
+      ...par({ d: 'M76 62C82 54 88 50 94 48', c: p.peloLuz, g: 2.6 }),
+    ],
   },
-  calvo: { nombre: 'Sin pelo' },
+  calvo: { nombre: 'Sin pelo', delante: (p) => [{ d: 'M108 54C116 56 122 61 125 68', c: p.pielLuz, g: 3 }] },
 }
 
 const BARBAS = {
-  ninguna: { nombre: 'Sin barba' },
-  bigote: { nombre: 'Bigote', capa: { fino: [[14, 31, 8, 1, 'h'], [13, 32, 10, 1, 'h'], [12, 33, 3, 1, 'h'], [21, 33, 3, 1, 'h']] } },
-  perilla: { nombre: 'Perilla', capa: { y: 9, filas: ['....hhhh....', '....khhk....'] } },
-  barba: { nombre: 'Barba', capa: { y: 7, filas: ['..h......h..', '..hhhhhhhh..', '..khhhhhhk..', '..kkhhhhkk..'], fino: [[15, 33, 6, 1, 'b'], [16, 34, 4, 1, 'b']] } },
+  ninguna: { nombre: 'Sin barba', formas: () => [] },
+  bigote: {
+    nombre: 'Bigote',
+    formas: (p) => [{ d: 'M80 119C84 111 95 108 100 112C105 108 116 111 120 119C113 121 106 119 100 116C94 119 87 121 80 119Z', c: p.pelo }],
+  },
+  perilla: {
+    nombre: 'Perilla',
+    formas: (p) => [
+      { d: 'M88 129C95 133 105 133 112 129C115 141 109 149 100 149C91 149 85 141 88 129Z', c: p.pelo },
+      { d: 'M95 138L97 145M104 138L103 145', c: p.peloSombra, g: 2.2 },
+    ],
+  },
+  barba: {
+    nombre: 'Barba',
+    formas: (p) => [
+      { d: 'M64 90C62 130 79 152 100 152C121 152 138 130 136 90C132 106 124 113 113 112C106 108 94 108 87 112C76 113 68 106 64 90Z', c: p.pelo },
+      { d: 'M66 104C66 130 82 150 98 152C84 144 74 126 74 110Z', c: p.peloSombra },
+      { d: 'M88 121Q100 131 112 121Q100 124 88 121Z', c: p.boca },
+      { d: 'M112 138C118 134 122 128 124 122', c: p.peloLuz, g: 2.4 },
+    ],
+  },
 }
 
-// Detalles finos: [x, y, ancho, alto, letra] en la rejilla grande.
-// g montura · w brillo · o casi negro
 const PATILLAS = [
-  [6, 27, 3, 1, 'g'],
-  [27, 27, 3, 1, 'g'],
+  { d: 'M70 94L63 91M130 94L137 91', g: 2.6 },
+  { d: 'M96 94Q100 91 104 94', g: 2.6 },
 ]
+const montura = (p, formas) => formas.map((forma) => ({ c: p.gafas, ...forma }))
+const LENTE = 'M69 85H97V97C97 107 90 110 84 110C75 110 69 105 69 95Z'
+const LENTE_DERECHA = 'M131 85H103V97C103 107 110 110 116 110C125 110 131 105 131 95Z'
+
 const GAFAS = {
-  ninguna: { nombre: 'Sin gafas' },
+  ninguna: { nombre: 'Sin gafas', formas: () => [] },
   redondas: {
     nombre: 'Redondas',
-    fino: [
-      ...PATILLAS,
-      ...[9, 19].flatMap((x) => [
-        [x + 2, 23, 4, 1, 'g'],
-        [x + 1, 24, 1, 1, 'g'],
-        [x + 6, 24, 1, 1, 'g'],
-        [x, 25, 1, 5, 'g'],
-        [x + 7, 25, 1, 5, 'g'],
-        [x + 1, 30, 1, 1, 'g'],
-        [x + 6, 30, 1, 1, 'g'],
-        [x + 2, 31, 4, 1, 'g'],
-        [x + 5, 25, 1, 1, 'w'],
-      ]),
-      [17, 26, 2, 1, 'g'],
-    ],
+    formas: (p) => montura(p, [...PATILLAS, { d: ovalo(83, 96, 13), g: 2.8 }, { d: ovalo(117, 96, 13), g: 2.8 }]),
   },
   cuadradas: {
     nombre: 'Cuadradas',
-    fino: [
-      ...PATILLAS,
-      ...[9, 19].flatMap((x) => [
-        [x, 23, 8, 2, 'g'],
-        [x, 25, 1, 5, 'g'],
-        [x + 7, 25, 1, 5, 'g'],
-        [x + 1, 30, 6, 1, 'g'],
-        [x + 5, 25, 1, 1, 'w'],
+    formas: (p) =>
+      montura(p, [
+        ...PATILLAS,
+        { d: 'M71 87H95V106H71ZM105 87H129V106H105Z', g: 2.8 },
+        { d: 'M70 86H96M104 86H130', g: 4.4 },
       ]),
-      [17, 24, 2, 1, 'g'],
-    ],
   },
   sol: {
     nombre: 'De sol',
-    fino: [
-      ...PATILLAS,
-      [9, 23, 18, 2, 'g'],
-      ...[9, 19].flatMap((x) => [
-        [x, 25, 8, 4, 'g'],
-        [x + 1, 29, 6, 2, 'g'],
-        [x + 1, 25, 6, 4, 'o'],
-        [x + 2, 29, 4, 1, 'o'],
-        [x + 2, 25, 1, 2, 'w'],
-        [x + 3, 25, 1, 1, 'w'],
-      ]),
+    formas: (p) => [
+      { d: LENTE + LENTE_DERECHA, c: '#22302f' },
+      { d: 'M75 98L83 90M111 98L119 90', c: '#6f8a86', g: 2.8 },
+      ...montura(p, [...PATILLAS, { d: LENTE + LENTE_DERECHA, g: 2.8 }]),
     ],
   },
 }
 
-// t color · e más oscuro · u detalle · p color de la parte de abajo
 const ROPAS = {
-  camiseta: { nombre: 'Camiseta' },
+  camiseta: {
+    nombre: 'Camiseta',
+    formas: (p) => [{ d: HOMBROS, c: p.ropa }, ...pliegues(p), { d: 'M79 165C87 182 113 182 121 165', c: p.ropaClara, g: 6 }],
+  },
   rayas: {
     nombre: 'De rayas',
-    fino: [44, 48, 52].flatMap((y) => [
-      [10, y, 16, 2, 'u'],
-      ...(y < 50 ? espejo([[5, y, 4, 2, 'u']]) : []),
-    ]),
+    formas: (p) => [
+      { d: HOMBROS, c: p.ropa },
+      { d: [180, 194, 208, 222].map((y) => caja(10, y, 180, 6)).join(''), c: p.detalle, sobre: [p.ropa] },
+      ...pliegues(p),
+      { d: 'M79 165C87 182 113 182 121 165', c: p.ropaOscura, g: 5 },
+    ],
   },
   sudadera: {
     nombre: 'Sudadera',
-    fino: [
-      ...espejo([
-        [10, 40, 4, 3, 'e'],
-        [12, 43, 4, 1, 'e'],
-        [15, 44, 1, 4, 'u'],
-        [5, 49, 4, 1, 'e'],
-        [12, 50, 1, 4, 'e'],
-      ]),
-      [13, 49, 10, 1, 'e'],
-      [10, 54, 16, 1, 'e'],
+    formas: (p) => [
+      { d: HOMBROS, c: p.ropa },
+      ...pliegues(p),
+      { d: 'M62 174C56 160 64 148 80 148L86 160Q100 180 114 160L120 148C136 148 144 160 138 174C126 192 74 192 62 174Z', c: p.ropaSombra },
+      { d: 'M80 156C82 176 92 182 100 183C108 182 118 176 120 156', c: p.ropaOscura, g: 4 },
+      { d: 'M88 188L87 212M112 188L113 212', c: p.detalle, g: 2.8 },
     ],
   },
   camisa: {
     nombre: 'Camisa',
-    fino: [
-      ...espejo([
-        [11, 41, 4, 2, 'u'],
-        [13, 43, 3, 1, 'u'],
-        [5, 49, 4, 1, 'u'],
-      ]),
-      [17, 44, 1, 11, 'e'],
-      ...[45, 48, 51].map((y) => [18, y, 1, 1, 'u']),
-      [21, 46, 3, 1, 'e'],
+    formas: (p) => [
+      { d: HOMBROS, c: p.ropa },
+      ...pliegues(p),
+      { d: 'M100 182L100 224', c: p.ropaOscura, g: 2.4 },
+      { d: [192, 206, 220].map((y) => caja(102, y, 4, 2)).join(''), c: p.detalle },
+      ...par({ d: 'M82 158L68 174L86 194L100 180Z', c: p.ropaClara }),
+      ...par({ d: 'M69 175L86 194L99 181', c: p.ropaOscura, g: 2.4 }),
+      { d: 'M122 204H144V224M122 204V224', c: p.ropaOscura, g: 2.2 },
     ],
   },
   tirantes: {
     nombre: 'Tirantes',
-    fino: [
-      [12, 41, 12, 1, 's'],
-      [10, 42, 16, 1, 's'],
-      [9, 43, 18, 2, 's'],
-      [15, 45, 6, 2, 's'],
-      ...espejo([
-        [6, 43, 3, 1, 's'],
-        [5, 44, 4, 6, 's'],
-        [9, 45, 1, 8, 'q'],
-        [12, 41, 2, 4, 't'],
-      ]),
-      [15, 41, 6, 1, 'q'],
+    formas: (p) => [
+      { d: HOMBROS, c: p.piel },
+      { d: 'M80 164C86 178 114 178 120 164Q112 172 100 172Q88 172 80 164Z', c: p.pielSombra },
+      { d: 'M10 224C12 196 30 184 52 175C42 192 40 206 42 224Z', c: p.pielMedia, sobre: [p.piel] },
+      ...par({ d: 'M46 202L44 224', c: p.pielSombra, g: 2.6 }),
+      ...par({ d: 'M76 184L92 188', c: p.pielSombra, g: 2.4 }),
+      { d: 'M54 224C58 208 62 192 62 171L74 167C76 190 88 202 100 202C112 202 124 190 126 167L138 171C138 192 142 208 146 224Z', c: p.ropa },
+      { d: 'M74 168C76 190 88 202 100 202C112 202 124 190 126 168', c: p.ropaOscura, g: 2.4 },
     ],
   },
   peto: {
     nombre: 'Peto',
-    fino: [
-      [12, 46, 12, 9, 'p'],
-      ...espejo([
-        [12, 41, 2, 5, 'p'],
-        [12, 46, 2, 1, 'w'],
-      ]),
-      [15, 49, 6, 1, 'r'],
-      [15, 50, 1, 3, 'r'],
-      [20, 50, 1, 3, 'r'],
-      [15, 53, 6, 1, 'r'],
+    formas: (p) => [
+      { d: HOMBROS, c: p.camiseta },
+      { d: 'M10 224C12 196 30 184 52 175C42 192 40 206 42 224Z', c: p.camisetaSombra, sobre: [p.camiseta] },
+      ...par({ d: 'M46 200L44 224', c: p.camisetaSombra, g: 2.6 }),
+      { d: 'M79 165C87 182 113 182 121 165', c: p.camisetaSombra, g: 4 },
+      ...par({ d: 'M58 172L71 167L82 198L70 198Z', c: p.ropa }),
+      { d: 'M64 224V196H136V224Z', c: p.ropa },
+      { d: 'M64 197H136', c: p.ropaClara, g: 2.4 },
+      { d: 'M84 208H116V224M84 208V224', c: p.ropaOscura, g: 2.4 },
+      ...par({ d: ovalo(76, 200, 4), c: '#dba63f' }),
     ],
   },
 }
 
-// Dos versiones, a y b: son los dos fotogramas de andar (en b se separan los pies).
-// p color · r más oscuro · z zapatos
-const piernas = (abre, tela) =>
-  espejo([
-    [10, 54, 8, 2, 'p'],
-    [10 - abre / 2, 55, 7, 2, 'p'],
-    [10 - abre, 57, 7, 3, tela],
-    [8 - abre, 60, 9, 3, 'z'],
-    [9 - abre, 62, 7, 1, 'z'],
-  ])
-const cintura = [
-  [10, 54, 16, 1, 'r'],
-  [17, 56, 2, 1, 'r'],
-]
-const falda = [
-  [10, 53, 16, 2, 'p'],
-  [9, 55, 18, 2, 'p'],
-  [8, 57, 20, 2, 'p'],
-  [10, 54, 16, 1, 'r'],
-  ...[12, 17, 22].map((x) => [x, 56, 1, 3, 'r']),
-]
-const ABAJO = {
-  pantalon: { nombre: 'Pantalón', a: [...piernas(0, 'p'), ...cintura], b: [...piernas(2, 'p'), ...cintura] },
-  corto: { nombre: 'Corto', a: [...piernas(0, 's'), ...cintura], b: [...piernas(2, 's'), ...cintura] },
-  falda: { nombre: 'Falda', a: [...piernas(0, 's'), ...falda], b: [...piernas(2, 's'), ...falda] },
-}
-// c color · d más oscuro · w blanco
+// Los sombreros aplastan el pelo: lo que queda por encima de 'corte' no se pinta.
 const CABEZAS = {
-  nada: { nombre: 'Nada' },
+  nada: { nombre: 'Nada', formas: () => [] },
   gorro: {
     nombre: 'Gorro',
-    capa: { y: -2, filas: ['.....ww.....', '...kkkkkk...', '..kcccccck..', '.kcccccccck.', '.kcccccccck.', '.kddddddddk.'] },
+    corte: 74,
+    formas: (p) => [
+      { d: ovalo(100, 18, 11), c: p.cabezaClara },
+      { d: 'M60 70C56 38 76 25 100 25C124 25 144 38 140 70Z', c: p.cabeza },
+      { d: 'M60 70C57 44 70 31 86 27C74 40 72 56 74 70Z', c: p.cabezaSombra },
+      { d: 'M88 32L86 60M100 30L100 60M112 32L114 60M126 40L128 60', c: p.cabezaSombra, g: 2.2 },
+      { d: 'M57 62C80 56 120 56 143 62L143 78C120 72 80 72 57 78Z', c: p.cabezaClara },
+      { d: 'M70 62L70 73M85 60L85 71M100 59L100 71M115 60L115 71M130 62L130 73', c: p.cabeza, g: 2.2 },
+    ],
   },
   gorra: {
     nombre: 'Gorra',
-    capa: { y: -1, filas: ['...kkkkkk...', '..kcccccck..', '.kcccccccck.', '.kcccccccck.', 'kddddddddddk', '.kkkkkkkkkk.'] },
+    corte: 72,
+    formas: (p) => [
+      { d: 'M61 74C55 38 76 26 100 26C124 26 145 38 139 74Z', c: p.cabeza },
+      { d: 'M61 74C57 46 70 32 86 28C75 42 73 58 75 74Z', c: p.cabezaSombra },
+      { d: 'M88 29C83 42 82 54 83 64M112 29C117 42 118 54 117 64', c: p.cabezaSombra, g: 2.2 },
+      { d: caja(96, 23, 8, 3), c: p.cabezaOscura },
+      { d: 'M90 44H110V56H90Z', c: p.cabezaClara },
+      { d: 'M64 68C82 61 118 61 136 68C146 73 150 81 145 85C122 76 78 76 55 85C50 81 54 73 64 68Z', c: p.cabezaSombra },
+      { d: 'M63 69C82 62 118 62 137 69', c: p.cabezaOscura, g: 2.4 },
+    ],
   },
   cascos: {
     nombre: 'Cascos',
-    capa: {
-      y: -1,
-      filas: [
-        '...cccccc...',
-        '..c......c..',
-        '.c........c.',
-        '.c........c.',
-        '.c........c.',
-        'cd........dc',
-        'cd........dc',
-        'cd........dc',
-        'cd........dc',
-      ],
-    },
+    formas: (p) => [
+      { d: 'M58 92C48 12 152 12 142 92', c: p.cabeza, g: 7 },
+      { d: 'M66 48C74 36 86 31 100 31', c: p.cabezaClara, g: 2.4 },
+      ...par({ d: ovalo(59, 99, 10, 16), c: p.cabeza }),
+      ...par({ d: ovalo(65, 99, 5, 14), c: p.cabezaOscura }),
+      ...par({ d: 'M54 92L54 106', c: p.cabezaClara, g: 2.4 }),
+    ],
   },
   sombrero: {
     nombre: 'Sombrero',
-    capa: { y: -2, filas: ['...kkkkkk...', '..kcccccck..', '..kcccccck..', '..kddddddk..', 'kkcccccccckk', 'kcccccccccck', '.kkkkkkkkkk.'] },
+    corte: 70,
+    formas: (p) => [
+      { d: 'M68 64C64 30 78 20 90 24Q100 28 110 24C122 20 136 30 132 64Z', c: p.cabeza },
+      { d: 'M68 64C65 36 74 24 86 23C78 36 78 50 80 64Z', c: p.cabezaSombra },
+      { d: 'M66 48C86 54 114 54 134 48L134 62L66 62Z', c: p.cabezaOscura },
+      { d: 'M30 70C44 58 76 58 100 58C124 58 156 58 170 70C160 82 130 78 100 78C70 78 40 82 30 70Z', c: p.cabeza },
+      { d: 'M34 73C60 80 80 77 100 77C120 77 140 80 166 73', c: p.cabezaSombra, g: 3 },
+      { d: 'M62 63C84 60 116 60 138 63', c: p.cabezaClara, g: 2.4 },
+    ],
   },
 }
 
-// m color · n más oscuro. "detras" se dibuja antes que el cuerpo.
+// 'detras' se dibuja antes que el cuerpo.
 const EQUIPAJES = {
-  nada: { nombre: 'Nada' },
+  nada: { nombre: 'Nada', formas: () => [] },
   mochila: {
     nombre: 'Mochila',
-    detras: {
-      fino: [
-        [6, 36, 24, 2, 'm'],
-        [4, 38, 28, 3, 'm'],
-        [2, 41, 32, 11, 'm'],
-        [3, 52, 30, 1, 'n'],
-        ...espejo([
-          [4, 43, 1, 10, 'n'],
-          [2, 47, 2, 1, 'n'],
-        ]),
-      ],
-    },
-    fino: espejo([
-      [11, 42, 3, 9, 'm'],
-      [13, 43, 1, 8, 'n'],
-      [11, 47, 3, 1, 'n'],
-    ]),
+    detras: (p) => [
+      { d: 'M84 152C84 140 116 140 116 152', c: p.equipajeOscuro, g: 5 },
+      { d: 'M30 224C28 172 40 150 70 150H130C160 150 172 172 170 224Z', c: p.equipaje },
+      { d: 'M30 224C28 172 40 150 66 150C48 160 44 180 46 224Z', c: p.equipajeSombra },
+      { d: 'M46 162C70 156 130 156 154 162', c: p.equipajeOscuro, g: 2.6 },
+    ],
+    formas: (p) => [
+      ...par({ d: 'M54 174L70 168C76 188 76 206 74 224L58 224C60 206 60 190 54 174Z', c: p.equipaje }),
+      ...par({ d: 'M70 168C76 188 76 206 74 224', c: p.equipajeSombra, g: 3.4 }),
+      ...par({ d: 'M59 203L75 203', c: p.equipajeOscuro, g: 4.4 }),
+    ],
   },
   bandolera: {
     nombre: 'Bandolera',
-    fino: [
-      ...Array.from({ length: 12 }, (_, i) => [11 + i, 42 + Math.floor(i * 0.7), 3, 1, 'm']),
-      [20, 49, 10, 7, 'm'],
-      [20, 49, 10, 3, 'n'],
-      [24, 51, 2, 2, 'w'],
+    formas: (p) => [
+      { d: 'M64 168L78 163L156 224L136 224Z', c: p.equipaje },
+      { d: 'M66 170L138 224', c: p.equipajeOscuro, g: 2.4 },
+      { d: 'M100 190L110 197L102 208L91 200Z', c: CREMA },
+      { d: 'M100 195L105 198L101 203L97 200Z', c: p.equipajeOscuro },
     ],
   },
   camara: {
     nombre: 'Cámara',
-    fino: [
-      ...espejo([
-        [12, 42, 1, 3, 'm'],
-        [13, 45, 1, 2, 'm'],
-      ]),
-      [15, 45, 4, 1, 'z'],
-      [13, 46, 10, 7, 'z'],
-      [16, 47, 4, 5, 'w'],
-      [15, 48, 6, 3, 'w'],
-      [16, 48, 4, 3, 'o'],
-      [17, 48, 1, 1, 'w'],
+    formas: (p) => [
+      ...par({ d: 'M70 167C72 182 76 192 82 202', c: p.equipaje, g: 5 }),
+      { d: 'M88 200V194H112V200Z', c: '#2f4644' },
+      { d: 'M72 200H128V224H72Z', c: '#2f4644' },
+      { d: 'M72 200H128V206H72Z', c: '#9fb0aa' },
+      { d: ovalo(100, 213, 13), c: '#16211f' },
+      { d: ovalo(100, 213, 9), c: '#4c7d74' },
+      { d: ovalo(97, 210, 3), c: '#c6e2d1' },
+      { d: caja(116, 208, 6, 4), c: '#dba63f' },
     ],
   },
 }
+
 /* ---------- Lo que se puede elegir ---------- */
 
 const lista = (piezas) => Object.entries(piezas).map(([id, pieza]) => ({ id, ...pieza }))
@@ -482,14 +458,9 @@ export const PARTES = [
     colores: { clave: 'colorGafas', opciones: lista(COLORES), sin: 'ninguna' },
   },
   {
-    titulo: 'Arriba',
+    titulo: 'Ropa',
     piezas: { clave: 'ropa', opciones: lista(ROPAS) },
     colores: { clave: 'colorRopa', opciones: lista(COLORES) },
-  },
-  {
-    titulo: 'Abajo',
-    piezas: { clave: 'abajo', opciones: lista(ABAJO) },
-    colores: { clave: 'colorAbajo', opciones: lista(COLORES) },
   },
   {
     titulo: 'Cabeza',
@@ -512,12 +483,15 @@ export const AVATAR_INICIAL = {
   colorGafas: 'granate',
   ropa: 'camiseta',
   colorRopa: 'verde',
-  abajo: 'pantalon',
-  colorAbajo: 'vaquero',
   cabeza: 'nada',
   colorCabeza: 'mostaza',
   equipaje: 'mochila',
   colorEquipaje: 'teja',
+}
+
+// Deja solo las partes que existen: el servidor rechaza un personaje con alguna de más.
+export function completar(guardado) {
+  return Object.fromEntries(Object.entries(AVATAR_INICIAL).map(([clave, id]) => [clave, guardado?.[clave] ?? id]))
 }
 
 // Barba, gafas y lo de la cabeza solo salen a veces, para que no vaya siempre todo puesto.
@@ -536,200 +510,99 @@ export function avatarAlAzar() {
 
 /* ---------- Dibujar ---------- */
 
-const COLUMNAS = 12
-const ENCIMA = 3 // filas libres sobre la cabeza (moño, gorro…)
-const FILAS = ENCIMA + 18
-const X = 3 // cada letra se amplía a 3 x 3 píxeles
-export const ANCHO = COLUMNAS * X
-export const ALTO = FILAS * X
-
-const CARA = [
-  // ojos con brillo
-  ...[12, 21].flatMap((x) => [
-    [x, 26, 3, 4, 'o'],
-    [x, 26, 1, 2, 'w'],
-  ]),
-  // cejas
-  [11, 23, 4, 1, 'j'],
-  [21, 23, 4, 1, 'j'],
-  // nariz y boca
-  [17, 30, 2, 1, 'q'],
-  [15, 32, 1, 1, 'b'],
-  [16, 33, 4, 1, 'b'],
-  [20, 32, 1, 1, 'b'],
-]
+// Lo que se ve del dibujo: 90 x 112 píxeles.
+const MARCO = { x: 10, y: 0, ancho: 90, alto: 112, pixel: 2 }
+export const ANCHO = MARCO.ancho
+export const ALTO = MARCO.alto
 
 // La pieza elegida o, si no existe (de otra versión de la app), la primera.
 const elegida = (piezas, id) => (Object.hasOwn(piezas, id ?? '') ? piezas[id] : Object.values(piezas)[0])
 
-const canales = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
-
-// Mezcla dos colores: 0 deja el primero, 1 deja el segundo.
-function mezclar(color, otro, cuanto) {
-  const destino = canales(otro)
-  const mezcla = canales(color).map((v, i) => Math.round(v + (destino[i] - v) * cuanto))
-  return `#${mezcla.map((v) => v.toString(16).padStart(2, '0')).join('')}`
-}
-
-// Algoritmo Scale3x: triplica el dibujo y redondea las diagonales sin inventar colores.
-function ampliar(capa) {
-  const en = (x, y) => capa.filas[y]?.[x] ?? '.'
-  const salida = []
-  capa.filas.forEach((fila, y) => {
-    for (let x = 0; x < fila.length; x += 1) {
-      const [a, b, c] = [en(x - 1, y - 1), en(x, y - 1), en(x + 1, y - 1)]
-      const [d, e, f] = [en(x - 1, y), en(x, y), en(x + 1, y)]
-      const [g, h, i] = [en(x - 1, y + 1), en(x, y + 1), en(x + 1, y + 1)]
-      const no = d === b && d !== h && b !== f
-      const ne = b === f && b !== d && f !== h
-      const so = h === d && h !== f && d !== b
-      const se = f === h && f !== b && h !== d
-      const bloque = [
-        no ? d : e,
-        (no && e !== c) || (ne && e !== a) ? b : e,
-        ne ? f : e,
-        (so && e !== a) || (no && e !== g) ? d : e,
-        e,
-        (ne && e !== i) || (se && e !== c) ? f : e,
-        so ? d : e,
-        (se && e !== g) || (so && e !== i) ? h : e,
-        se ? f : e,
-      ]
-      bloque.forEach((letra, n) => {
-        if (letra !== '.') salida.push([x * X + (n % 3), (ENCIMA + capa.y + y) * X + Math.floor(n / 3), letra])
-      })
-    }
-  })
-  return salida
-}
-
-const VECINOS = [
-  [-1, 0],
-  [0, -1],
-  [1, 0],
-  [0, 1],
-]
-
-// Apila las capas y devuelve la rejilla grande de letras.
-function apilar(capas) {
-  const lienzo = Array.from({ length: ALTO }, () => Array(ANCHO).fill('.'))
-  const pinta = (x, y, letra) => {
-    if (lienzo[y]?.[x] !== undefined) lienzo[y][x] = letra
-  }
-  for (const capa of capas) {
-    if (!capa) continue
-    if (capa.filas) ampliar(capa).forEach(([x, y, letra]) => pinta(x, y, letra))
-    for (const [x, y, ancho, alto, letra] of capa.fino ?? []) {
-      for (let j = 0; j < alto; j += 1) for (let i = 0; i < ancho; i += 1) pinta(x + i, y + j, letra)
-    }
-  }
-  return lienzo
-}
-
-// Convierte las letras en colores: contorno de 1 píxel, líneas interiores suaves y sombras.
-function colorear(lienzo, paleta) {
-  const en = (x, y) => lienzo[y]?.[x] ?? '.'
-  const esBorde = (x, y) => en(x, y) !== '.' && VECINOS.some(([dx, dy]) => en(x + dx, y + dy) === '.')
-  const relleno = (x, y, radio) => {
-    for (let r = 1; r <= radio; r += 1) {
-      for (const [dx, dy] of VECINOS) {
-        const letra = en(x + dx * r, y + dy * r)
-        if (letra !== '.' && letra !== 'k') return letra
-      }
-    }
-    return null
-  }
-  const TELA = 'shtpcm'
-  return lienzo.map((fila, y) =>
-    fila.map((letra, x) => {
-      if (letra === '.') return null
-      if (esBorde(x, y)) return TINTA
-      // Los reflejos del pelo son una línea fina, no el cuadrado entero
-      let base = letra === 'l' && y % X !== 1 ? 'h' : letra
-      let sombra = 0
-      if (letra === 'k') {
-        // El contorno grueso se reparte: lo de dentro toma el color de al lado.
-        base = relleno(x, y, 1)
-        if (!base) return mezclar(paleta[relleno(x, y, 3) ?? 'k'], TINTA, 0.4)
-      }
-      if (TELA.includes(base)) {
-        // La luz viene de la izquierda
-        if (esBorde(x + 1, y) || esBorde(x + 2, y)) sombra = 0.16
-        // Sombra del pelo o del sombrero sobre la cara
-        if (base === 's' && ['h', 'l', 'c', 'd'].some((l) => en(x, y - 1) === l || en(x, y - 2) === l)) sombra = 0.16
-        // Mechones
-        if (base === 'h' && (x * 3 + (y >> 2) * 5) % 7 === 0) sombra += 0.12
-      }
-      return sombra ? mezclar(paleta[base], TINTA, sombra) : paleta[base]
-    }),
-  )
-}
-
-// Un trazo SVG por color: pocos elementos aunque haya muchos píxeles.
-function trazos(colores) {
-  const porColor = new Map()
-  colores.forEach((fila, y) => {
-    for (let x = 0; x < fila.length; ) {
-      const color = fila[x]
-      let fin = x + 1
-      while (fin < fila.length && fila[fin] === color) fin += 1
-      if (color) porColor.set(color, `${porColor.get(color) ?? ''}M${x} ${y}h${fin - x}v1h${x - fin}z`)
-      x = fin
-    }
-  })
-  return [...porColor]
-}
-
-// Devuelve los dos fotogramas de andar, cada uno como lista de [color, trazo SVG].
-export function dibujar(guardado) {
-  const avatar = { ...AVATAR_INICIAL, ...guardado }
-  const abajo = elegida(ABAJO, avatar.abajo)
-  const equipaje = elegida(EQUIPAJES, avatar.equipaje)
+// Todos los tonos salen de los colores elegidos.
+function tonos(avatar) {
   const color = (clave) => elegida(COLORES, avatar[clave]).color
   const piel = elegida(PIELES, avatar.piel).color
   const pelo = elegida(COLORES_PELO, avatar.colorPelo).color
-  const ropa = color('colorRopa')
-  const paleta = {
-    k: TINTA,
-    s: piel,
-    q: mezclar(piel, TINTA, 0.25),
-    b: mezclar(piel, '#5a1f1c', 0.65),
-    o: '#1b2a29',
-    j: mezclar(mezclar(pelo, TINTA, 0.35), piel, 0.15),
-    h: pelo,
-    l: mezclar(pelo, '#ffffff', 0.2),
-    t: ropa,
-    e: mezclar(ropa, TINTA, 0.35),
+  const [ropa, cabeza, equipaje] = [color('colorRopa'), color('colorCabeza'), color('colorEquipaje')]
+  const claro = (c, cuanto = 0.18) => mezclar(c, '#ffffff', cuanto)
+  const oscuro = (c, cuanto) => mezclar(c, TINTA, cuanto)
+  const camiseta = avatar.colorRopa === 'blanco' ? '#8cc2a8' : CREMA
+  return {
+    piel,
+    pielLuz: claro(piel, 0.35),
+    pielMedia: mezclar(piel, '#8a3f2c', 0.14),
+    pielSombra: mezclar(piel, '#8a3f2c', 0.28),
+    pielOscura: mezclar(piel, '#33130f', 0.38),
+    blancoOjo: mezclar('#ffffff', piel, 0.18),
+    boca: mezclar(piel, '#8a2430', 0.68),
+    pelo,
+    peloLuz: claro(pelo, 0.24),
+    peloSombra: oscuro(pelo, 0.28),
+    peloOscuro: oscuro(pelo, 0.5),
+    peloRapado: mezclar(pelo, piel, 0.28),
+    ceja: mezclar(oscuro(pelo, 0.3), piel, 0.12),
+    cejaOscura: mezclar(OSCURO, piel, 0.15),
+    ropa,
+    ropaClara: claro(ropa, 0.22),
+    ropaSombra: oscuro(ropa, 0.2),
+    ropaOscura: oscuro(ropa, 0.4),
+    camiseta,
+    camisetaSombra: oscuro(camiseta, 0.2),
     // El detalle es claro, menos en la ropa blanca, que no se vería.
-    u: avatar.colorRopa === 'blanco' ? '#5a9cb8' : mezclar(ropa, '#ffffff', 0.7),
-    p: color('colorAbajo'),
-    r: mezclar(color('colorAbajo'), TINTA, 0.35),
-    z: '#2f4644',
-    g: color('colorGafas'),
-    c: color('colorCabeza'),
-    d: mezclar(color('colorCabeza'), TINTA, 0.35),
-    m: color('colorEquipaje'),
-    n: mezclar(color('colorEquipaje'), TINTA, 0.35),
-    w: '#f4f3e4',
+    detalle: avatar.colorRopa === 'blanco' ? '#5a9cb8' : claro(ropa, 0.72),
+    gafas: color('colorGafas'),
+    cabeza,
+    cabezaClara: claro(cabeza),
+    cabezaSombra: oscuro(cabeza, 0.2),
+    cabezaOscura: oscuro(cabeza, 0.42),
+    equipaje,
+    equipajeSombra: oscuro(equipaje, 0.22),
+    equipajeOscuro: oscuro(equipaje, 0.45),
   }
-  const fotograma = (piernas) =>
-    trazos(
-      colorear(
-        apilar([
-          equipaje.detras,
-          TRONCO,
-          { fino: piernas },
-          elegida(ROPAS, avatar.ropa),
-          equipaje,
-          CABEZA,
-          { fino: CARA },
-          elegida(BARBAS, avatar.barba).capa,
-          elegida(PELOS, avatar.pelo).capa,
-          elegida(GAFAS, avatar.gafas),
-          elegida(CABEZAS, avatar.cabeza).capa,
-        ]),
-        paleta,
+}
+
+// Baja un trazo unas unidades: sirve para la sombra del pelo sobre la frente.
+const bajar = (d, cuanto) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${x} ${Number(y) + cuanto}`)
+
+// Devuelve el retrato y, aparte, los párpados para el parpadeo (solo si se piden).
+// Cada uno es una lista de [color, trazo SVG].
+export function dibujar(guardado, conParpados = false) {
+  const avatar = completar(guardado)
+  const p = tonos(avatar)
+  const pelo = elegida(PELOS, avatar.pelo)
+  const cabeza = elegida(CABEZAS, avatar.cabeza)
+  const equipaje = elegida(EQUIPAJES, avatar.equipaje)
+  const cortar = (formas) => formas.map((forma) => ({ ...forma, desde: cabeza.corte }))
+  const peloDelante = cortar(pelo.delante(p))
+  const sombrero = cabeza.formas(p)
+  const sombras = [avatar.pelo === 'calvo' ? null : peloDelante[0], cabeza.corte ? sombrero.at(-2) : null]
+    .filter(Boolean)
+    .map((forma) => ({ ...forma, d: bajar(forma.d, 5), c: p.pielSombra, sobre: [p.piel, p.pielMedia] }))
+
+  const retrato = (cerrados) =>
+    contornear(
+      pintar(
+        [
+          ...(equipaje.detras?.(p) ?? []),
+          ...cortar(pelo.detras?.(p) ?? []),
+          ...cuello(p),
+          ...elegida(ROPAS, avatar.ropa).formas(p),
+          ...equipaje.formas(p),
+          ...cara(p),
+          ...sombras,
+          ...elegida(BARBAS, avatar.barba).formas(p),
+          ...ojos(p, cerrados),
+          ...cejas(p),
+          ...peloDelante,
+          ...elegida(GAFAS, avatar.gafas).formas(p),
+          ...sombrero,
+        ],
+        MARCO,
       ),
+      TINTA,
     )
-  return [fotograma(abajo.a), fotograma(abajo.b)]
+  const abierto = retrato(false)
+  if (!conParpados) return { retrato: trazos(abierto), parpados: [] }
+  const cerrado = retrato(true).map((fila, y) => fila.map((color, x) => (color === abierto[y][x] ? null : color)))
+  return { retrato: trazos(abierto), parpados: trazos(cerrado) }
 }
