@@ -61,8 +61,7 @@ function Alojamientos({ viaje }) {
   }
 
   return (
-    <section className="apartado">
-      <h2>Alojamiento</h2>
+    <section className="apartado" aria-label="Alojamiento">
       {(error || !datos) && <EstadoCarga error={error} onReintentar={recargar} />}
       {datos?.alojamientos.length === 0 && editando !== 'nuevo' && <p>Todavía no hay ningún alojamiento.</p>}
       {datos?.alojamientos.map((alojamiento) =>
