@@ -18,6 +18,7 @@ erDiagram
         text email UK "único, en minúsculas"
         text password_hash "bcrypt"
         text nombre
+        jsonb avatar "piezas del personaje, opcional"
         timestamptz created_at
         timestamptz updated_at
     }

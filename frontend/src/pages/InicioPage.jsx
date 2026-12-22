@@ -1,4 +1,6 @@
+import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
+import Avatar from '../avatar/Avatar.jsx'
 
 function InicioPage() {
   const { usuaria, cerrarSesion } = useAuth()
@@ -11,7 +13,13 @@ function InicioPage() {
           Cerrar sesión
         </button>
       </header>
-      <p>Hola, {usuaria.nombre} 👋</p>
+      <div className="saludo">
+        {usuaria.avatar && <Avatar avatar={usuaria.avatar} alto={105} andando />}
+        <div>
+          <p>Hola, {usuaria.nombre} 👋</p>
+          <Link to="/personaje">{usuaria.avatar ? 'Cambiar mi personaje' : 'Crea tu personaje'}</Link>
+        </div>
+      </div>
       <p>Aquí aparecerán tus viajes.</p>
     </section>
   )
