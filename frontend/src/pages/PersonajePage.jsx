@@ -61,7 +61,7 @@ function PersonajePage() {
       </header>
 
       <div className="personaje-muestra">
-        <Avatar avatar={avatar} alto={189} andando />
+        <Avatar avatar={avatar} alto={252} andando />
       </div>
 
       <div className="personaje-partes" role="group" aria-label="Partes del personaje">
@@ -103,7 +103,7 @@ function PersonajePage() {
         >
           {(opcion) => (
             <span className="muestra-pieza">
-              <Avatar avatar={{ ...base, [piezas.clave]: opcion.id }} />
+              <Avatar avatar={{ ...base, [piezas.clave]: opcion.id }} alto={126} />
               {opcion.nombre}
             </span>
           )}
