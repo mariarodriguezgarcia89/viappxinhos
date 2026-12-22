@@ -14,6 +14,7 @@ App web privada para organizar viajes en grupo: itinerario compartido, alojamien
 - Itinerario por días: actividades con hora, lugar, nota, tipo (tour, restaurante, museo…) y enlace
 - Alojamiento: enlace de la reserva, dirección y fechas
 - Lista de equipaje compartida
+- Borrar la cuenta desde la propia app
 
 **Próximamente:** gastos compartidos, votaciones, billetes de avión y tren, álbum de fotos, playlist y mapa del viaje.
 
@@ -71,7 +72,7 @@ npm test
 ## Desplegar
 - **Base de datos (Neon):** una rama para producción y otras para desarrollo y tests. Las migraciones se aplican con `npm run migrate:up` apuntando a cada una.
 - **API (Render):** Blueprint con [render.yaml](render.yaml). En el panel se rellenan `DATABASE_URL` y `CORS_ORIGIN` (la dirección de la web); `JWT_SECRET` se genera solo.
-- **Web (Vercel):** carpeta raíz `frontend` y `VITE_API_URL` con la dirección de la API.
+- **Web (Vercel):** carpeta raíz `frontend` y `VITE_API_URL` con la dirección de la API. `VITE_RESPONSABLE` y `VITE_CONTACTO_EMAIL` rellenan el aviso legal y la política de privacidad.
 
 Vercel y Render despliegan solos cada cambio que llega a `main`.
 

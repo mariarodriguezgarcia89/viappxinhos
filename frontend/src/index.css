@@ -901,3 +901,24 @@ textarea {
 .equipaje button:hover {
   background: #b3d8c5;
 }
+
+/* Cuenta y páginas legales */
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.legal h2,
+.cuenta h2 {
+  margin-top: 1.5rem;
+}
+
+.legal li + li {
+  margin-top: 0.4rem;
+}
+
+.legal,
+.cuenta {
+  overflow-wrap: anywhere;
+}
