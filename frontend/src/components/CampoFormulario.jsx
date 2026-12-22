@@ -1,12 +1,23 @@
 // Campo con su <label> y, si hay, el mensaje de error asociado (accesible).
-function CampoFormulario({ id, etiqueta, tipo = 'text', valor, onChange, autoComplete, error, ...resto }) {
+// Con como="select" o como="textarea" cambia el tipo de control.
+function CampoFormulario({
+  id,
+  etiqueta,
+  como: Control = 'input',
+  tipo = 'text',
+  valor,
+  onChange,
+  autoComplete,
+  error,
+  ...resto
+}) {
   const idError = `${id}-error`
   return (
     <div className="campo">
       <label htmlFor={id}>{etiqueta}</label>
-      <input
+      <Control
         id={id}
-        type={tipo}
+        type={Control === 'input' ? tipo : undefined}
         value={valor}
         onChange={(event) => onChange(event.target.value)}
         autoComplete={autoComplete}
