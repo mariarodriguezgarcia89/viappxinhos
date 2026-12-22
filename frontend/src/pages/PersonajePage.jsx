@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import Avatar from '../avatar/Avatar.jsx'
 import { PARTES, avatarAlAzar, completar } from '../avatar/piezas.js'
@@ -28,6 +28,8 @@ function Opciones({ titulo, grupo, elegida, onElegir, clase, children }) {
 function PersonajePage() {
   const { usuaria, guardarAvatar } = useAuth()
   const navigate = useNavigate()
+  // Quien se registra desde una invitación sigue luego hacia el viaje.
+  const destino = useLocation().state?.desde ?? '/'
   const [avatar, setAvatar] = useState(() => completar(usuaria.avatar))
   const [parte, setParte] = useState(0)
   const [guardando, setGuardando] = useState(false)
@@ -44,7 +46,7 @@ function PersonajePage() {
     setGuardando(true)
     try {
       await guardarAvatar(avatar)
-      navigate('/')
+      navigate(destino)
     } catch (err) {
       setError(err.message)
       setGuardando(false)
@@ -55,7 +57,7 @@ function PersonajePage() {
     <section className="personaje">
       <header className="cabecera">
         <h1>Tu personaje</h1>
-        <button type="button" className="secundario" onClick={() => navigate('/')}>
+        <button type="button" className="secundario" onClick={() => navigate(destino)}>
           {usuaria.avatar ? 'Cancelar' : 'Ahora no'}
         </button>
       </header>

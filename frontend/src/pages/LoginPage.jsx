@@ -59,7 +59,7 @@ function LoginPage() {
         </button>
       </form>
       <p>
-        ¿No tienes cuenta? <Link to="/registro">Regístrate</Link>
+        ¿No tienes cuenta? <Link to="/registro" state={location.state}>Regístrate</Link>
       </p>
     </AccesoLayout>
   )

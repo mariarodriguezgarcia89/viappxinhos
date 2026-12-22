@@ -81,7 +81,9 @@ label {
 
 input[type='text'],
 input[type='email'],
-input[type='password'] {
+input[type='password'],
+input[type='url'],
+input[type='date'] {
   font: inherit;
   padding: 0.75rem;
   border: 1px solid var(--borde);
@@ -296,7 +298,9 @@ main:has(.acceso) {
 button,
 input[type='text'],
 input[type='email'],
-input[type='password'] {
+input[type='password'],
+input[type='url'],
+input[type='date'] {
   border: 0;
   border-radius: 0;
   margin: 2px;
@@ -308,7 +312,8 @@ input[type='password'] {
     2px 0 var(--borde);
 }
 
-button {
+button,
+.boton {
   font-family: var(--fuente-titulos);
   font-size: 1.6rem;
   font-weight: 400;
@@ -325,7 +330,8 @@ button:active:not(:disabled) {
   transform: translateY(2px);
 }
 
-button.secundario {
+button.secundario,
+.boton.secundario {
   width: auto;
   border: 0;
   background: var(--color-tarjeta);
@@ -507,4 +513,206 @@ button:focus-visible {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Enlaces con aspecto de botón */
+.boton {
+  display: grid;
+  place-items: center;
+  margin: 2px;
+  padding: 0.75rem 1rem;
+  min-height: 44px;
+  background: var(--color-accion);
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+}
+
+.boton:hover {
+  background: var(--color-accion-oscuro);
+}
+
+.boton.secundario,
+.boton.secundario:hover {
+  color: var(--color-primario-oscuro);
+}
+
+button.peligro,
+button.peligro:hover {
+  background: var(--color-error);
+  font-size: 1.3rem;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.botones > * {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.confirmar {
+  flex-basis: 100%;
+}
+
+.confirmar p {
+  margin: 0 0 0.5rem;
+}
+
+.campos-fecha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.campos-fecha input {
+  min-width: 0;
+  min-height: 48px;
+}
+
+/* Viajes */
+.tarjeta {
+  border: 2px solid var(--borde);
+  box-shadow: none;
+}
+
+.tarjeta h3 {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.tarjeta p,
+.viaje-cabecera p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.suave {
+  color: var(--color-suave);
+}
+
+.etiqueta {
+  align-self: flex-start;
+  padding: 0.1rem 0.5rem;
+  background: #b3d8c5;
+  border: 1px solid var(--borde);
+}
+
+.lista-viajes,
+.participantes {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-viajes {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tarjeta-viaje {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.tarjeta-viaje:hover h3 {
+  text-decoration: underline;
+}
+
+.tarjeta-viaje.terminado {
+  background: transparent;
+}
+
+.tarjeta-pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.4rem;
+}
+
+.viaje-cabecera {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.viaje-cabecera h1,
+.tarjeta h3 {
+  overflow-wrap: anywhere;
+}
+
+.viaje-cabecera .etiqueta {
+  margin: 0.4rem 0;
+}
+
+.apartado {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.apartado h2,
+.apartado > p {
+  margin: 0;
+}
+
+.alojamiento,
+.invitacion {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.participantes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.participantes li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.sin-avatar {
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 112px;
+  background: #b3d8c5;
+  font-family: var(--fuente-titulos);
+  font-size: 3rem;
+}
+
+.codigo {
+  padding: 0.5rem;
+  border: 2px dashed var(--borde);
+  font-family: var(--fuente-titulos);
+  font-size: 2rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+  user-select: all;
+}
+
+.aviso {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
 }
