@@ -55,17 +55,30 @@ function AuthProvider({ children }) {
     [guardarSesion],
   )
 
+  // Petición a la API con la sesión puesta. Si ha caducado, se cierra y se vuelve al login.
+  const pedir = useCallback(
+    async (ruta, opciones) => {
+      try {
+        return await apiFetch(ruta, { ...opciones, token })
+      } catch (err) {
+        if (err.status === 401) cerrarSesion()
+        throw err
+      }
+    },
+    [token, cerrarSesion],
+  )
+
   const guardarAvatar = useCallback(
     async (avatar) => {
-      const datos = await apiFetch('/auth/yo/avatar', { method: 'PUT', body: avatar, token })
+      const datos = await pedir('/auth/yo/avatar', { method: 'PUT', body: avatar })
       setUsuaria(datos.usuaria)
     },
-    [token],
+    [pedir],
   )
 
   const valor = useMemo(
-    () => ({ usuaria, token, cargando, iniciarSesion, registrarse, cerrarSesion, guardarAvatar }),
-    [usuaria, token, cargando, iniciarSesion, registrarse, cerrarSesion, guardarAvatar],
+    () => ({ usuaria, cargando, iniciarSesion, registrarse, cerrarSesion, pedir, guardarAvatar }),
+    [usuaria, cargando, iniciarSesion, registrarse, cerrarSesion, pedir, guardarAvatar],
   )
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
