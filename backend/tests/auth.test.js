@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterAll } from 'vitest'
 import request from 'supertest'
 import { createApp } from '../src/app.js'
 import { pool } from '../src/db.js'
+import { PARTES_AVATAR } from '../src/auth/esquemas.js'
 
 const hayBaseDeDatos = Boolean(process.env.DATABASE_URL)
 
@@ -105,6 +106,40 @@ describe.skipIf(!hayBaseDeDatos)('autenticación', () => {
       const tokenFalso = await request(app).get('/auth/yo').set('Authorization', 'Bearer falso')
       expect(sinToken.status).toBe(401)
       expect(tokenFalso.status).toBe(401)
+    })
+  })
+
+  describe('PUT /auth/yo/avatar', () => {
+    const avatar = Object.fromEntries(PARTES_AVATAR.map((parte) => [parte, 'verde']))
+    const guardar = (token, cuerpo) =>
+      request(app).put('/auth/yo/avatar').set('Authorization', `Bearer ${token}`).send(cuerpo)
+
+    it('guarda el personaje solo en la cuenta de quien lo envía', async () => {
+      const ana = (await request(app).post('/auth/registro').send(datosRegistro)).body
+      const eva = (
+        await request(app).post('/auth/registro').send({ ...datosRegistro, email: 'eva@ejemplo.test' })
+      ).body
+      expect(ana.usuaria.avatar).toBeNull()
+
+      const res = await guardar(ana.token, avatar)
+      expect(res.status).toBe(200)
+      expect(res.body.usuaria.avatar).toEqual(avatar)
+      expect(res.body.usuaria).not.toHaveProperty('password_hash')
+
+      const yo = (token) => request(app).get('/auth/yo').set('Authorization', `Bearer ${token}`)
+      expect((await yo(ana.token)).body.usuaria.avatar).toEqual(avatar)
+      expect((await yo(eva.token)).body.usuaria.avatar).toBeNull()
+    })
+
+    it('rechaza piezas que faltan, sobran o no son un nombre (400)', async () => {
+      const { token } = (await request(app).post('/auth/registro').send(datosRegistro)).body
+      for (const malo of [{}, { ...avatar, otra: 'x' }, { ...avatar, pelo: '<script>' }, { ...avatar, pelo: 3 }]) {
+        expect((await guardar(token, malo)).status).toBe(400)
+      }
+    })
+
+    it('exige sesión (401)', async () => {
+      expect((await request(app).put('/auth/yo/avatar').send(avatar)).status).toBe(401)
     })
   })
 })
