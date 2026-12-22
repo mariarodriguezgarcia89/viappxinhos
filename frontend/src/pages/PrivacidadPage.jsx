@@ -14,6 +14,7 @@ function PrivacidadPage() {
       <ul>
         <li>Tu nombre y tu email, para identificarte dentro de la app.</li>
         <li>Tu contraseña, cifrada con bcrypt: nadie puede leerla.</li>
+        <li>El personaje que te crees: solo las piezas y los colores que elijas.</li>
         <li>Los viajes, actividades, alojamientos y listas de equipaje que crees o edites.</li>
         <li>La fecha en la que aceptaste esta política.</li>
       </ul>

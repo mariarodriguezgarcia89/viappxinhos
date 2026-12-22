@@ -24,6 +24,21 @@ export const esquemaRegistro = z.object({
   }),
 })
 
+// El personaje son nombres de piezas. Se comprueba la forma y no cada pieza, para poder
+// añadir peinados o ropa sin tocar la API: el frontend ignora las que no conoce.
+const pieza = z
+  .string({ error: 'Falta una pieza del personaje' })
+  .regex(/^[a-zA-Z]{1,20}$/, 'Pieza no válida')
+
+export const PARTES_AVATAR = [
+  'piel', 'pelo', 'colorPelo', 'barba', 'gafas', 'colorGafas', 'ropa', 'colorRopa',
+  'cabeza', 'colorCabeza', 'equipaje', 'colorEquipaje',
+]
+
+export const esquemaAvatar = z.strictObject(
+  Object.fromEntries(PARTES_AVATAR.map((parte) => [parte, pieza])),
+)
+
 export const esquemaLogin = z.object({
   email,
   password: z.string({ error: 'La contraseña es obligatoria' }).min(1, 'La contraseña es obligatoria'),

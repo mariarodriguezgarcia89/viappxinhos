@@ -5,7 +5,7 @@ import { pool } from '../db.js'
 import { httpError } from '../httpError.js'
 import { validar } from '../middlewares/validar.js'
 import { requiereSesion } from '../middlewares/requiereSesion.js'
-import { esquemaLogin, esquemaRegistro } from '../auth/esquemas.js'
+import { esquemaAvatar, esquemaLogin, esquemaRegistro } from '../auth/esquemas.js'
 import { firmarToken } from '../auth/tokens.js'
 
 const COSTE_BCRYPT = 12
@@ -13,7 +13,7 @@ const COSTE_BCRYPT = 12
 // tiempo de respuesta no revele qué emails están registrados.
 const HASH_RELLENO = await bcrypt.hash('relleno-para-igualar-tiempos', COSTE_BCRYPT)
 
-const COLUMNAS_PUBLICAS = 'id, email, nombre, created_at'
+const COLUMNAS_PUBLICAS = 'id, email, nombre, avatar, created_at'
 
 function limitador(max, ventanaMs) {
   return rateLimit({
@@ -85,6 +85,20 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10 } = {
       const { rows } = await pool.query(
         `SELECT ${COLUMNAS_PUBLICAS} FROM usuarias WHERE id = $1`,
         [req.usuariaId],
+      )
+      if (!rows[0]) return next(httpError(401, 'La sesión no es válida o ha caducado'))
+      res.json({ usuaria: rows[0] })
+    } catch (err) {
+      next(err)
+    }
+  })
+
+  // Guarda el personaje de la usuaria con sesión iniciada
+  router.put('/yo/avatar', requiereSesion, validar(esquemaAvatar), async (req, res, next) => {
+    try {
+      const { rows } = await pool.query(
+        `UPDATE usuarias SET avatar = $1 WHERE id = $2 RETURNING ${COLUMNAS_PUBLICAS}`,
+        [req.body, req.usuariaId],
       )
       if (!rows[0]) return next(httpError(401, 'La sesión no es válida o ha caducado'))
       res.json({ usuaria: rows[0] })

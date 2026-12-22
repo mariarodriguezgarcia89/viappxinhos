@@ -55,9 +55,17 @@ function AuthProvider({ children }) {
     [guardarSesion],
   )
 
+  const guardarAvatar = useCallback(
+    async (avatar) => {
+      const datos = await apiFetch('/auth/yo/avatar', { method: 'PUT', body: avatar, token })
+      setUsuaria(datos.usuaria)
+    },
+    [token],
+  )
+
   const valor = useMemo(
-    () => ({ usuaria, token, cargando, iniciarSesion, registrarse, cerrarSesion }),
-    [usuaria, token, cargando, iniciarSesion, registrarse, cerrarSesion],
+    () => ({ usuaria, token, cargando, iniciarSesion, registrarse, cerrarSesion, guardarAvatar }),
+    [usuaria, token, cargando, iniciarSesion, registrarse, cerrarSesion, guardarAvatar],
   )
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
