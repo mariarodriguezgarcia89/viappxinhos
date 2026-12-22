@@ -1,20 +1,12 @@
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { ALTO, ANCHO, dibujar } from './piezas.js'
 
-function Fotograma({ trazos, className }) {
-  return (
-    <g className={className}>
-      {trazos.map(([color, d]) => (
-        <path key={color} fill={color} d={d} />
-      ))}
-    </g>
-  )
-}
+const pintarTrazos = (trazos) => trazos.map(([color, d]) => <path key={color} fill={color} d={d} />)
 
-// Personaje pixel art. Es decorativo: el nombre siempre va escrito al lado.
-// "alto" tiene que ser múltiplo de 63 para que cada píxel del dibujo salga nítido.
-function Avatar({ avatar, alto = ALTO, andando = false }) {
-  const [a, b] = useMemo(() => dibujar(avatar), [avatar])
+// Retrato pixel art. Es decorativo: el nombre siempre va escrito al lado.
+// "alto" tiene que ser múltiplo de 112 para que cada píxel del dibujo salga nítido.
+function Avatar({ avatar, alto = ALTO, parpadea = false }) {
+  const { retrato, parpados } = useMemo(() => dibujar(avatar, parpadea), [avatar, parpadea])
   return (
     <svg
       className="avatar"
@@ -25,10 +17,10 @@ function Avatar({ avatar, alto = ALTO, andando = false }) {
       aria-hidden="true"
       focusable="false"
     >
-      <Fotograma trazos={a} className={andando ? 'avatar-paso-a' : undefined} />
-      {andando && <Fotograma trazos={b} className="avatar-paso-b" />}
+      {pintarTrazos(retrato)}
+      {parpadea && <g className="avatar-parpados">{pintarTrazos(parpados)}</g>}
     </svg>
   )
 }
 
-export default Avatar
+export default memo(Avatar)

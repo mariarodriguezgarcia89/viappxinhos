@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import Avatar from '../avatar/Avatar.jsx'
-import { AVATAR_INICIAL, PARTES, avatarAlAzar } from '../avatar/piezas.js'
+import { PARTES, avatarAlAzar, completar } from '../avatar/piezas.js'
 
 // Grupo de opciones con radios nativos: funciona con teclado y lector de pantalla.
 function Opciones({ titulo, grupo, elegida, onElegir, clase, children }) {
@@ -28,7 +28,7 @@ function Opciones({ titulo, grupo, elegida, onElegir, clase, children }) {
 function PersonajePage() {
   const { usuaria, guardarAvatar } = useAuth()
   const navigate = useNavigate()
-  const [avatar, setAvatar] = useState(() => ({ ...AVATAR_INICIAL, ...usuaria.avatar }))
+  const [avatar, setAvatar] = useState(() => completar(usuaria.avatar))
   const [parte, setParte] = useState(0)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
@@ -61,7 +61,7 @@ function PersonajePage() {
       </header>
 
       <div className="personaje-muestra">
-        <Avatar avatar={avatar} alto={252} andando />
+        <Avatar avatar={avatar} alto={224} parpadea />
       </div>
 
       <div className="personaje-partes" role="group" aria-label="Partes del personaje">
@@ -103,7 +103,7 @@ function PersonajePage() {
         >
           {(opcion) => (
             <span className="muestra-pieza">
-              <Avatar avatar={{ ...base, [piezas.clave]: opcion.id }} alto={126} />
+              <Avatar avatar={{ ...base, [piezas.clave]: opcion.id }} alto={112} />
               {opcion.nombre}
             </span>
           )}

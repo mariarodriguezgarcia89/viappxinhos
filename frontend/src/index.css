@@ -345,34 +345,25 @@ button:focus-visible {
   accent-color: var(--color-accion);
 }
 
-/* Personaje: dos fotogramas que se alternan para que parezca que anda */
+/* Personaje: retrato que parpadea de vez en cuando */
 .avatar {
   display: block;
   flex-shrink: 0;
 }
 
-.avatar-paso-a,
-.avatar-paso-b {
-  animation: paso 0.7s steps(1) infinite;
-}
-
-.avatar-paso-b {
+.avatar-parpados {
   opacity: 0;
-  animation-delay: -0.35s;
+  animation: parpadeo 4s steps(1) infinite;
 }
 
-@keyframes paso {
-  0% {
+@keyframes parpadeo {
+  96% {
     opacity: 1;
-  }
-  50% {
-    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .avatar-paso-a,
-  .avatar-paso-b {
+  .avatar-parpados {
     animation: none;
   }
 }
@@ -396,8 +387,8 @@ button:focus-visible {
 /* Editor del personaje */
 .personaje-muestra {
   display: grid;
-  place-items: center;
-  padding: 0.75rem;
+  justify-items: center;
+  padding: 0.75rem 0.75rem 0;
   background: #b3d8c5;
   border: 2px solid var(--borde);
 }

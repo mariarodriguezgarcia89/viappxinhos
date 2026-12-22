@@ -14,7 +14,7 @@ function InicioPage() {
         </button>
       </header>
       <div className="saludo">
-        {usuaria.avatar && <Avatar avatar={usuaria.avatar} alto={126} andando />}
+        {usuaria.avatar && <Avatar avatar={usuaria.avatar} alto={112} parpadea />}
         <div>
           <p>Hola, {usuaria.nombre} 👋</p>
           <Link to="/personaje">{usuaria.avatar ? 'Cambiar mi personaje' : 'Crea tu personaje'}</Link>
