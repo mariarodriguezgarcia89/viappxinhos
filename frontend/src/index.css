@@ -199,12 +199,12 @@ main:has(.acceso) {
 .acceso-marca {
   position: relative;
   z-index: 1;
-  padding: 1.5rem 1.5rem 0;
+  padding: 1.25rem 1.5rem 0;
 }
 
 .acceso-marca h1 {
   margin: 0;
-  font-size: 3.25rem;
+  font-size: 2.75rem;
   line-height: 1;
   color: var(--color-primario-oscuro);
 }
@@ -218,14 +218,16 @@ main:has(.acceso) {
   display: block;
   width: 100%;
   height: auto;
-  margin-top: -1.5rem;
+  /* En el móvil se recorta el agua de abajo para que el formulario quepa mejor */
+  aspect-ratio: 160 / 82;
+  margin-top: -2.75rem;
 }
 
 .acceso-panel {
   position: relative;
   flex: 1;
   margin-top: 0;
-  padding: 1.75rem 1.5rem 2rem;
+  padding: 1.1rem 1.5rem 1.5rem;
   background: var(--color-fondo);
   border-top: 2px solid var(--borde);
 }
@@ -236,7 +238,16 @@ main:has(.acceso) {
 }
 
 .acceso-contenido h2 {
-  font-size: 2.25rem;
+  margin: 0 0 0.6rem;
+  font-size: 2rem;
+}
+
+.acceso-contenido form {
+  gap: 0.7rem;
+}
+
+.acceso-contenido > p {
+  margin: 0.9rem 0;
 }
 
 .escena-velero {
@@ -265,6 +276,25 @@ main:has(.acceso) {
   }
 }
 
+/* Móviles bajitos o con las barras del navegador: que el botón se vea sin bajar */
+@media (max-width: 799px) and (max-height: 740px) {
+  .acceso-marca p {
+    display: none;
+  }
+
+  .escena {
+    margin-top: -3.25rem;
+  }
+
+  .acceso-contenido form {
+    gap: 0.5rem;
+  }
+
+  .acceso-contenido .campo input {
+    padding-block: 0.5rem;
+  }
+}
+
 @media (min-width: 800px) {
   .acceso {
     flex-direction: row;
@@ -284,6 +314,11 @@ main:has(.acceso) {
 
   .acceso-marca p {
     font-size: 1.25rem;
+  }
+
+  .escena {
+    aspect-ratio: 160 / 100;
+    margin-top: -1.5rem;
   }
 
   .acceso-panel {

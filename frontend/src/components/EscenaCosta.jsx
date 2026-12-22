@@ -120,6 +120,7 @@ function EscenaCosta() {
     <svg
       className="escena"
       viewBox="0 0 160 100"
+      preserveAspectRatio="xMidYMin slice"
       shapeRendering="crispEdges"
       aria-hidden="true"
       focusable="false"
