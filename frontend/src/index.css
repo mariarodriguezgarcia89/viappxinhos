@@ -1,14 +1,17 @@
 /* Estilos base mobile-first (desde 360 px) */
 :root {
-  --color-fondo: #f7f5f2;
-  --color-tarjeta: #ffffff;
-  --color-texto: #1f1f24;
-  --color-suave: #5b5b66;
-  --color-primario: #0b6e69;
-  --color-primario-oscuro: #08514d;
+  --color-fondo: #d9ebd6;
+  --color-tarjeta: #f6faf1;
+  --color-texto: #12332e;
+  --color-suave: #4c6a60;
+  --color-primario: #1f6b57;
+  --color-primario-oscuro: #12332e;
+  --color-accion: #1f6b57;
+  --color-accion-oscuro: #164f40;
+  --fuente-titulos: 'Jersey 10', system-ui, sans-serif;
   --color-error: #b3261e;
-  --borde: #cfcbc4;
-  --radio: 12px;
+  --borde: #12332e;
+  --radio: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   color: var(--color-texto);
@@ -31,15 +34,22 @@ main {
   padding: 1.5rem 1rem;
 }
 
+h1,
+h2 {
+  font-family: var(--fuente-titulos);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
 h1 {
   margin: 0 0 0.5rem;
-  font-size: 1.75rem;
+  font-size: 2.25rem;
   color: var(--color-primario);
 }
 
 h2 {
   margin: 0 0 1rem;
-  font-size: 1.25rem;
+  font-size: 1.75rem;
 }
 
 a {
@@ -76,7 +86,7 @@ input[type='password'] {
   padding: 0.75rem;
   border: 1px solid var(--borde);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-tarjeta);
   width: 100%;
 }
 
@@ -114,14 +124,14 @@ button {
   padding: 0.75rem 1rem;
   border: none;
   border-radius: 8px;
-  background: var(--color-primario);
+  background: var(--color-accion);
   color: #fff;
   cursor: pointer;
   min-height: 44px;
 }
 
 button:hover {
-  background: var(--color-primario-oscuro);
+  background: var(--color-accion-oscuro);
 }
 
 button:disabled {
@@ -129,7 +139,8 @@ button:disabled {
   cursor: wait;
 }
 
-button.secundario {
+button.secundario,
+button.secundario:hover {
   background: transparent;
   color: var(--color-primario-oscuro);
   border: 1px solid var(--color-primario);
@@ -155,4 +166,181 @@ button.secundario {
 
 .error-campo {
   font-size: 0.9rem;
+}
+
+/* Pantallas de acceso: ilustración arriba en móvil, a la izquierda en escritorio */
+main:has(.acceso) {
+  max-width: none;
+  padding: 0;
+}
+
+.acceso {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fondo);
+}
+
+.acceso-portada {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background: #b3d8c5;
+}
+
+.acceso-marca {
+  position: relative;
+  z-index: 1;
+  padding: 1.5rem 1.5rem 0;
+}
+
+.acceso-marca h1 {
+  margin: 0;
+  font-size: 3.25rem;
+  line-height: 1;
+  color: var(--color-primario-oscuro);
+}
+
+.acceso-marca p {
+  margin: 0.25rem 0 0;
+  color: var(--color-primario-oscuro);
+}
+
+.escena {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: -1.5rem;
+}
+
+.acceso-panel {
+  position: relative;
+  flex: 1;
+  margin-top: 0;
+  padding: 1.75rem 1.5rem 2rem;
+  background: var(--color-fondo);
+  border-top: 2px solid var(--borde);
+}
+
+.acceso-contenido {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.acceso-contenido h2 {
+  font-size: 2.25rem;
+}
+
+.escena-velero {
+  animation: mecer 2s steps(2, jump-none) infinite alternate;
+}
+
+.escena-brillos {
+  animation: brillos 4s steps(3, jump-none) infinite alternate;
+}
+
+@keyframes mecer {
+  to {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes brillos {
+  to {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escena * {
+    animation: none;
+  }
+}
+
+@media (min-width: 800px) {
+  .acceso {
+    flex-direction: row;
+  }
+
+  .acceso-portada {
+    flex: 1.2;
+  }
+
+  .acceso-marca {
+    padding: 3rem 3rem 0;
+  }
+
+  .acceso-marca h1 {
+    font-size: clamp(4rem, 8vw, 6.5rem);
+  }
+
+  .acceso-marca p {
+    font-size: 1.25rem;
+  }
+
+  .acceso-panel {
+    display: grid;
+    align-items: center;
+    margin: 0;
+    border-top: 0;
+    border-left: 2px solid var(--borde);
+  }
+
+  .acceso-contenido {
+    width: 100%;
+  }
+}
+
+/* Pixel art: esquinas escalonadas y sombras duras en botones y campos */
+button,
+input[type='text'],
+input[type='email'],
+input[type='password'] {
+  border: 0;
+  border-radius: 0;
+  margin: 2px;
+  width: calc(100% - 4px);
+  box-shadow:
+    0 -2px var(--borde),
+    0 2px var(--borde),
+    -2px 0 var(--borde),
+    2px 0 var(--borde);
+}
+
+button {
+  font-family: var(--fuente-titulos);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.2;
+  box-shadow:
+    inset 0 -4px rgb(18 51 46 / 45%),
+    0 -2px var(--borde),
+    0 2px var(--borde),
+    -2px 0 var(--borde),
+    2px 0 var(--borde);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+button.secundario {
+  width: auto;
+  border: 0;
+  background: var(--color-tarjeta);
+  font-size: 1.3rem;
+}
+
+input[aria-invalid='true'] {
+  --borde: var(--color-error);
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline-offset: 5px;
+}
+
+.campo-check input {
+  accent-color: var(--color-accion);
 }

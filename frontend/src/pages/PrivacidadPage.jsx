@@ -7,7 +7,7 @@ function PrivacidadPage() {
     <article className="tarjeta">
       <h1>Política de privacidad</h1>
       <p>
-        viAppxiños es una aplicación privada para organizar viajes entre amigas. Esta página explica
+        viAppxiños es una aplicación privada para organizar viajes. Esta página explica
         qué datos se guardan y para qué.
       </p>
       <h2>Qué datos guardamos</h2>
