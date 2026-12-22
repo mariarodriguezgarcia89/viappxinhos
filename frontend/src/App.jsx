@@ -17,7 +17,7 @@ function App() {
           <Route path="/" element={<InicioPage />} />
           <Route path="/personaje" element={<PersonajePage />} />
           <Route path="/viajes/nuevo" element={<NuevoViajePage />} />
-          <Route path="/viajes/:viajeId" element={<ViajePage />} />
+          <Route path="/viajes/:viajeId/:apartado?" element={<ViajePage />} />
           <Route path="/unirse/:codigo?" element={<UnirsePage />} />
         </Route>
         <Route path="/login" element={<LoginPage />} />
