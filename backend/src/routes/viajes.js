@@ -7,7 +7,9 @@ import { requiereSesion } from '../middlewares/requiereSesion.js'
 import { requiereCreadora, requiereParticipante } from '../middlewares/requiereParticipante.js'
 import { esquemaCodigo, esquemaViaje } from '../viajes/esquemas.js'
 import { generarCodigo } from '../viajes/codigo.js'
+import { actividadesRouter } from './actividades.js'
 import { alojamientosRouter } from './alojamientos.js'
+import { equipajeRouter } from './equipaje.js'
 
 const COLUMNAS = 'id, nombre, destino, fecha_inicio, fecha_fin'
 
@@ -124,7 +126,9 @@ export function crearViajesRouter({ maxIntentosCodigo = 20 } = {}) {
     res.json(rows[0])
   })
 
+  router.use('/:viajeId/actividades', requiereParticipante, actividadesRouter)
   router.use('/:viajeId/alojamientos', requiereParticipante, alojamientosRouter)
+  router.use('/:viajeId/equipaje', requiereParticipante, equipajeRouter)
 
   return router
 }
