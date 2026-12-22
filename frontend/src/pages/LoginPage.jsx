@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
+import AccesoLayout from '../components/AccesoLayout.jsx'
 import CampoFormulario from '../components/CampoFormulario.jsx'
 
 function LoginPage() {
@@ -30,9 +31,7 @@ function LoginPage() {
   }
 
   return (
-    <section className="tarjeta">
-      <h1>viAppxiños</h1>
-      <h2>Inicia sesión</h2>
+    <AccesoLayout titulo="Inicia sesión">
       <form onSubmit={handleSubmit}>
         <CampoFormulario
           id="email"
@@ -62,7 +61,7 @@ function LoginPage() {
       <p>
         ¿No tienes cuenta? <Link to="/registro">Regístrate</Link>
       </p>
-    </section>
+    </AccesoLayout>
   )
 }
 
