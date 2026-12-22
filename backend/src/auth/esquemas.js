@@ -39,7 +39,9 @@ export const esquemaAvatar = z.strictObject(
   Object.fromEntries(PARTES_AVATAR.map((parte) => [parte, pieza])),
 )
 
-export const esquemaLogin = z.object({
-  email,
-  password: z.string({ error: 'La contraseña es obligatoria' }).min(1, 'La contraseña es obligatoria'),
-})
+const passwordActual = z
+  .string({ error: 'La contraseña es obligatoria' })
+  .min(1, 'La contraseña es obligatoria')
+
+export const esquemaLogin = z.object({ email, password: passwordActual })
+export const esquemaBorrarCuenta = z.object({ password: passwordActual })

@@ -101,7 +101,7 @@ erDiagram
 - **Email único sin distinguir mayúsculas:** índice único sobre `lower(email)`.
 - **Borrado:**
   - Al borrar un viaje se borran sus participantes, actividades, alojamientos y equipaje (`ON DELETE CASCADE`).
-  - Al borrar una cuenta (obligatorio por RGPD) se borran sus filas de `participantes`; en lo que creó, `creada_por` pasa a `NULL` (`ON DELETE SET NULL`) para no romper los viajes de las demás.
+  - Al borrar una cuenta (obligatorio por RGPD) se borran sus filas de `participantes`; en lo que creó, `creada_por` pasa a `NULL` (`ON DELETE SET NULL`) para no romper los viajes de las demás. Los viajes en los que no queda nadie se borran y, si se va quien creó un viaje compartido, el rol `creadora` pasa a quien lleve más tiempo en él (`src/auth/borrarCuenta.js`).
 - **Comprobaciones en la base de datos:** `fecha_fin >= fecha_inicio`, `fecha_salida > fecha_entrada`, textos obligatorios no vacíos.
 - **Índices:** `participantes(usuaria_id)` para "mis viajes" y `actividades(viaje_id, fecha, hora)` para pintar el itinerario por días.
 - **Datos personales mínimos:** solo email, nombre y hash de la contraseña.

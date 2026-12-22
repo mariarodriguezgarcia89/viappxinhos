@@ -5,6 +5,8 @@ import LoginPage from './pages/LoginPage.jsx'
 import RegistroPage from './pages/RegistroPage.jsx'
 import PersonajePage from './pages/PersonajePage.jsx'
 import PrivacidadPage from './pages/PrivacidadPage.jsx'
+import AvisoLegalPage from './pages/AvisoLegalPage.jsx'
+import CuentaPage from './pages/CuentaPage.jsx'
 import NuevoViajePage from './pages/NuevoViajePage.jsx'
 import ViajePage from './pages/ViajePage.jsx'
 import UnirsePage from './pages/UnirsePage.jsx'
@@ -22,7 +24,9 @@ function App() {
         </Route>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegistroPage />} />
+        <Route path="/cuenta" element={<CuentaPage />} />
         <Route path="/privacidad" element={<PrivacidadPage />} />
+        <Route path="/aviso-legal" element={<AvisoLegalPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </main>

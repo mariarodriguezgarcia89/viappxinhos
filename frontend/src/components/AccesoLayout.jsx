@@ -1,3 +1,4 @@
+import EnlacesLegales from './EnlacesLegales.jsx'
 import EscenaCosta from './EscenaCosta.jsx'
 
 // Diseño común de las pantallas de acceso (login y registro).
@@ -15,6 +16,7 @@ function AccesoLayout({ titulo, children }) {
         <div className="acceso-contenido">
           <h2>{titulo}</h2>
           {children}
+          <EnlacesLegales />
         </div>
       </section>
     </div>
