@@ -16,7 +16,9 @@ function RegistroPage() {
   const [erroresCampo, setErroresCampo] = useState({})
   const [enviando, setEnviando] = useState(false)
 
-  if (usuaria) return <Navigate to="/" replace />
+  // La cuenta recién creada empieza por su personaje.
+  const destino = usuaria?.avatar ? '/' : '/personaje'
+  if (usuaria) return <Navigate to={destino} replace />
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -25,7 +27,7 @@ function RegistroPage() {
     setEnviando(true)
     try {
       await registrarse({ nombre, email, password, aceptaPrivacidad })
-      navigate('/', { replace: true })
+      navigate('/personaje', { replace: true })
     } catch (err) {
       setError(err.message)
       setErroresCampo(Object.fromEntries((err.detalles ?? []).map((d) => [d.campo, d.mensaje])))

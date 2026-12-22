@@ -344,3 +344,167 @@ button:focus-visible {
 .campo-check input {
   accent-color: var(--color-accion);
 }
+
+/* Personaje: retrato que parpadea de vez en cuando */
+.avatar {
+  display: block;
+  flex-shrink: 0;
+}
+
+.avatar-parpados {
+  opacity: 0;
+  animation: parpadeo 4s steps(1) infinite;
+}
+
+@keyframes parpadeo {
+  96% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-parpados {
+    animation: none;
+  }
+}
+
+.saludo {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.saludo p {
+  margin: 0;
+}
+
+.saludo a {
+  display: inline-block;
+  padding: 0.6rem 0;
+}
+
+/* Editor del personaje */
+.personaje-muestra {
+  display: grid;
+  justify-items: center;
+  padding: 0.75rem 0.75rem 0;
+  background: #b3d8c5;
+  border: 2px solid var(--borde);
+}
+
+.personaje-partes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 1rem 0;
+}
+
+.personaje-partes button {
+  padding: 0.4rem 0.7rem;
+}
+
+.personaje-partes button[aria-pressed='true'] {
+  background: var(--color-accion);
+  color: #fff;
+}
+
+.personaje fieldset {
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.personaje legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.personaje-colores,
+.personaje-piezas {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.personaje-colores {
+  grid-template-columns: repeat(auto-fill, 44px);
+}
+
+.personaje-piezas {
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+}
+
+.personaje fieldset label {
+  position: relative;
+  cursor: pointer;
+}
+
+/* El radio sigue ahí para el teclado, pero lo que se ve es la muestra */
+.personaje fieldset input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.muestra-color {
+  display: block;
+  height: 44px;
+  border: 2px solid var(--borde);
+}
+
+.muestra-pieza {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.5rem 0.25rem;
+  background: var(--color-tarjeta);
+  border: 2px solid var(--borde);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.personaje input:checked + .muestra-pieza {
+  background: #b3d8c5;
+  box-shadow: inset 0 0 0 3px var(--color-primario);
+}
+
+.personaje input:checked + .muestra-color {
+  box-shadow: inset 0 0 0 3px var(--borde), inset 0 0 0 6px var(--color-tarjeta);
+}
+
+.personaje input:focus-visible + span {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.personaje-pie {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  background: var(--color-fondo);
+}
+
+.personaje-pie .error {
+  flex-basis: 100%;
+}
+
+.personaje-pie button {
+  flex: 1;
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
