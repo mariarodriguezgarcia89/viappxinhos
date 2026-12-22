@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import AccesoLayout from '../components/AccesoLayout.jsx'
 import CampoFormulario from '../components/CampoFormulario.jsx'
@@ -7,6 +7,8 @@ import CampoFormulario from '../components/CampoFormulario.jsx'
 function RegistroPage() {
   const { usuaria, registrarse } = useAuth()
   const navigate = useNavigate()
+  // Si venía de un enlace de invitación, se recuerda hasta el final.
+  const { state } = useLocation()
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -17,8 +19,8 @@ function RegistroPage() {
   const [enviando, setEnviando] = useState(false)
 
   // La cuenta recién creada empieza por su personaje.
-  const destino = usuaria?.avatar ? '/' : '/personaje'
-  if (usuaria) return <Navigate to={destino} replace />
+  const destino = usuaria?.avatar ? (state?.desde ?? '/') : '/personaje'
+  if (usuaria) return <Navigate to={destino} replace state={state} />
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -27,7 +29,7 @@ function RegistroPage() {
     setEnviando(true)
     try {
       await registrarse({ nombre, email, password, aceptaPrivacidad })
-      navigate('/personaje', { replace: true })
+      navigate('/personaje', { replace: true, state })
     } catch (err) {
       setError(err.message)
       setErroresCampo(Object.fromEntries((err.detalles ?? []).map((d) => [d.campo, d.mensaje])))
@@ -93,7 +95,7 @@ function RegistroPage() {
         </button>
       </form>
       <p>
-        ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
+        ¿Ya tienes cuenta? <Link to="/login" state={state}>Inicia sesión</Link>
       </p>
     </AccesoLayout>
   )
