@@ -6,6 +6,7 @@ import { config } from './config.js'
 import { logger } from './logger.js'
 import { healthRouter } from './routes/health.js'
 import { crearAuthRouter } from './routes/auth.js'
+import { crearViajesRouter } from './routes/viajes.js'
 import { notFound, errorHandler } from './middlewares/errors.js'
 
 export function createApp(opciones = {}) {
@@ -21,6 +22,7 @@ export function createApp(opciones = {}) {
 
   app.use('/health', healthRouter)
   app.use('/auth', crearAuthRouter(opciones.auth))
+  app.use('/viajes', crearViajesRouter(opciones.viajes))
 
   app.use(notFound)
   app.use(errorHandler)
