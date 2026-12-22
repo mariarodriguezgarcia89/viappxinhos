@@ -5,7 +5,8 @@ import { pool } from '../db.js'
 import { httpError } from '../httpError.js'
 import { validar } from '../middlewares/validar.js'
 import { requiereSesion } from '../middlewares/requiereSesion.js'
-import { esquemaAvatar, esquemaLogin, esquemaRegistro } from '../auth/esquemas.js'
+import { borrarCuenta } from '../auth/borrarCuenta.js'
+import { esquemaAvatar, esquemaBorrarCuenta, esquemaLogin, esquemaRegistro } from '../auth/esquemas.js'
 import { firmarToken } from '../auth/tokens.js'
 
 const COSTE_BCRYPT = 12
@@ -15,17 +16,18 @@ const HASH_RELLENO = await bcrypt.hash('relleno-para-igualar-tiempos', COSTE_BCR
 
 const COLUMNAS_PUBLICAS = 'id, email, nombre, avatar, created_at'
 
-function limitador(max, ventanaMs) {
+function limitador(max, ventanaMs, opciones) {
   return rateLimit({
     windowMs: ventanaMs,
     limit: max,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: { error: 'Demasiados intentos. Espera unos minutos y vuelve a probar.' },
+    ...opciones,
   })
 }
 
-export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10 } = {}) {
+export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10, maxIntentosBorrar = 5 } = {}) {
   const router = Router()
 
   // RF1: registro
@@ -106,6 +108,27 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10 } = {
       next(err)
     }
   })
+
+  // RGPD: borrar la cuenta. Pide la contraseña, por si la sesión está abierta en un móvil ajeno.
+  // Si no coincide es un 403 y no un 401, porque la sesión sigue siendo válida.
+  router.delete(
+    '/yo',
+    requiereSesion,
+    limitador(maxIntentosBorrar, 15 * 60 * 1000, {
+      keyGenerator: (req) => req.usuariaId,
+      skipSuccessfulRequests: true,
+    }),
+    validar(esquemaBorrarCuenta),
+    async (req, res) => {
+      const { rows } = await pool.query('SELECT password_hash FROM usuarias WHERE id = $1', [req.usuariaId])
+      if (!rows[0]) throw httpError(401, 'La sesión no es válida o ha caducado')
+      if (!(await bcrypt.compare(req.body.password, rows[0].password_hash))) {
+        throw httpError(403, 'La contraseña no es correcta')
+      }
+      await borrarCuenta(req.usuariaId)
+      res.status(204).end()
+    },
+  )
 
   return router
 }

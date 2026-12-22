@@ -39,7 +39,10 @@ function InicioPage() {
         {usuaria.avatar && <Avatar avatar={usuaria.avatar} alto={112} parpadea />}
         <div>
           <p>Hola, {usuaria.nombre} 👋</p>
-          <Link to="/personaje">{usuaria.avatar ? 'Cambiar mi personaje' : 'Crea tu personaje'}</Link>
+          <p className="enlaces">
+            <Link to="/personaje">{usuaria.avatar ? 'Cambiar mi personaje' : 'Crea tu personaje'}</Link>
+            <Link to="/cuenta">Mi cuenta</Link>
+          </p>
         </div>
       </div>
 
