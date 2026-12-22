@@ -7,7 +7,7 @@ function AccesoLayout({ titulo, children }) {
       <header className="acceso-portada">
         <div className="acceso-marca">
           <h1>viAppxiños</h1>
-          <p>Los viajes con tus amigas, en un solo sitio.</p>
+          <p>Organiza tus viajes en un solo sitio.</p>
         </div>
         <EscenaCosta />
       </header>
