@@ -25,7 +25,7 @@ function AvisoLegalPage() {
       </p>
       <h2>Código</h2>
       <p>
-        El código es abierto, con licencia MIT, y está en{' '}
+        El código tiene todos los derechos reservados y se puede ver en{' '}
         <a href="https://github.com/mariarodriguezgarcia89/viappxinhos" target="_blank" rel="noopener noreferrer">
           GitHub
         </a>
