@@ -1,16 +1,8 @@
+import { Bloques, Disco, Monte, Pino, Sprite, Velero } from '../dibujo/formas.jsx'
+
 // Ilustración decorativa en pixel art: una ría gallega en tonos verdes.
 // La rejilla es de 160 x 100 píxeles; el horizonte está en y = 64.
-const ANCHO = 160
 const HORIZONTE = 64
-
-const COLORES = {
-  w: '#f4f3e4', // blanco cálido
-  s: '#c3d3c4', // sombra del blanco
-  g: '#2f7a64', // franja del faro
-  v: '#225c4c', // sombra de la franja
-  d: '#12332e', // verde casi negro
-  y: '#f6dc8c', // luz
-}
 
 const FARO = [
   '....d....',
@@ -39,76 +31,6 @@ const FARO = [
   '.wwddsss.',
   'ddddddddd',
 ]
-
-const VELERO = [
-  '.......d.......',
-  '......wd.......',
-  '......wds......',
-  '.....wwds......',
-  '.....wwdss.....',
-  '....wwwdss.....',
-  '....wwwdsss....',
-  '...wwwwdsss....',
-  '...wwwwdssss...',
-  '..wwwwwdssss...',
-  '..wwwwwdsssss..',
-  '.......d.......',
-  'ddddddddddddddd',
-  '.ggggggggggggv.',
-  '..gggggggggvv..',
-]
-
-// Une los píxeles seguidos del mismo color en un solo <rect>.
-function Sprite({ dibujo, x, y }) {
-  return dibujo.flatMap((fila, j) =>
-    [...fila.matchAll(/([a-z])\1*/g)].map((tramo) => (
-      <rect
-        key={`${tramo.index}-${j}`}
-        x={x + tramo.index}
-        y={y + j}
-        width={tramo[0].length}
-        height="1"
-        fill={COLORES[tramo[1]]}
-      />
-    )),
-  )
-}
-
-function Disco({ cx, cy, radio, color }) {
-  return Array.from({ length: radio * 2 }, (_, i) => {
-    const dy = i - radio + 0.5
-    const medio = Math.round(Math.sqrt(radio * radio - dy * dy))
-    return (
-      <rect key={i} x={cx - medio} y={cy - radio + i} width={medio * 2} height="1" fill={color} />
-    )
-  })
-}
-
-// Bloques [x, y, ancho, alto] del mismo color
-function Bloques({ lista, color }) {
-  return lista.map(([x, y, ancho, alto]) => (
-    <rect key={`${x}-${y}`} x={x} y={y} width={ancho} height={alto} fill={color} />
-  ))
-}
-
-// Silueta de monte: altura(x) da el perfil y se dibuja en escalones de 1 píxel.
-function Monte({ altura, base, color }) {
-  let d = `M0 ${base}`
-  for (let x = 0; x < ANCHO; x += 1) {
-    d += `V${base - Math.max(0, Math.round(altura(x)))}H${x + 1}`
-  }
-  return <path d={`${d}V${base}Z`} fill={color} />
-}
-
-// Pino por pisos, con la punta en y - alto
-function Pino({ x, y, alto, color }) {
-  return Array.from({ length: alto }, (_, i) => {
-    const medio = Math.floor(i / 4) + (i % 4 > 1 ? 1 : 0)
-    return (
-      <rect key={i} x={x - medio} y={y - alto + i} width={medio * 2 + 1} height="1" fill={color} />
-    )
-  })
-}
 
 const lejano = (x) => 8 + 4 * Math.sin(x / 17 + 1) + 2 * Math.sin(x / 6)
 const medio = (x) => 19 - x / 5 + 3 * Math.sin(x / 9) + Math.sin(x / 3)
@@ -177,10 +99,7 @@ function EscenaCosta() {
         />
       </g>
 
-      <g className="escena-velero">
-        <Sprite dibujo={VELERO} x={50} y={67} />
-        <Bloques color="#2b6b5b" lista={[[51, 82, 13, 1], [54, 84, 8, 1]]} />
-      </g>
+      <Velero x={50} y={65} />
 
       {/* Cabo con faro y pinos */}
       <Monte altura={cabo} base={100} color="#2f6f5c" />
@@ -195,6 +114,33 @@ function EscenaCosta() {
       <Pino x={5} y={88} alto={27} color="#12332e" />
       <Pino x={15} y={91} alto={20} color="#12332e" />
       <Pino x={24} y={95} alto={13} color="#12332e" />
+    </svg>
+  )
+}
+
+const suelo = (x) => 6 + 2 * Math.sin(x / 9 + 2) + Math.sin(x / 4)
+const PINOS_ATRAS = [[9, 15], [22, 10], [47, 12], [70, 9], [94, 13], [118, 10], [141, 16], [155, 11]]
+const PINOS_DELANTE = [[3, 12], [16, 17], [31, 9], [58, 8], [106, 9], [130, 13], [149, 19]]
+
+// Remate del pie: la misma orilla con pinos que cierra la escena de arriba.
+export function Pinar() {
+  return (
+    <svg
+      className="pinar"
+      viewBox="0 0 160 26"
+      preserveAspectRatio="xMidYMax slice"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <Monte altura={(x) => suelo(x + 30) + 3} base={26} color="#6ba88f" />
+      {PINOS_ATRAS.map(([x, alto]) => (
+        <Pino key={x} x={x} y={22} alto={alto} color="#6ba88f" />
+      ))}
+      <Monte altura={suelo} base={26} color="#12332e" />
+      {PINOS_DELANTE.map(([x, alto]) => (
+        <Pino key={x} x={x} y={23} alto={alto} color="#12332e" />
+      ))}
     </svg>
   )
 }

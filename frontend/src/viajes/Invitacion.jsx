@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext.js'
 import BotonConfirmar from '../components/BotonConfirmar.jsx'
+import Icono from '../components/Icono.jsx'
 import { useEnvio } from './useEnvio.js'
 
 // Solo la ve quien creó el viaje.
@@ -32,16 +33,23 @@ function Invitacion({ viaje }) {
 
   return (
     <div className="tarjeta invitacion">
-      <h3>Invitar</h3>
+      <header>
+        <span className="loseta-icono">
+          <Icono nombre="billete" />
+        </span>
+        <h3>Invitar</h3>
+      </header>
       <p>Comparte el enlace o dicta este código:</p>
       <p className="codigo">{codigo}</p>
       <div className="botones">
         {navigator.share && (
           <button type="button" onClick={compartir}>
+            <Icono nombre="compartir" />
             Compartir
           </button>
         )}
         <button type="button" className={navigator.share ? 'secundario' : undefined} onClick={copiar}>
+          <Icono nombre="copiar" />
           Copiar enlace
         </button>
       </div>
