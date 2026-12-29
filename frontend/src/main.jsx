@@ -10,6 +10,8 @@ import { vigilarTeclado } from './teclado.js'
 import AuthProvider from './auth/AuthProvider.jsx'
 
 vigilarTeclado()
+// Guarda la app para que se abra sin conexión. En desarrollo no: estorbaría.
+if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').catch(() => {})
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

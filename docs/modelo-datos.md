@@ -34,6 +34,7 @@ erDiagram
     USUARIAS ||--o{ AVISOS : "recibe"
     VIAJES ||--o{ TIRADAS : "tiene"
     PARTICIPANTES ||--o{ VOTOS_PREMIOS : "vota"
+    VIAJES ||--o{ DOCUMENTOS : "tiene"
     PARTICIPANTES ||--o| ESTADOS : "se pone"
     VIAJES ||--o{ FOTOS : "tiene"
     USUARIAS ||--o| PORTADAS : "pone"
@@ -266,6 +267,17 @@ erDiagram
         uuid votada_id FK
     }
 
+    DOCUMENTOS {
+        uuid id PK
+        uuid viaje_id FK
+        uuid solo_para FK "opcional: quien lo ve; vacío, todo el grupo"
+        text clase "entrada, seguro u otro"
+        text nombre
+        text tipo "PDF o JPEG"
+        bytea datos
+        timestamptz created_at
+    }
+
     AVISOS {
         uuid id PK "cambia al agruparse"
         uuid usuaria_id FK "quien lo recibe"
@@ -311,6 +323,7 @@ erDiagram
 | `estados` | Cómo va hoy cada cual en un viaje (ojeras, resaca…); vale un día | Posterior al MVP |
 | `tiradas` | Lo que ha salido en la ruleta: a quién le tocó qué (las 20 últimas de cada viaje) | Posterior al MVP |
 | `votos_premios` | Premios del viaje: a quién vota cada persona; el voto es secreto | Posterior al MVP |
+| `documentos` | Entradas, seguros y demás papeles, en PDF o foto; con `solo_para`, solo los ve esa persona | Posterior al MVP |
 | `coordenadas` | Dónde cae en el mapa cada lugar del viaje | Posterior al MVP |
 | `tareas` | Tareas del grupo, con quién se encarga | Posterior al MVP |
 | `votaciones`, `opciones`, `votos` | Votaciones del grupo; los votos no son secretos | Posterior al MVP |

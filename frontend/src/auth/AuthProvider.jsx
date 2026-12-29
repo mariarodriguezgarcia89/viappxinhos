@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiFetch } from '../api.js'
+import { conCopia, hayConexion } from '../conexion/conexion.js'
+import { borrar, borrarBajo, guardar, leer, vaciar } from '../conexion/guardado.js'
 import { renovarNotificaciones, soltarNotificaciones } from '../notificaciones.js'
 import { AuthContext } from './AuthContext.js'
 
 const CLAVE_TOKEN = 'viappxinhos.token'
+const YO = '/auth/yo'
+
+// Sin respuesta, o contesta el alojamiento porque la API está arrancando
+const sinServidor = ({ status }) => status === 0 || status >= 502
+// Lo que solo vale recién pedido
+const seGuarda = (ruta) => !ruta.startsWith('/gritos') && !ruta.startsWith('/notificaciones')
 
 function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(CLAVE_TOKEN))
@@ -11,7 +19,10 @@ function AuthProvider({ children }) {
   // Solo hay que esperar si hay un token guardado que comprobar.
   const [cargando, setCargando] = useState(() => Boolean(localStorage.getItem(CLAVE_TOKEN)))
 
-  const guardarSesion = useCallback((datos) => {
+  const [inicial] = useState(token)
+
+  const guardarSesion = useCallback(async (datos) => {
+    await vaciar() // por si lo guardado es de otra persona
     localStorage.setItem(CLAVE_TOKEN, datos.token)
     setToken(datos.token)
     setUsuaria(datos.usuaria)
@@ -21,19 +32,28 @@ function AuthProvider({ children }) {
     localStorage.removeItem(CLAVE_TOKEN)
     setToken(null)
     setUsuaria(null)
+    vaciar()
     soltarNotificaciones().catch(() => {})
   }, [])
 
-  // Al abrir la app con un token guardado, se comprueba que sigue siendo válido.
+  // Al abrir la app con un token guardado, se comprueba que sigue siendo válido. Mientras tanto, o si no
+  // hay conexión, se entra con lo guardado.
   useEffect(() => {
-    if (!token || usuaria) return
+    if (!inicial) return
     let cancelado = false
-    apiFetch('/auth/yo', { token })
+    const sigue = () => !cancelado && localStorage.getItem(CLAVE_TOKEN) === inicial
+    leer(YO).then((copia) => {
+      if (!copia || !sigue()) return
+      setUsuaria((actual) => actual ?? copia.valor.usuaria)
+      setCargando(false)
+    })
+    apiFetch(YO, { token: inicial })
       .then((datos) => {
-        if (!cancelado) setUsuaria(datos.usuaria)
+        if (sigue()) setUsuaria(datos.usuaria)
       })
       .catch((err) => {
-        if (!cancelado && err.status === 401) cerrarSesion()
+        if (sigue() && err.status === 401) cerrarSesion()
+        return leer(YO) // para no pasar por el login antes de haberla leído
       })
       .finally(() => {
         if (!cancelado) setCargando(false)
@@ -41,30 +61,48 @@ function AuthProvider({ children }) {
     return () => {
       cancelado = true
     }
-  }, [token, usuaria, cerrarSesion])
+  }, [inicial, cerrarSesion])
+
+  useEffect(() => {
+    if (usuaria) guardar(YO, { usuaria })
+  }, [usuaria])
 
   const iniciarSesion = useCallback(
     async (email, password) => {
-      guardarSesion(await apiFetch('/auth/login', { method: 'POST', body: { email, password } }))
+      await guardarSesion(await apiFetch('/auth/login', { method: 'POST', body: { email, password } }))
     },
     [guardarSesion],
   )
 
   const registrarse = useCallback(
     async (datosRegistro) => {
-      guardarSesion(await apiFetch('/auth/registro', { method: 'POST', body: datosRegistro }))
+      await guardarSesion(await apiFetch('/auth/registro', { method: 'POST', body: datosRegistro }))
     },
     [guardarSesion],
   )
 
   // Petición a la API con la sesión puesta. Si ha caducado, se cierra y se vuelve al login.
+  // Lo que se lee queda guardado en el dispositivo y, si no se llega al servidor, se devuelve esa copia.
+  // Con 'fresco', no: o contesta el servidor o falla.
   const pedir = useCallback(
-    async (ruta, opciones) => {
+    async (ruta, { fresco = false, ...opciones } = {}) => {
+      const leyendo = !opciones.method || opciones.method === 'GET'
       try {
-        return await apiFetch(ruta, { ...opciones, token })
+        const datos = await apiFetch(ruta, { ...opciones, token })
+        hayConexion()
+        // Si mientras tanto se ha cerrado la sesión, no se deja nada
+        if (localStorage.getItem(CLAVE_TOKEN) === token) {
+          if (leyendo && seGuarda(ruta)) await guardar(ruta, datos)
+          if (opciones.method === 'DELETE') await borrar(ruta)
+        }
+        return datos
       } catch (err) {
         if (err.status === 401) cerrarSesion()
-        throw err
+        if (leyendo && err.status === 404) await borrarBajo(ruta)
+        const copia = leyendo && !fresco && sinServidor(err) ? await leer(ruta) : null
+        if (!copia) throw err
+        conCopia('sin', copia.cuando)
+        return copia.valor
       }
     },
     [token, cerrarSesion],

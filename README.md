@@ -24,6 +24,8 @@ App web privada para organizar viajes en grupo: itinerario compartido, alojamien
 - Personajes que cambian con el viaje: chubasquero si llueve, ojeras si se madruga… y lo que cada cual quiera contar de cómo va
 - La ruleta: giran los personajes y le toca a alguien conducir o bajar la basura. Lo sortea el servidor, así que no hay trampa
 - Premios del viaje: al volver se vota en secreto, se abren los sobres y cada premio lleva su diploma para compartir
+- Entradas, seguros y otros documentos en PDF o foto, para todo el grupo o solo para ti
+- Funciona sin conexión: el viaje entero, con sus billetes y códigos QR, se guarda en el dispositivo
 - Notificaciones en el móvil con la app cerrada (Web Push)
 - Mapa con los planes, el alojamiento y los transportes, con OpenStreetMap, [Photon](https://photon.komoot.io) y Leaflet
 - Votaciones del grupo y tareas con responsable

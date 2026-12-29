@@ -6,6 +6,7 @@ import EstadoCarga from '../components/EstadoCarga.jsx'
 import { OfrecerNotificaciones } from '../components/Notificaciones.jsx'
 import Icono from '../components/Icono.jsx'
 import Vacio from '../components/Vacio.jsx'
+import { useLlevarProximos } from '../conexion/llevar.js'
 import Paisaje from '../dibujo/Paisaje.jsx'
 import Foto from '../fotos/Foto.jsx'
 import { leerFoto } from '../fotos/propias.js'
@@ -119,6 +120,7 @@ function TarjetaViaje({ viaje }) {
 function InicioPage() {
   const { usuaria } = useAuth()
   const { datos, error, recargar } = useDatos('/viajes')
+  useLlevarProximos(datos?.viajes)
 
   return (
     <section>

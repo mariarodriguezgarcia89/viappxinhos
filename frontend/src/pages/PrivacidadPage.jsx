@@ -37,6 +37,10 @@ function PrivacidadPage() {
             los puede abrir todo el grupo del viaje. Los que sean tuyos se borran con tu cuenta.
           </li>
           <li>
+            Los documentos que subas a un viaje, como entradas o seguros. Tú eliges si los ve todo el grupo o solo tú; los
+            que son solo para ti se borran con tu cuenta.
+          </li>
+          <li>
             Los gastos compartidos: qué se pagó, cuánto, quién y entre quiénes. La app solo hace las cuentas: no
             mueve dinero ni pide datos bancarios.
           </li>
@@ -56,8 +60,7 @@ function PrivacidadPage() {
           <li>Registros técnicos del servidor, con la dirección IP, para detectar fallos y abusos.</li>
         </ul>
         <p>
-          No hay publicidad ni herramientas de seguimiento. En tu navegador solo se guarda lo
-          necesario para mantener tu sesión abierta.
+          No hay publicidad ni herramientas de seguimiento. En tu dispositivo se guarda lo necesario para mantener tu sesión abierta y una copia de tus viajes, con sus billetes y documentos, para verlos sin conexión. Esa copia se borra al cerrar sesión.
         </p>
         <h2>Para qué los usamos</h2>
         <p>

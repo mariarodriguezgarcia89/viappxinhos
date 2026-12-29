@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import Cabecera from '../components/Cabecera.jsx'
+import { useLlevar } from '../conexion/llevar.js'
 import EstadoCarga from '../components/EstadoCarga.jsx'
 import Icono from '../components/Icono.jsx'
 import Paisaje from '../dibujo/Paisaje.jsx'
@@ -55,6 +56,7 @@ const CONTENIDOS = { itinerario: Itinerario, reservas: Reservas, gastos: Gastos,
 function Viaje({ viajeId, apartado }) {
   const { pedir } = useAuth()
   const { datos, error, recargar } = useDatos(`/viajes/${viajeId}`)
+  const guardado = useLlevar(datos?.viaje)
   const { avisos, marcarVistos } = useAvisos()
   const [editando, setEditando] = useState(false)
   const pedido = apartado === 'alojamiento' ? 'reservas' : apartado // enlaces de antes
@@ -136,7 +138,7 @@ function Viaje({ viajeId, apartado }) {
           </Link>
         ))}
       </nav>
-      <Contenido viaje={viaje} onCambio={recargar} />
+      <Contenido viaje={viaje} guardado={guardado} onCambio={recargar} />
     </>
   )
 }

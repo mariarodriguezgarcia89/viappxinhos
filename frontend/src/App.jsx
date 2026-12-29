@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
+import SinConexion from './conexion/SinConexion.jsx'
 import Gritos from './gritos/Gritos.jsx'
 import BarraInferior from './components/BarraInferior.jsx'
 import RutaProtegida from './auth/RutaProtegida.jsx'
@@ -42,6 +43,7 @@ function App() {
   useNotificacionTocada()
   return (
     <>
+      <SinConexion />
       <main>
         <Routes>
           <Route element={<RutaProtegida />}>
