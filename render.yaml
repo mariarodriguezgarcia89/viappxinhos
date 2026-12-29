@@ -24,3 +24,11 @@ services:
       # Render genera un valor aleatorio la primera vez; no se ve en el repo.
       - key: JWT_SECRET
         generateValue: true
+      # Tarea diaria de los recordatorios: hay que copiarlo a los secretos de GitHub Actions.
+      - key: CRON_SECRET
+        generateValue: true
+      # Notificaciones: npx web-push generate-vapid-keys
+      - key: VAPID_PUBLICA
+        sync: false
+      - key: VAPID_PRIVADA
+        sync: false

@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import RutaProtegida from '../auth/RutaProtegida.jsx'
-import CampoFormulario from '../components/CampoFormulario.jsx'
-import EnlacesLegales from '../components/EnlacesLegales.jsx'
+import CampoContrasena from '../components/CampoContrasena.jsx'
+import { FilaNotificaciones } from '../components/Notificaciones.jsx'
+import Icono from '../components/Icono.jsx'
+import Paisaje from '../dibujo/Paisaje.jsx'
+import Avatar from '../avatar/Avatar.jsx'
 import { useEnvio } from '../viajes/useEnvio.js'
 
 function BorrarCuenta({ onBorrada }) {
@@ -17,7 +20,8 @@ function BorrarCuenta({ onBorrada }) {
 
   if (!abierto) {
     return (
-      <button type="button" className="secundario" onClick={() => setAbierto(true)}>
+      <button type="button" className="fila fila-peligro" onClick={() => setAbierto(true)}>
+        <Icono nombre="papelera" />
         Borrar mi cuenta
       </button>
     )
@@ -32,13 +36,11 @@ function BorrarCuenta({ onBorrada }) {
         <li>Los viajes compartidos siguen para el resto, con lo que añadiste pero sin tu nombre.</li>
         <li>Los viajes compartidos que creaste pasan a la persona que lleve más tiempo en cada uno.</li>
       </ul>
-      <CampoFormulario
+      <CampoContrasena
         id="borrar-password"
         etiqueta="Escribe tu contraseña para confirmarlo"
-        tipo="password"
         valor={password}
         onChange={setPassword}
-        autoComplete="current-password"
         error={campos.password}
         autoFocus
       />
@@ -67,17 +69,35 @@ function BorrarCuenta({ onBorrada }) {
 }
 
 function Cuenta({ onBorrada }) {
-  const { usuaria } = useAuth()
+  const { usuaria, cerrarSesion } = useAuth()
+  const desde = { desde: '/cuenta' }
   return (
     <section className="cuenta">
-      <p>
-        <Link to="/">← Mis viajes</Link>
-      </p>
-      <h1>Mi cuenta</h1>
-      <p>{usuaria.nombre}</p>
-      <p>{usuaria.email}</p>
-      <EnlacesLegales />
-      <h2>Borrar la cuenta</h2>
+      <header className="portada">
+        <Paisaje />
+        {usuaria.avatar && <Avatar avatar={usuaria.avatar} vista="cuerpo" parpadea />}
+      </header>
+      <h1>{usuaria.nombre}</h1>
+      <p className="suave">{usuaria.email}</p>
+      <nav className="filas" aria-label="Mi cuenta">
+        <Link className="fila" to="/personaje" state={desde}>
+          <Icono nombre="persona" />
+          {usuaria.avatar ? 'Cambiar mi personaje' : 'Crear mi personaje'}
+        </Link>
+        <Link className="fila" to="/privacidad" state={desde}>
+          <Icono nombre="escudo" />
+          Privacidad
+        </Link>
+        <Link className="fila" to="/aviso-legal" state={desde}>
+          <Icono nombre="documento" />
+          Aviso legal
+        </Link>
+      </nav>
+      <FilaNotificaciones />
+      <button type="button" className="fila" onClick={cerrarSesion}>
+        <Icono nombre="salir" />
+        Cerrar sesión
+      </button>
       <BorrarCuenta onBorrada={onBorrada} />
     </section>
   )
@@ -100,7 +120,7 @@ function CuentaPage() {
     )
   }
   return (
-    <RutaProtegida>
+    <RutaProtegida vuelta="/">
       <Cuenta
         onBorrada={() => {
           setBorrada(true)

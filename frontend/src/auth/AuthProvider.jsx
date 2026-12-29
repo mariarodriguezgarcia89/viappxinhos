@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiFetch } from '../api.js'
+import { renovarNotificaciones, soltarNotificaciones } from '../notificaciones.js'
 import { AuthContext } from './AuthContext.js'
 
 const CLAVE_TOKEN = 'viappxinhos.token'
@@ -20,6 +21,7 @@ function AuthProvider({ children }) {
     localStorage.removeItem(CLAVE_TOKEN)
     setToken(null)
     setUsuaria(null)
+    soltarNotificaciones().catch(() => {})
   }, [])
 
   // Al abrir la app con un token guardado, se comprueba que sigue siendo válido.
@@ -68,6 +70,11 @@ function AuthProvider({ children }) {
     [token, cerrarSesion],
   )
 
+  const hayUsuaria = Boolean(usuaria)
+  useEffect(() => {
+    if (hayUsuaria) renovarNotificaciones(pedir).catch(() => {})
+  }, [hayUsuaria, pedir])
+
   const guardarAvatar = useCallback(
     async (avatar) => {
       const datos = await pedir('/auth/yo/avatar', { method: 'PUT', body: avatar })
@@ -76,9 +83,18 @@ function AuthProvider({ children }) {
     [pedir],
   )
 
+  // Foto de la cabecera del inicio. null la quita.
+  const guardarPortada = useCallback(
+    async (blob) => {
+      const datos = await pedir('/auth/yo/portada', blob ? { method: 'PUT', body: blob } : { method: 'DELETE' })
+      setUsuaria((anterior) => ({ ...anterior, portada: datos.portada ?? null }))
+    },
+    [pedir],
+  )
+
   const valor = useMemo(
-    () => ({ usuaria, cargando, iniciarSesion, registrarse, cerrarSesion, pedir, guardarAvatar }),
-    [usuaria, cargando, iniciarSesion, registrarse, cerrarSesion, pedir, guardarAvatar],
+    () => ({ usuaria, cargando, iniciarSesion, registrarse, cerrarSesion, pedir, guardarAvatar, guardarPortada }),
+    [usuaria, cargando, iniciarSesion, registrarse, cerrarSesion, pedir, guardarAvatar, guardarPortada],
   )
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
