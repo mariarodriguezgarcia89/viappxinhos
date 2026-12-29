@@ -12,11 +12,25 @@ App web privada para organizar viajes en grupo: itinerario compartido, alojamien
 - Registro e inicio de sesión, con un personaje en pixel art personalizable
 - Crear viajes y unirse a ellos con un código o enlace de invitación
 - Itinerario por días: actividades con hora, lugar, nota, tipo (tour, restaurante, museo…) y enlace
-- Alojamiento: enlace de la reserva, dirección y fechas
-- Lista de equipaje compartida
+- Alojamiento: tarjeta con los datos de la reserva para todo el grupo, que se rellena sola desde el PDF de Booking o Airbnb (se lee en el dispositivo, sin subirlo)
+- Transporte: vuelos, trenes o autobuses con su horario, quién va en cada uno, los billetes en PDF o foto y cómo llegar a la salida. Los datos se rellenan desde el PDF del billete
+- Cancelar a tiempo: la app recuerda a todo el grupo, una semana antes, el último día para cancelar gratis cada reserva
+- Gastos: quién ha pagado, cuánto toca a cada persona y quién debe a quién, con el menor número de pagos posible
+- Fotos: la app busca una de cada destino y de cada plan en Wikimedia Commons, con su autoría, o se pone una propia
+- Lista de equipaje compartida, con quién lleva cada cosa
+- El rincón de la morosidad: quien debe dinero encoge y cría telarañas
+- «Pegar un grito»: tu personaje cruza la pantalla del resto y suelta una frase con voz de robot
+- El tiempo que hace ahora en el destino y el de cada día del viaje, en la ciudad donde toque estar, con [Open-Meteo](https://open-meteo.com)
+- Personajes que cambian con el viaje: chubasquero si llueve, ojeras si se madruga… y lo que cada cual quiera contar de cómo va
+- La ruleta: giran los personajes y le toca a alguien conducir o bajar la basura. Lo sortea el servidor, así que no hay trampa
+- Premios del viaje: al volver se vota en secreto, se abren los sobres y cada premio lleva su diploma para compartir
+- Notificaciones en el móvil con la app cerrada (Web Push)
+- Mapa con los planes, el alojamiento y los transportes, con OpenStreetMap, [Photon](https://photon.komoot.io) y Leaflet
+- Votaciones del grupo y tareas con responsable
+- Notificaciones en la pantalla de inicio con lo que hace el resto del grupo, hasta que se ven
 - Borrar la cuenta desde la propia app
 
-**Próximamente:** gastos compartidos, votaciones, billetes de avión y tren, álbum de fotos, playlist y mapa del viaje.
+**Próximamente:** álbum de fotos, playlist y uso sin conexión.
 
 ## Stack
 | Capa | Tecnología | Despliegue |
@@ -33,7 +47,7 @@ El modelo de datos está en [docs/modelo-datos.md](docs/modelo-datos.md).
 - Datos validados en el servidor con Zod, consultas parametrizadas, helmet, CORS limitado al frontend y límite de intentos en el acceso y en los códigos de invitación.
 
 ## Ejecutar en local
-Hace falta Node 22 y una base de datos PostgreSQL.
+Hace falta Node 22 y una base de datos PostgreSQL 18 o posterior.
 
 **1. API** (http://localhost:3000)
 
@@ -70,8 +84,9 @@ npm test
 ```
 
 ## Desplegar
-- **Base de datos (Neon):** una rama para producción y otras para desarrollo y tests. Las migraciones se aplican con `npm run migrate:up` apuntando a cada una.
+- **Base de datos (Neon):** una rama para producción y otras para desarrollo y tests. Las migraciones se aplican con `npm run migrate:up` apuntando a cada una, y en producción antes de publicar el código que las necesita.
 - **API (Render):** Blueprint con [render.yaml](render.yaml). En el panel se rellenan `DATABASE_URL` y `CORS_ORIGIN` (la dirección de la web); `JWT_SECRET` se genera solo.
+- **Notificaciones:** en Render, `VAPID_PUBLICA` y `VAPID_PRIVADA` (se crean con `npx web-push generate-vapid-keys`). Render genera `CRON_SECRET`; hay que copiarlo a los secretos de GitHub Actions para que `recordatorios.yml` avise cada día de los plazos de cancelación. Sin las claves, la app funciona igual y no las ofrece.
 - **Web (Vercel):** carpeta raíz `frontend` y `VITE_API_URL` con la dirección de la API. `VITE_RESPONSABLE` y `VITE_CONTACTO_EMAIL` rellenan el aviso legal y la política de privacidad.
 
 Vercel y Render despliegan solos cada cambio que llega a `main`.
