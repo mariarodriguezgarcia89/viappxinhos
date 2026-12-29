@@ -6,25 +6,36 @@ import { validar } from '../middlewares/validar.js'
 import { requiereSesion } from '../middlewares/requiereSesion.js'
 import { requiereCreadora, requiereParticipante } from '../middlewares/requiereParticipante.js'
 import { esquemaCodigo, esquemaViaje } from '../viajes/esquemas.js'
+import { avisar } from '../viajes/avisar.js'
 import { generarCodigo } from '../viajes/codigo.js'
 import { actividadesRouter } from './actividades.js'
 import { alojamientosRouter } from './alojamientos.js'
-import { equipajeRouter } from './equipaje.js'
+import { documentosRouter } from './documentos.js'
+import { fotosRouter } from './fotos.js'
+import { gastosRouter } from './gastos.js'
+import { crearGritosDelViajeRouter } from './gritos.js'
+import { coordenadasRouter } from './coordenadas.js'
+import { premiosRouter } from './premios.js'
+import { crearRuletaRouter } from './ruleta.js'
+import { ESTADO_DE_HOY, estadoRouter } from './estado.js'
+import { equipajeRouter, tareasRouter } from './listas.js'
+import { transportesRouter } from './transportes.js'
+import { votacionesRouter } from './votaciones.js'
 
-const COLUMNAS = 'id, nombre, destino, fecha_inicio, fecha_fin'
+const COLUMNAS = 'id, nombre, destino, fecha_inicio, fecha_fin, foto'
 
 // Clave foránea rota: la cuenta del token ya no existe.
 const sinCuenta = (err) => (err.code === '23503' ? httpError(401, 'La sesión no es válida o ha caducado') : err)
 
 // Express 5 pasa solo al middleware de errores lo que lance una función async.
-export function crearViajesRouter({ maxIntentosCodigo = 20 } = {}) {
+export function crearViajesRouter({ maxIntentosCodigo = 20, maxGritos, maxTiradas } = {}) {
   const router = Router()
   router.use(requiereSesion)
 
   // Mis viajes: primero los que vienen (el más cercano arriba) y luego los pasados
   router.get('/', async (req, res) => {
     const { rows } = await pool.query(
-      `SELECT v.id, v.nombre, v.destino, v.fecha_inicio, v.fecha_fin,
+      `SELECT v.id, v.nombre, v.destino, v.fecha_inicio, v.fecha_fin, v.foto,
               (SELECT count(*)::int FROM participantes WHERE viaje_id = v.id) AS participantes
        FROM viajes v
        JOIN participantes p ON p.viaje_id = v.id AND p.usuaria_id = $1
@@ -38,18 +49,18 @@ export function crearViajesRouter({ maxIntentosCodigo = 20 } = {}) {
 
   // RF2: crear viaje. Viaje y creadora se guardan en la misma sentencia: o los dos o ninguno.
   router.post('/', validar(esquemaViaje), async (req, res) => {
-    const { nombre, destino, fecha_inicio, fecha_fin } = req.body
+    const { nombre, destino, fecha_inicio, fecha_fin, foto } = req.body
     try {
       const { rows } = await pool.query(
         `WITH nuevo AS (
-           INSERT INTO viajes (nombre, destino, fecha_inicio, fecha_fin, codigo_invitacion, creada_por)
-           VALUES ($1, $2, $3, $4, $5, $6)
+           INSERT INTO viajes (nombre, destino, fecha_inicio, fecha_fin, codigo_invitacion, creada_por, foto)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)
            RETURNING ${COLUMNAS}
          ), alta AS (
            INSERT INTO participantes (viaje_id, usuaria_id, rol) SELECT id, $6, 'creadora' FROM nuevo
          )
          SELECT * FROM nuevo`,
-        [nombre, destino, fecha_inicio, fecha_fin, generarCodigo(), req.usuariaId],
+        [nombre, destino, fecha_inicio, fecha_fin, generarCodigo(), req.usuariaId, foto],
       )
       res.status(201).json({ viaje: rows[0] })
     } catch (err) {
@@ -77,15 +88,17 @@ export function crearViajesRouter({ maxIntentosCodigo = 20 } = {}) {
       )
       const viaje = rows[0]
       if (!viaje) throw httpError(404, 'Ese código no existe o ya no sirve. Pide uno nuevo.')
+      let alta
       try {
         // Si ya participaba, se queda como estaba.
-        await pool.query(
+        alta = await pool.query(
           'INSERT INTO participantes (viaje_id, usuaria_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
           [viaje.id, req.usuariaId],
         )
       } catch (err) {
         throw sinCuenta(err)
       }
+      if (alta.rowCount) await avisar({ params: { viajeId: viaje.id }, usuariaId: req.usuariaId }, 'union')
       res.json({ viaje })
     },
   )
@@ -95,7 +108,7 @@ export function crearViajesRouter({ maxIntentosCodigo = 20 } = {}) {
     const [viajes, participantes] = await Promise.all([
       pool.query(`SELECT ${COLUMNAS}, codigo_invitacion FROM viajes WHERE id = $1`, [req.params.viajeId]),
       pool.query(
-        `SELECT u.id, u.nombre, u.avatar, p.rol
+        `SELECT u.id, u.nombre, u.avatar, p.rol, ${ESTADO_DE_HOY}
          FROM participantes p JOIN usuarias u ON u.id = p.usuaria_id
          WHERE p.viaje_id = $1
          ORDER BY p.rol, p.unida_at`,
@@ -108,13 +121,16 @@ export function crearViajesRouter({ maxIntentosCodigo = 20 } = {}) {
   })
 
   router.put('/:viajeId', requiereParticipante, validar(esquemaViaje), async (req, res) => {
-    const { nombre, destino, fecha_inicio, fecha_fin } = req.body
+    const { nombre, destino, fecha_inicio, fecha_fin, foto } = req.body
     const { rows } = await pool.query(
-      `UPDATE viajes SET nombre = $1, destino = $2, fecha_inicio = $3, fecha_fin = $4
-       WHERE id = $5 RETURNING ${COLUMNAS}`,
-      [nombre, destino, fecha_inicio, fecha_fin, req.params.viajeId],
+      `UPDATE viajes SET nombre = $1, destino = $2, fecha_inicio = $3, fecha_fin = $4, foto = $5
+       WHERE id = $6
+       RETURNING ${COLUMNAS}, to_jsonb(old) - 'updated_at' <> to_jsonb(new) - 'updated_at' AS cambiado`,
+      [nombre, destino, fecha_inicio, fecha_fin, foto, req.params.viajeId],
     )
-    res.json({ viaje: rows[0] })
+    const { cambiado, ...viaje } = rows[0]
+    if (cambiado) await avisar(req, 'viaje')
+    res.json({ viaje })
   })
 
   // RF3: código nuevo. El anterior deja de servir.
@@ -128,7 +144,18 @@ export function crearViajesRouter({ maxIntentosCodigo = 20 } = {}) {
 
   router.use('/:viajeId/actividades', requiereParticipante, actividadesRouter)
   router.use('/:viajeId/alojamientos', requiereParticipante, alojamientosRouter)
+  router.use('/:viajeId/coordenadas', requiereParticipante, coordenadasRouter)
+  router.use('/:viajeId/documentos', requiereParticipante, documentosRouter)
   router.use('/:viajeId/equipaje', requiereParticipante, equipajeRouter)
+  router.use('/:viajeId/estado', requiereParticipante, estadoRouter)
+  router.use('/:viajeId/gastos', requiereParticipante, gastosRouter)
+  router.use('/:viajeId/gritos', requiereParticipante, crearGritosDelViajeRouter({ maxGritos }))
+  router.use('/:viajeId/premios', requiereParticipante, premiosRouter)
+  router.use('/:viajeId/ruleta', requiereParticipante, crearRuletaRouter({ maxTiradas }))
+  router.use('/:viajeId/tareas', requiereParticipante, tareasRouter)
+  router.use('/:viajeId/votaciones', requiereParticipante, votacionesRouter)
+  router.use('/:viajeId/transportes', requiereParticipante, transportesRouter)
+  router.use('/:viajeId/fotos', requiereParticipante, fotosRouter)
 
   return router
 }

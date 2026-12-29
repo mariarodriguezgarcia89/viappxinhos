@@ -65,7 +65,7 @@ describe.skipIf(!hayBaseDeDatos)('viajes', () => {
     const { viaje } = (await ana.get(`/viajes/${res.body.viaje.id}`)).body
     expect(viaje).toMatchObject({ ...datosViaje, rol: 'creadora' })
     expect(viaje.codigo_invitacion).toMatch(/^[A-Z2-9]{10}$/)
-    expect(viaje.participantes).toEqual([{ id: ana.id, nombre: 'Ana', avatar: null, rol: 'creadora' }])
+    expect(viaje.participantes).toEqual([{ id: ana.id, nombre: 'Ana', avatar: null, rol: 'creadora', estado: null }])
   })
 
   it('valida los datos del viaje (400 con detalles por campo)', async () => {
@@ -171,6 +171,46 @@ describe.skipIf(!hayBaseDeDatos)('viajes', () => {
       expect((await ana.delete(`${ruta}/${id}`)).status).toBe(204)
       expect((await ana.delete(`${ruta}/${id}`)).status).toBe(404)
       expect((await ana.get(ruta)).body.alojamientos).toEqual([])
+    })
+
+    it('guarda los datos de la reserva y los ve todo el grupo', async () => {
+      const { id: viajeId } = await crearViaje(ana)
+      await eva.post('/viajes/unirse', { codigo: await codigoDe(ana, viajeId) })
+      const ruta = `/viajes/${viajeId}/alojamientos`
+      const reserva = {
+        ...datosAlojamiento,
+        sitio: 'booking',
+        reservado_por: ana.id,
+        numero_reserva: '1234.567.890',
+        pin: '0042',
+        hora_entrada: '15:00',
+        hora_salida: '11:00',
+        habitacion: 'Habitación doble',
+        huespedes: '2 adultos',
+        desayuno: false,
+        cancelacion: 'Gratis hasta el 10 de mayo',
+        precio: '€ 240',
+        telefono: '+351 220 000 000',
+        nota: 'Pagado',
+      }
+      const { alojamiento } = (await ana.post(ruta, reserva)).body
+      expect(alojamiento).toMatchObject(reserva)
+      expect((await eva.get(ruta)).body.alojamientos).toEqual([alojamiento])
+
+      // Vaciar un dato lo quita; «sin desayuno» no es lo mismo que no saberlo
+      const cambios = { nota: ' ', desayuno: null, hora_salida: '' }
+      const editado = await eva.put(`${ruta}/${alojamiento.id}`, { ...reserva, ...cambios })
+      expect(editado.body.alojamiento).toMatchObject({ nota: null, desayuno: null, hora_salida: null, pin: '0042' })
+    })
+
+    it('solo puede haber reservado alguien del viaje, y en Booking o Airbnb (400)', async () => {
+      const ruta = `/viajes/${(await crearViaje(ana)).id}/alojamientos`
+      const campos = async (cambios) =>
+        (await ana.post(ruta, { ...datosAlojamiento, ...cambios })).body.detalles?.map((d) => d.campo)
+      expect(await campos({ reservado_por: eva.id })).toEqual(['reservado_por'])
+      expect(await campos({ reservado_por: 'ana' })).toEqual(['reservado_por'])
+      expect(await campos({ sitio: 'otro' })).toEqual(['sitio'])
+      expect(await campos({ hora_entrada: '25:00', desayuno: 'si' })).toEqual(['hora_entrada', 'desayuno'])
     })
 
     it('rechaza enlaces peligrosos y fechas al revés (400)', async () => {

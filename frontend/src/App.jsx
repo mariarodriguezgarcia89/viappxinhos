@@ -1,7 +1,12 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { useEffect, useLayoutEffect } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
+import Gritos from './gritos/Gritos.jsx'
+import BarraInferior from './components/BarraInferior.jsx'
 import RutaProtegida from './auth/RutaProtegida.jsx'
 import InicioPage from './pages/InicioPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import PremiosPage from './pages/PremiosPage.jsx'
+import RuletaPage from './pages/RuletaPage.jsx'
 import RegistroPage from './pages/RegistroPage.jsx'
 import PersonajePage from './pages/PersonajePage.jsx'
 import PrivacidadPage from './pages/PrivacidadPage.jsx'
@@ -9,27 +14,57 @@ import AvisoLegalPage from './pages/AvisoLegalPage.jsx'
 import CuentaPage from './pages/CuentaPage.jsx'
 import NuevoViajePage from './pages/NuevoViajePage.jsx'
 import ViajePage from './pages/ViajePage.jsx'
+import GritoPage from './pages/GritoPage.jsx'
 import UnirsePage from './pages/UnirsePage.jsx'
 
+// Cada pantalla se abre desde arriba. Al volver atrás, el navegador recupera por dónde ibas,
+// y al cambiar de apartado dentro de un viaje no se mueve.
+function useEmpezarArriba() {
+  const pantalla = useLocation().pathname.replace(/^(\/viajes\/[^/]+)\/(?!(?:grito|ruleta|premios)$).*/, '$1')
+  const tipo = useNavigationType()
+  useLayoutEffect(() => {
+    if (tipo !== 'POP') window.scrollTo(0, 0)
+  }, [pantalla, tipo])
+}
+
+// Al tocar una notificación con la app abierta, el service worker (public/sw.js) dice a dónde ir.
+function useNotificacionTocada() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    const ir = ({ data }) => data?.ir && navigate(data.ir)
+    navigator.serviceWorker?.addEventListener('message', ir)
+    return () => navigator.serviceWorker?.removeEventListener('message', ir)
+  }, [navigate])
+}
+
 function App() {
+  useEmpezarArriba()
+  useNotificacionTocada()
   return (
-    <main>
-      <Routes>
-        <Route element={<RutaProtegida />}>
-          <Route path="/" element={<InicioPage />} />
-          <Route path="/personaje" element={<PersonajePage />} />
-          <Route path="/viajes/nuevo" element={<NuevoViajePage />} />
-          <Route path="/viajes/:viajeId/:apartado?" element={<ViajePage />} />
-          <Route path="/unirse/:codigo?" element={<UnirsePage />} />
-        </Route>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/registro" element={<RegistroPage />} />
-        <Route path="/cuenta" element={<CuentaPage />} />
-        <Route path="/privacidad" element={<PrivacidadPage />} />
-        <Route path="/aviso-legal" element={<AvisoLegalPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </main>
+    <>
+      <main>
+        <Routes>
+          <Route element={<RutaProtegida />}>
+            <Route path="/" element={<InicioPage />} />
+            <Route path="/personaje" element={<PersonajePage />} />
+            <Route path="/viajes/nuevo" element={<NuevoViajePage />} />
+            <Route path="/viajes/:viajeId/grito" element={<GritoPage />} />
+            <Route path="/viajes/:viajeId/ruleta" element={<RuletaPage />} />
+            <Route path="/viajes/:viajeId/premios" element={<PremiosPage />} />
+            <Route path="/viajes/:viajeId/:apartado?" element={<ViajePage />} />
+            <Route path="/unirse/:codigo?" element={<UnirsePage />} />
+          </Route>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/registro" element={<RegistroPage />} />
+          <Route path="/cuenta" element={<CuentaPage />} />
+          <Route path="/privacidad" element={<PrivacidadPage />} />
+          <Route path="/aviso-legal" element={<AvisoLegalPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <BarraInferior />
+      <Gritos />
+    </>
   )
 }
 
