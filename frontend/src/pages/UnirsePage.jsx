@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
+import Cabecera from '../components/Cabecera.jsx'
 import CampoFormulario from '../components/CampoFormulario.jsx'
+import Icono from '../components/Icono.jsx'
 import { useEnvio } from '../viajes/useEnvio.js'
 
 // Se llega con el enlace de invitación (código ya puesto) o desde el inicio para escribirlo.
@@ -17,8 +19,9 @@ function UnirsePage() {
 
   return (
     <section>
-      <h1>{delEnlace ? 'Tienes una invitación' : 'Unirme a un viaje'}</h1>
-      <p>
+      <Cabecera titulo={delEnlace ? 'Tienes una invitación' : 'Unirme a un viaje'} />
+      <p className="dato">
+        <Icono nombre="billete" />
         {delEnlace
           ? 'Únete para ver y editar el viaje con el resto del grupo.'
           : 'Escribe el código que te ha pasado quien creó el viaje.'}
@@ -44,9 +47,6 @@ function UnirsePage() {
           {enviando ? 'Entrando…' : 'Unirme al viaje'}
         </button>
       </form>
-      <p>
-        <Link to="/">Volver a mis viajes</Link>
-      </p>
     </section>
   )
 }

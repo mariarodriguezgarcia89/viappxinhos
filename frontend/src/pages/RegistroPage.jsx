@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import AccesoLayout from '../components/AccesoLayout.jsx'
 import CampoFormulario from '../components/CampoFormulario.jsx'
+import CamposContrasenaNueva from '../components/CamposContrasenaNueva.jsx'
 
 function RegistroPage() {
   const { usuaria, registrarse } = useAuth()
@@ -12,6 +13,7 @@ function RegistroPage() {
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [repetida, setRepetida] = useState('')
   // Consentimiento RGPD: nunca premarcado.
   const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false)
   const [error, setError] = useState('')
@@ -26,6 +28,11 @@ function RegistroPage() {
     event.preventDefault()
     setError('')
     setErroresCampo({})
+    if (password !== repetida) {
+      setError('Las dos contraseñas no son iguales. Pulsa el ojo para revisarlas.')
+      document.getElementById('password-repetida').focus()
+      return
+    }
     setEnviando(true)
     try {
       await registrarse({ nombre, email, password, aceptaPrivacidad })
@@ -39,7 +46,11 @@ function RegistroPage() {
   }
 
   return (
-    <AccesoLayout titulo="Crea tu cuenta">
+    <AccesoLayout
+      titulo="Crea tu cuenta"
+      tipo="registro"
+      cambio={{ pregunta: '¿Ya tienes cuenta?', texto: 'Inicia sesión', ruta: '/login', state }}
+    >
       <form onSubmit={handleSubmit}>
         <CampoFormulario
           id="nombre"
@@ -59,15 +70,11 @@ function RegistroPage() {
           autoComplete="email"
           error={erroresCampo.email}
         />
-        <CampoFormulario
-          id="password"
-          etiqueta="Contraseña (mínimo 8 caracteres)"
-          tipo="password"
-          valor={password}
-          onChange={setPassword}
-          autoComplete="new-password"
-          minLength={8}
-          maxLength={72}
+        <CamposContrasenaNueva
+          password={password}
+          onPassword={setPassword}
+          repetida={repetida}
+          onRepetida={setRepetida}
           error={erroresCampo.password}
         />
         <div className="campo-check">
@@ -79,7 +86,7 @@ function RegistroPage() {
             required
           />
           <label htmlFor="aceptaPrivacidad">
-            He leído y acepto la{' '}
+            Acepto la{' '}
             <Link to="/privacidad" target="_blank">
               política de privacidad
             </Link>
@@ -94,9 +101,6 @@ function RegistroPage() {
           {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
         </button>
       </form>
-      <p>
-        ¿Ya tienes cuenta? <Link to="/login" state={state}>Inicia sesión</Link>
-      </p>
     </AccesoLayout>
   )
 }
