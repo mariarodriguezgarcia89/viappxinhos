@@ -5,7 +5,7 @@ import Icono from '../components/Icono.jsx'
 import { extraerBillete } from '../reserva/extraerBillete.js'
 import CargarPdf from './CargarPdf.jsx'
 import ElegirViajeros from './ElegirViajeros.jsx'
-import { prepararBillete } from './billetes.js'
+import { prepararArchivo } from './billetes.js'
 import { TRANSPORTES } from './transportes.js'
 import { useEnvio } from './useEnvio.js'
 
@@ -41,7 +41,7 @@ function FormularioTransporte({ transporte, propuesta, viaje, onGuardar, onCance
   })
   const [archivo, setArchivo] = useState(null)
   const { enviando, error, campos, enviar } = useEnvio(async () =>
-    onGuardar({ ...datos, viajeros }, archivo && (await prepararBillete(archivo))),
+    onGuardar({ ...datos, viajeros }, archivo && (await prepararArchivo(archivo))),
   )
   const campo = (clave) => ({
     id: `transporte-${clave}`,

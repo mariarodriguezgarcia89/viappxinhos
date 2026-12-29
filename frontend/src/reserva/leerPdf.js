@@ -1,3 +1,4 @@
+import { abrirPdf } from '../pdf.js'
 import { fotoDelPdf } from './fotoDelPdf.js'
 import { agruparEnLineas } from './lineas.js'
 
@@ -6,23 +7,9 @@ const MAXIMO_PAGINAS = 10
 
 // Lee el PDF en el propio dispositivo: el archivo no se envía a ningún sitio.
 // Devuelve { lineas, enlaces, foto } o lanza un error con un mensaje para enseñar.
-// La biblioteca pesa, así que solo se descarga al usarla. La versión 'legacy' es la que
-// funciona en móviles que no están a la última.
 export async function leerPdf(archivo, { conFoto = false } = {}) {
   if (archivo.size > MAXIMO_MB * 1024 * 1024) throw new Error(`El PDF no puede pasar de ${MAXIMO_MB} MB.`)
-  let pdfjs
-  try {
-    const [biblioteca, worker] = await Promise.all([
-      import('pdfjs-dist/legacy/build/pdf.min.mjs'),
-      import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
-    ])
-    pdfjs = biblioteca
-    pdfjs.GlobalWorkerOptions.workerSrc = worker.default
-  } catch {
-    throw new Error('No se ha podido preparar el lector. Comprueba la conexión e inténtalo de nuevo.')
-  }
-
-  const tarea = pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()) })
+  const { pdfjs, tarea } = await abrirPdf(archivo)
   try {
     const pdf = await tarea.promise
     const paginas = await Promise.all(

@@ -3,10 +3,11 @@ import { useAuth } from '../auth/AuthContext.js'
 import BotonConfirmar from '../components/BotonConfirmar.jsx'
 import CampoFormulario from '../components/CampoFormulario.jsx'
 import Icono from '../components/Icono.jsx'
+import Visor from '../components/Visor.jsx'
 import Clave from './Clave.jsx'
 import Detalle from './Detalle.jsx'
 import PlazoCancelar from './PlazoCancelar.jsx'
-import { abrirBillete, prepararBillete, subirBillete } from './billetes.js'
+import { prepararArchivo, subirBillete } from './billetes.js'
 import { diaCorto } from './fechas.js'
 import { TRANSPORTES, comoLlegar } from './transportes.js'
 import { useEnvio } from './useEnvio.js'
@@ -19,6 +20,7 @@ function Billetes({ transporte, viaje, ruta, onCambio }) {
   const entrada = useRef(null)
   const [anadiendo, setAnadiendo] = useState(false)
   const [de, setDe] = useState('')
+  const [abierto, setAbierto] = useState(null)
   const [estado, setEstado] = useState({ ocupado: false, error: '' })
   const nombreDe = (billete) => viaje.participantes.find(({ id }) => id === billete.de)?.nombre
 
@@ -36,7 +38,7 @@ function Billetes({ transporte, viaje, ruta, onCambio }) {
     event.target.value = ''
     if (!archivo) return
     hacer(async () => {
-      await subirBillete(pedir, ruta, await prepararBillete(archivo), de)
+      await subirBillete(pedir, ruta, await prepararArchivo(archivo), de)
       setAnadiendo(false)
       onCambio()
     })
@@ -48,7 +50,7 @@ function Billetes({ transporte, viaje, ruta, onCambio }) {
         const titulo = nombreDe(billete) ? `Billete de ${nombreDe(billete)}` : `Billete ${i + 1}`
         return (
           <div key={billete.id} className="billete">
-            <button type="button" className="secundario" onClick={() => hacer(() => abrirBillete(pedir, `${ruta}/billetes/${billete.id}`))}>
+            <button type="button" className="secundario" onClick={() => setAbierto({ titulo, ruta: `${ruta}/billetes/${billete.id}` })}>
               <Icono nombre="billete" />
               {titulo}
             </button>
@@ -96,6 +98,7 @@ function Billetes({ transporte, viaje, ruta, onCambio }) {
           Añadir billete
         </button>
       )}
+      {abierto && <Visor {...abierto} onCerrar={() => setAbierto(null)} />}
       {estado.error && (
         <p role="alert" className="error">
           {estado.error}
