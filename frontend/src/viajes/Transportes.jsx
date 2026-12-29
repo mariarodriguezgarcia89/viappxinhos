@@ -58,7 +58,7 @@ function Transportes({ viaje }) {
       {faltan.length > 0 && (
         <p className="falta">
           <Icono nombre="grupo" />
-          <span>No sabemos cómo va {lista.format(faltan.map(({ nombre }) => nombre))}.</span>
+          <span>Falta apuntar cómo {faltan.length === 1 ? 'viaja' : 'viajan'} {lista.format(faltan.map(({ nombre }) => nombre))}.</span>
         </p>
       )}
       {aviso && (
