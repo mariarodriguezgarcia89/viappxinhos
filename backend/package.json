@@ -20,7 +20,7 @@
     "seed": "node seeds/seed.js",
     "migrate:test": "node-pg-migrate --migrations-dir migrations --envPath .env -d TEST_DATABASE_URL up"
   },
-  "license": "MIT",
+  "license": "UNLICENSED",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",

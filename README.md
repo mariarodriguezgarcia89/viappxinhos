@@ -92,4 +92,4 @@ npm test
 Vercel y Render despliegan solos cada cambio que llega a `main`.
 
 ## Licencia
-[MIT](LICENSE)
+Todos los derechos reservados. El código está aquí para que se pueda ver, como parte de mi portfolio, pero no se puede usar ni copiar sin mi permiso. Más en [LICENSE](LICENSE).
