@@ -3,7 +3,9 @@ import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } 
 import SinConexion from './conexion/SinConexion.jsx'
 import Gritos from './gritos/Gritos.jsx'
 import BarraInferior from './components/BarraInferior.jsx'
+import { useAuth } from './auth/AuthContext.js'
 import RutaProtegida from './auth/RutaProtegida.jsx'
+import { quitarCarga } from './carga.js'
 import InicioPage from './pages/InicioPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PremiosPage from './pages/PremiosPage.jsx'
@@ -39,6 +41,10 @@ function useNotificacionTocada() {
 }
 
 function App() {
+  const { cargando } = useAuth()
+  useEffect(() => {
+    if (!cargando) quitarCarga()
+  }, [cargando])
   useEmpezarArriba()
   useNotificacionTocada()
   return (
