@@ -6,7 +6,7 @@ export const SECCIONES = {
   tareas: { nombre: 'Tareas', icono: 'hecho' },
   ruleta: { nombre: 'Ruleta', icono: 'ruleta' },
   premios: { nombre: 'Premios', icono: 'trofeo' },
-  recuerdo: { nombre: 'Postal y resumen', icono: 'postal' },
+  recuerdo: { nombre: 'Recuerdos', icono: 'postal' },
 }
 
 // Lo mismo desde Gastos

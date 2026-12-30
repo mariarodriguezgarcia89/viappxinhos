@@ -3874,28 +3874,121 @@ a.dato strong {
   margin-top: 0;
 }
 
-/* La postal y el resumen en PDF */
+/* La postal y los dos PDF */
 .recuerdo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
-.recuerdo > canvas {
+.postal,
+.postal:hover {
+  display: grid;
+  justify-items: center;
+  align-items: center;
   width: 100%;
-  max-width: 420px;
-  height: auto;
+  max-width: 560px;
+  min-height: 200px;
   margin: 0 auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.postal canvas {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 62vh;
   border-radius: 6px;
   box-shadow: var(--sombra);
+  animation: dar-la-vuelta 0.35s ease-out;
 }
 
-.recuerdo .tarjeta {
+.postal canvas[hidden],
+.postal[data-lista='false'] canvas {
+  display: none;
+}
+
+@keyframes dar-la-vuelta {
+  from {
+    transform: perspective(900px) rotateY(85deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postal canvas {
+    animation: none;
+  }
+}
+
+.retoques {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
 
-.recuerdo .tarjeta > * {
+.retoques > *,
+.recuerdo-pdf > * {
+  margin: 0;
+}
+
+.retoques fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tira-fotos {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 4px;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.tira-fotos button {
+  position: relative;
+  display: block;
+  width: 76px;
+  height: 76px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-fondo);
+  border: 0;
+  border-radius: 12px;
+}
+
+.tira-fotos button[aria-pressed='true'] {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 1px;
+}
+
+.tira-fotos .mini,
+.tira-fotos img,
+.tira-fotos svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recuerdo-pdf {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.recuerdo-pdf > :not(.icono, div:first-of-type) {
+  grid-column: 1 / -1;
+}
+
+.recuerdo-pdf h2,
+.recuerdo-pdf p {
   margin: 0;
 }
 
