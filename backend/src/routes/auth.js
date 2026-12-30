@@ -18,7 +18,7 @@ import {
   esquemaRegistro,
   esquemaRestablecer,
 } from '../auth/esquemas.js'
-import { firmarToken } from '../auth/tokens.js'
+import { firmarToken, renovarToken } from '../auth/tokens.js'
 import { hayCorreo } from '../correo.js'
 import { logger } from '../logger.js'
 
@@ -55,9 +55,9 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10, maxI
     if (!rows[0]) throw httpError(401, 'La sesión no es válida o ha caducado')
     if (!(await bcrypt.compare(password, rows[0].password_hash))) throw httpError(403, 'La contraseña no es correcta')
   }
-  async function sesionDe({ id, version }) {
+  async function sesionDe({ id, version }, recordada) {
     const { rows } = await pool.query(`SELECT ${COLUMNAS_PUBLICAS} FROM usuarias WHERE id = $1`, [id])
-    return { usuaria: rows[0], token: firmarToken(id, version) }
+    return { usuaria: rows[0], token: firmarToken(id, version, recordada) }
   }
 
   // RF1: registro
@@ -90,7 +90,7 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10, maxI
     limitador(maxIntentosLogin, 15 * 60 * 1000),
     validar(esquemaLogin),
     async (req, res, next) => {
-      const { email, password } = req.body
+      const { email, password, recordar } = req.body
       try {
         const { rows } = await pool.query(
           `SELECT ${COLUMNAS_PUBLICAS}, password_hash, version_sesion FROM usuarias WHERE lower(email) = $1`,
@@ -104,7 +104,7 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10, maxI
         }
         // eslint-disable-next-line no-unused-vars
         const { password_hash, version_sesion, ...usuaria } = fila
-        res.json({ usuaria, token: firmarToken(usuaria.id, version_sesion) })
+        res.json({ usuaria, token: firmarToken(usuaria.id, version_sesion, recordar) })
       } catch (err) {
         next(err)
       }
@@ -132,7 +132,7 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10, maxI
     },
   )
 
-  // Datos de la usuaria con sesión iniciada
+  // Datos de la usuaria con sesión iniciada. La app lo pide al abrirse: si toca, la sesión se renueva.
   router.get('/yo', requiereSesion, async (req, res, next) => {
     try {
       const { rows } = await pool.query(
@@ -140,7 +140,7 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10, maxI
         [req.usuariaId],
       )
       if (!rows[0]) return next(httpError(401, 'La sesión no es válida o ha caducado'))
-      res.json({ usuaria: rows[0] })
+      res.json({ usuaria: rows[0], token: renovarToken(req.sesion) })
     } catch (err) {
       next(err)
     }
@@ -166,7 +166,7 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10, maxI
       const cuenta = await cambiar(req.usuariaId, req.body.password)
       if (!cuenta) throw httpError(401, 'La sesión no es válida o ha caducado')
       avisarDelCambio(cuenta.email)
-      res.json(await sesionDe(cuenta))
+      res.json(await sesionDe(cuenta, req.sesion.recordada))
     },
   )
 

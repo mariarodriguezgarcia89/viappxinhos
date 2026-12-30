@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
+import { recordarEmail } from '../auth/sesion.js'
 import RutaProtegida from '../auth/RutaProtegida.jsx'
 import CampoContrasena from '../components/CampoContrasena.jsx'
 import CampoFormulario from '../components/CampoFormulario.jsx'
@@ -242,6 +243,7 @@ function CuentaPage() {
         onBorrada={() => {
           setBorrada(true)
           cerrarSesion()
+          recordarEmail(null)
         }}
       />
     </RutaProtegida>

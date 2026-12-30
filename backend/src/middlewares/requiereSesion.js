@@ -3,7 +3,7 @@ import { verificarToken } from '../auth/tokens.js'
 import { httpError } from '../httpError.js'
 
 // Exige un JWT válido y posterior al último cambio de contraseña en la cabecera "Authorization: Bearer <token>".
-// Deja el id de la usuaria en req.usuariaId.
+// Deja el id de la usuaria en req.usuariaId y lo demás del token en req.sesion.
 export async function requiereSesion(req, res, next) {
   const [tipo, token] = (req.headers.authorization ?? '').split(' ')
   if (tipo !== 'Bearer' || !token) {
@@ -22,5 +22,6 @@ export async function requiereSesion(req, res, next) {
   ])
   if (!rowCount) return next(caducada)
   req.usuariaId = sesion.id
+  req.sesion = sesion
   next()
 }

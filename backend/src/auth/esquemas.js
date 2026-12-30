@@ -49,7 +49,11 @@ const passwordActual = z
   .string({ error: 'La contraseña es obligatoria' })
   .min(1, 'La contraseña es obligatoria')
 
-export const esquemaLogin = z.object({ email, password: passwordActual })
+export const esquemaLogin = z.object({
+  email,
+  password: passwordActual,
+  recordar: z.boolean({ error: 'Valor no válido' }).default(true),
+})
 export const esquemaNombre = z.object({ nombre })
 export const esquemaCambiarContrasena = z.object({ actual: passwordActual, password: passwordNueva })
 export const esquemaRecuperar = z.object({ email })

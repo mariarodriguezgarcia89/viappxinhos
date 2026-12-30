@@ -1,10 +1,16 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest'
+import jwt from 'jsonwebtoken'
 import request from 'supertest'
 import { createApp } from '../src/app.js'
 import { pool } from '../src/db.js'
 import { PARTES_AVATAR } from '../src/auth/esquemas.js'
 
 const hayBaseDeDatos = Boolean(process.env.DATABASE_URL)
+
+const dias = (token) => {
+  const { iat, exp } = jwt.decode(token)
+  return (exp - iat) / 86400
+}
 
 const datosRegistro = {
   nombre: 'Ana',
@@ -99,6 +105,38 @@ describe.skipIf(!hayBaseDeDatos)('autenticación', () => {
       const res = await request(app).get('/auth/yo').set('Authorization', `Bearer ${body.token}`)
       expect(res.status).toBe(200)
       expect(res.body.usuaria.id).toBe(body.usuaria.id)
+    })
+
+    it('renueva una vez al día la sesión recordada, y la que no lo es, nunca', async () => {
+      const { usuaria, token } = (await request(app).post('/auth/registro').send(datosRegistro)).body
+      const yo = (sesion) => request(app).get('/auth/yo').set('Authorization', `Bearer ${sesion}`)
+      expect((await yo(token)).body.token).toBeUndefined()
+      const deAnteayer = (datos) =>
+        jwt.sign({ v: 0, iat: Math.floor(Date.now() / 1000) - 2 * 86400, ...datos }, process.env.JWT_SECRET, {
+          subject: usuaria.id,
+          expiresIn: '7d',
+        })
+      // Sin la marca: las sesiones abiertas antes de que existiera «Recordarme»
+      for (const vieja of [deAnteayer({}), deAnteayer({ r: true })]) {
+        const { token: nueva } = (await yo(vieja)).body
+        expect((await yo(nueva)).status).toBe(200)
+        expect(dias(nueva)).toBe(90)
+      }
+      expect((await yo(deAnteayer({ r: false }))).body.token).toBeUndefined()
+    })
+
+    it('sin «Recordarme», la sesión dura medio día, también tras cambiar la contraseña', async () => {
+      await request(app).post('/auth/registro').send(datosRegistro)
+      const { email, password } = datosRegistro
+      const entrar = (datos) => request(app).post('/auth/login').send({ email, password, ...datos })
+      expect(dias((await entrar()).body.token)).toBe(90)
+      const { token } = (await entrar({ recordar: false })).body
+      expect(dias(token)).toBe(0.5)
+      const cambio = await request(app)
+        .put('/auth/yo/contrasena')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ actual: password, password: `${password}-otra` })
+      expect(dias(cambio.body.token)).toBe(0.5)
     })
 
     it('rechaza peticiones sin token o con token falso (401)', async () => {
