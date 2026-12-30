@@ -3,6 +3,15 @@ const una = (hecho, varias) => ({ detalle, cuantos }) => (cuantos > 1 ? varias(c
 
 const AVISOS = {
   union: { apartado: 'grupo', texto: () => 'se ha unido al viaje' },
+  baja: {
+    apartado: 'grupo',
+    texto: ({ detalle, cuantos }) => {
+      if (cuantos > 1) return `ha quitado del viaje a ${cuantos} personas`
+      return detalle ? `ha quitado del viaje a ${detalle}` : 'se ha bajado del viaje'
+    },
+  },
+  relevo: { apartado: 'grupo', texto: () => 'te deja al mando: ahora organizas tú el viaje' },
+  parte_asumida: { apartado: 'gastos', texto: ({ detalle }) => `ha repartido entre el resto la parte de ${detalle}` },
   viaje: { apartado: 'itinerario', texto: () => 'ha cambiado el nombre, el destino o las fechas' },
   actividad_nueva: {
     apartado: 'itinerario',

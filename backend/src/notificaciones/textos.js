@@ -5,6 +5,9 @@ const una = (hecho, varias) => (detalle, cuantos) => (cuantos > 1 ? varias(cuant
 
 const TEXTOS = {
   union: ['grupo', () => 'se ha unido al viaje'],
+  baja: ['grupo', (x, n) => (n > 1 ? `ha quitado del viaje a ${n} personas` : x ? `ha quitado del viaje a ${x}` : 'se ha bajado del viaje')],
+  relevo: ['grupo', () => 'te deja al mando: ahora organizas tú el viaje'],
+  parte_asumida: ['gastos', (x) => `ha repartido entre el resto la parte de ${x}`],
   viaje: ['itinerario', () => 'ha cambiado el nombre, el destino o las fechas'],
   actividad_nueva: ['itinerario', una((x) => `ha añadido «${x}» al itinerario`, (n) => `ha añadido ${n} actividades al itinerario`)],
   alojamiento_nuevo: ['reservas', una((x) => `ha añadido el alojamiento «${x}»`, (n) => `ha añadido ${n} alojamientos`)],

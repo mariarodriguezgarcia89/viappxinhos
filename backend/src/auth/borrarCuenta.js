@@ -1,4 +1,5 @@
 import { pool } from '../db.js'
+import { pasarOrganizacion } from '../viajes/baja.js'
 
 // Borra la cuenta y deja en orden sus viajes, todo o nada:
 // - los que solo tenía esa persona se borran enteros;
@@ -26,13 +27,7 @@ export async function borrarCuenta(usuariaId) {
        AND NOT EXISTS (SELECT 1 FROM participantes WHERE viaje_id = v.id)`,
       [viajes],
     )
-    await cliente.query(
-      `UPDATE participantes p SET rol = 'creadora'
-       FROM (SELECT DISTINCT ON (viaje_id) viaje_id, usuaria_id FROM participantes
-             WHERE viaje_id = ANY($1) ORDER BY viaje_id, rol, unida_at, usuaria_id) heredera
-       WHERE p.viaje_id = heredera.viaje_id AND p.usuaria_id = heredera.usuaria_id AND p.rol <> 'creadora'`,
-      [viajes],
-    )
+    await pasarOrganizacion(cliente, viajes)
     await cliente.query('COMMIT')
   } catch (err) {
     await cliente.query('ROLLBACK').catch(() => {})

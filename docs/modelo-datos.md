@@ -23,6 +23,8 @@ erDiagram
     GRITOS ||--o{ GRITOS_PENDIENTES : "le falta por ver a"
     USUARIAS ||--o{ GRITOS_PENDIENTES : "tiene"
     USUARIAS ||--o{ SUSCRIPCIONES : "activa"
+    VIAJES ||--o{ BAJAS : "tiene"
+    USUARIAS ||--o{ BAJAS : "se baja"
     VIAJES ||--o{ TAREAS : "tiene"
     USUARIAS |o--o{ TAREAS : "se encarga"
     USUARIAS |o--o{ EQUIPAJE_ITEMS : "se encarga"
@@ -67,6 +69,13 @@ erDiagram
         uuid usuaria_id PK, FK
         text rol "creadora | participante"
         timestamptz unida_at
+    }
+
+    BAJAS {
+        uuid viaje_id PK, FK
+        uuid usuaria_id PK, FK
+        uuid[] transportes "en los que iba"
+        timestamptz created_at
     }
 
     ACTIVIDADES {
@@ -320,6 +329,7 @@ erDiagram
 | `recordatorios` | Recordatorios ya enviados, para no repetirlos | Posterior al MVP |
 | `gritos` | Frases que suelta el personaje de alguien en la pantalla del resto | Posterior al MVP |
 | `gritos_pendientes` | A quién le falta por ver cada grito; al verlo todo el mundo, se borra | Posterior al MVP |
+| `bajas` | Quién se ha bajado de cada viaje; si vuelve, se borra | Posterior al MVP |
 | `estados` | Cómo va hoy cada cual en un viaje (ojeras, resaca…); vale un día | Posterior al MVP |
 | `tiradas` | Lo que ha salido en la ruleta: a quién le tocó qué (las 20 últimas de cada viaje) | Posterior al MVP |
 | `votos_premios` | Premios del viaje: a quién vota cada persona; el voto es secreto | Posterior al MVP |
@@ -347,6 +357,7 @@ erDiagram
 - **Borrado:**
   - Al borrar un viaje se borran sus participantes, actividades, alojamientos y equipaje (`ON DELETE CASCADE`).
   - Al borrar una cuenta (obligatorio por RGPD) se borran sus filas de `participantes`; en lo que creó, `creada_por` pasa a `NULL` (`ON DELETE SET NULL`) para no romper los viajes de las demás. Los viajes en los que no queda nadie se borran y, si se va quien creó un viaje compartido, el rol `creadora` pasa a quien lleve más tiempo en él (`src/auth/borrarCuenta.js`).
+  - Al bajarse de un viaje se borran sus billetes y documentos privados y sus votos en votaciones abiertas, y sus tareas quedan sin responsable. Los gastos y las reservas no cambian: el grupo decide después con qué parte se queda. Si le quita quien organiza, no se borra nada suyo (puede ser un error) y cambia el código de invitación (`src/viajes/baja.js`).
 - **`avisos` solo guarda lo pendiente:** al verlos se borran, así no queda un historial de lo que hace cada persona. Hay una fila por persona, viaje, autora y tipo de cambio: quince cosas seguidas en el equipaje son un aviso con quince elementos. Al borrar una cuenta se van los que recibió y los que hablan de ella.
 - **Fotos:** la columna `foto` guarda `{ url, pagina, autor, licencia }` si es de Wikimedia Commons o `{ id }` si es propia. No se admiten otras direcciones. Las propias se reducen en el dispositivo y van en la base de datos: son pocas y pequeñas, y así se comprueba la participación antes de enseñarlas. Las que se quedan sin usar se borran al subir otra.
 - **Comprobaciones en la base de datos:** `fecha_fin >= fecha_inicio`, `fecha_salida > fecha_entrada`, textos obligatorios no vacíos.

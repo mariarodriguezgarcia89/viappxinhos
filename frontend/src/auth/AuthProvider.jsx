@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiFetch } from '../api.js'
 import { conCopia, hayConexion } from '../conexion/conexion.js'
-import { borrar, borrarBajo, guardar, leer, vaciar } from '../conexion/guardado.js'
+import { borrarBajo, guardar, leer, vaciar } from '../conexion/guardado.js'
 import { renovarNotificaciones, soltarNotificaciones } from '../notificaciones.js'
 import { AuthContext } from './AuthContext.js'
 
@@ -93,7 +93,7 @@ function AuthProvider({ children }) {
         // Si mientras tanto se ha cerrado la sesión, no se deja nada
         if (localStorage.getItem(CLAVE_TOKEN) === token) {
           if (leyendo && seGuarda(ruta)) await guardar(ruta, datos)
-          if (opciones.method === 'DELETE') await borrar(ruta)
+          if (opciones.method === 'DELETE') await borrarBajo(ruta)
         }
         return datos
       } catch (err) {

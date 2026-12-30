@@ -34,15 +34,19 @@ function PrivacidadPage() {
           </li>
           <li>
             Los transportes y los billetes que subas, en PDF o en foto. Suelen llevar tu nombre y a veces tu DNI:
-            los puede abrir todo el grupo del viaje. Los que sean tuyos se borran con tu cuenta.
+            los puede abrir todo el grupo del viaje. Los que sean tuyos se borran con tu cuenta o si te bajas del viaje.
           </li>
           <li>
             Los documentos que subas a un viaje, como entradas o seguros. Tú eliges si los ve todo el grupo o solo tú; los
-            que son solo para ti se borran con tu cuenta.
+            que son solo para ti se borran con tu cuenta o si te bajas del viaje.
           </li>
           <li>
             Los gastos compartidos: qué se pagó, cuánto, quién y entre quiénes. La app solo hace las cuentas: no
             mueve dinero ni pide datos bancarios.
+          </li>
+          <li>
+            Si te bajas de un viaje, su grupo sigue viendo tu nombre y tu personaje junto a los gastos y las reservas que
+            compartíais. Si borras tu cuenta, dejan de verse.
           </li>
           <li>
             Las fotos que subas. La app las reduce en tu dispositivo y les quita los datos ocultos, como el

@@ -7,6 +7,7 @@ import EstadoCarga from '../components/EstadoCarga.jsx'
 import Icono from '../components/Icono.jsx'
 import Paisaje from '../dibujo/Paisaje.jsx'
 import Foto from '../fotos/Foto.jsx'
+import BorrarViaje from '../viajes/BorrarViaje.jsx'
 import Equipaje from '../viajes/Equipaje.jsx'
 import FormularioViaje from '../viajes/FormularioViaje.jsx'
 import Gastos from '../viajes/Gastos.jsx'
@@ -14,6 +15,7 @@ import Invitacion from '../viajes/Invitacion.jsx'
 import Itinerario from '../viajes/Itinerario.jsx'
 import Participantes from '../viajes/Participantes.jsx'
 import Reservas from '../viajes/Reservas.jsx'
+import SalirDelViaje from '../viajes/SalirDelViaje.jsx'
 import Tareas from '../viajes/Tareas.jsx'
 import Votaciones from '../viajes/Votaciones.jsx'
 import { APARTADOS } from '../viajes/apartados.js'
@@ -47,6 +49,7 @@ function Grupo({ viaje, onCambio }) {
           <Invitacion viaje={viaje} />
         </div>
       )}
+      <SalirDelViaje viaje={viaje} />
     </>
   )
 }
@@ -92,6 +95,7 @@ function Viaje({ viajeId, apartado }) {
         <>
           <h1>Editar viaje</h1>
           <FormularioViaje viaje={viaje} boton="Guardar" onGuardar={guardar} onCancelar={() => setEditando(false)} />
+          {viaje.rol === 'creadora' && <BorrarViaje viaje={viaje} />}
         </>
       ) : (
         <header className="viaje-cabecera">

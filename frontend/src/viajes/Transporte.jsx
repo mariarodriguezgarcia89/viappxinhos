@@ -9,6 +9,7 @@ import Detalle from './Detalle.jsx'
 import PlazoCancelar from './PlazoCancelar.jsx'
 import { prepararArchivo, subirBillete } from './billetes.js'
 import { diaCorto } from './fechas.js'
+import { quienEs } from './personas.js'
 import { TRANSPORTES, comoLlegar } from './transportes.js'
 import { useEnvio } from './useEnvio.js'
 
@@ -22,7 +23,7 @@ function Billetes({ transporte, viaje, ruta, onCambio }) {
   const [de, setDe] = useState('')
   const [abierto, setAbierto] = useState(null)
   const [estado, setEstado] = useState({ ocupado: false, error: '' })
-  const nombreDe = (billete) => viaje.participantes.find(({ id }) => id === billete.de)?.nombre
+  const nombreDe = (billete) => quienEs(viaje, billete.de)?.nombre
 
   async function hacer(accion) {
     setEstado({ ocupado: true, error: '' })
@@ -117,7 +118,7 @@ function Transporte({ transporte, viaje, ruta, onEditar, onBorrar, onCambio }) {
   }
   const tipo = TRANSPORTES[transporte.tipo]
   const van = viaje.participantes.filter(({ id }) => transporte.viajeros.includes(id))
-  const quien = viaje.participantes.find(({ id }) => id === transporte.reservado_por)
+  const quien = quienEs(viaje, transporte.reservado_por)
   const todos = van.length === viaje.participantes.length && van.length > 1
   const otroDia = transporte.fecha_llegada && transporte.fecha_llegada !== transporte.fecha_salida
   return (

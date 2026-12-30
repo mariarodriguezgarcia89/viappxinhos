@@ -45,6 +45,7 @@ App web privada: se entra en cada viaje con una invitación. Está pensada para 
 - **Documentos**: entradas, seguros y billetes en PDF o foto, para todo el grupo o solo para ti.
 - **Cancelar a tiempo**: una semana antes, la app recuerda el último día para cancelar gratis cada reserva.
 - **Equipaje, tareas y votaciones**, con responsable para cada cosa.
+- **Si alguien se cae del viaje**: qué reservas se pueden cancelar todavía, cuánto le toca de más al resto y quién se queda con su parte.
 - **El tiempo** ahora en el destino y el de cada día del viaje, con [Open-Meteo](https://open-meteo.com).
 
 ### Cuentas claras

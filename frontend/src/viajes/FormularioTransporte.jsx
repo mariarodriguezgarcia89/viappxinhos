@@ -6,6 +6,7 @@ import { extraerBillete } from '../reserva/extraerBillete.js'
 import CargarPdf from './CargarPdf.jsx'
 import ElegirViajeros from './ElegirViajeros.jsx'
 import { prepararArchivo } from './billetes.js'
+import { grupoCon } from './personas.js'
 import { TRANSPORTES } from './transportes.js'
 import { useEnvio } from './useEnvio.js'
 
@@ -122,7 +123,7 @@ function FormularioTransporte({ transporte, propuesta, viaje, onGuardar, onCance
         />
         <CampoFormulario {...opcional('reservado_por')} etiqueta="Reservó" como="select">
           <option value="">Sin indicar</option>
-          {viaje.participantes.map((persona) => (
+          {grupoCon(viaje, transporte?.reservado_por).map((persona) => (
             <option key={persona.id} value={persona.id}>
               {persona.nombre}
             </option>

@@ -10,14 +10,14 @@ import { useEnvio } from './useEnvio.js'
 
 const lista = new Intl.ListFormat('es')
 
-function Votacion({ votacion, participantes, yo, onVotar, onCerrar, onBorrar }) {
+function Votacion({ votacion, participantes, bajas = [], yo, onVotar, onCerrar, onBorrar }) {
   const cierre = useEnvio(() => onCerrar(!votacion.cerrada))
   const borrado = useEnvio(onBorrar)
   const [fallo, setFallo] = useState('')
   const { opciones, varias, cerrada } = votacion
   const ocupado = cierre.enviando || borrado.enviando
 
-  const nombres = (ids) => lista.format(participantes.filter(({ id }) => ids.includes(id)).map(({ nombre }) => nombre))
+  const nombres = (ids) => lista.format([...participantes, ...bajas].filter(({ id }) => ids.includes(id)).map(({ nombre }) => nombre))
   const mias = opciones.filter(({ votos }) => votos.includes(yo)).map(({ id }) => id)
   const faltan = participantes.filter(({ id }) => !opciones.some(({ votos }) => votos.includes(id)))
   const maximo = Math.max(...opciones.map(({ votos }) => votos.length))
@@ -51,7 +51,7 @@ function Votacion({ votacion, participantes, yo, onVotar, onCerrar, onBorrar }) 
             <span
               className="barra-votos"
               aria-hidden="true"
-              style={{ width: `${(votos.length / participantes.length) * 100}%` }}
+              style={{ width: `${Math.min(1, votos.length / participantes.length) * 100}%` }}
             />
             <input
               type={varias ? 'checkbox' : 'radio'}
@@ -168,6 +168,7 @@ function Votaciones({ viaje }) {
           key={votacion.id}
           votacion={votacion}
           participantes={viaje.participantes}
+          bajas={viaje.bajas}
           yo={usuaria.id}
           onVotar={(elegidas) => votar(votacion.id, elegidas)}
           onCerrar={(cerrada) => cerrar(votacion.id, cerrada)}

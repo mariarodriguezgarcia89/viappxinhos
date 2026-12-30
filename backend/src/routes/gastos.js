@@ -23,19 +23,21 @@ const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR
 const datosNoValidos = (res, campo, mensaje) =>
   res.status(400).json({ error: 'Datos no válidos', detalles: [{ campo, mensaje }] })
 
-const participantes = async (viajeId) =>
+// Quienes están en el viaje y quienes se bajaron: pueden tener cuentas pendientes.
+const gente = async (viajeId) =>
   (
     await pool.query(
-      `SELECT usuaria_id AS id, nombre FROM participantes JOIN usuarias ON usuarias.id = usuaria_id WHERE viaje_id = $1`,
+      `SELECT id, nombre FROM usuarias WHERE id IN (
+         SELECT usuaria_id FROM participantes WHERE viaje_id = $1 UNION SELECT usuaria_id FROM bajas WHERE viaje_id = $1)`,
       [viajeId],
     )
   ).rows
 
-// Quien paga y quienes participan tienen que estar en el viaje, o haber estado ya en ese gasto: así
+// Quien paga y quienes participan tienen que ser del viaje, o haber estado ya en ese gasto: así
 // se puede corregir uno antiguo aunque alguien haya borrado su cuenta.
 async function comprobarPersonas(req, res, next) {
   const { viajeId, id } = req.params
-  const valen = new Set((await participantes(viajeId)).map((persona) => persona.id))
+  const valen = new Set((await gente(viajeId)).map((persona) => persona.id))
   if (id) {
     const { rows } = await pool.query('SELECT pagado_por, entre FROM gastos WHERE viaje_id = $1 AND id = $2', [
       viajeId,
@@ -104,7 +106,7 @@ gastosRouter.post('/pagos', validar(esquemaPago), async (req, res) => {
      VALUES ($1, 'Pago', $2, 'otro', $3, $4, ARRAY[$5::uuid], true) RETURNING ${COLUMNAS}`,
     [req.params.viajeId, centimos, fecha, de, a],
   )
-  const nombres = new Map((await participantes(req.params.viajeId)).map(({ id, nombre }) => [id, nombre]))
+  const nombres = new Map((await gente(req.params.viajeId)).map(({ id, nombre }) => [id, nombre]))
   const nombre = (id) => nombres.get(id) ?? 'alguien que ya no está'
   await avisar(req, 'pago_nuevo', {
     id: pago.id,
