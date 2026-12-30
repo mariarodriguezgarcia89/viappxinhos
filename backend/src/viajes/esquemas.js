@@ -216,6 +216,16 @@ export const esquemaDocumento = z.object({
   solo_yo: z.enum(['si', 'no'], { error: 'Elige quién lo ve' }).transform((valor) => valor === 'si'),
 })
 
+// Solo listas de Spotify, y con la dirección justa: quien la pulsa sabe a dónde va.
+export const esquemaMusica = z.object({
+  musica: z
+    .object({
+      url: z.string().regex(/^https:\/\/open\.spotify\.com\/playlist\/[A-Za-z0-9]{10,40}$/, 'Ese enlace no es de una lista de Spotify'),
+      titulo: opcional(texto('Nombre de la lista', 200)),
+    })
+    .nullable(),
+})
+
 export const esquemaFotoAlbum = z.object({
   dia: fecha,
   ultima: z.enum(['si', 'no'], { error: 'Valor no válido' }).transform((valor) => valor === 'si'),

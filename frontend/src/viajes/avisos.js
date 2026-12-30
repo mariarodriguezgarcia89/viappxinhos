@@ -59,6 +59,10 @@ const AVISOS = {
     apartado: 'reservas',
     texto: una((x) => `ha guardado «${x}» en los documentos`, (n) => `ha guardado ${n} documentos`),
   },
+  musica: {
+    apartado: 'grupo',
+    texto: ({ detalle }) => (detalle ? `ha puesto la música del viaje: «${detalle}»` : 'ha puesto la música del viaje'),
+  },
   foto_album: {
     apartado: 'album',
     texto: ({ cuantos }) => (cuantos > 1 ? `ha subido ${cuantos} fotos al álbum` : 'ha subido una foto al álbum'),

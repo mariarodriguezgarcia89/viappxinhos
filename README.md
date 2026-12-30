@@ -43,6 +43,7 @@ App web privada: se entra en cada viaje con una invitación. Está pensada para 
 - **Mapa** con los planes, el alojamiento y los transportes, con OpenStreetMap, [Photon](https://photon.komoot.io) y Leaflet.
 - **Alojamiento y transporte** que se rellenan solos desde el PDF de Booking, de Airbnb o del billete. El PDF del alojamiento se lee en el dispositivo, sin subirlo.
 - **Álbum de fotos** del grupo, ordenado solo por los días del viaje.
+- **Música**: la lista de Spotify del viaje, a mano para todo el grupo.
 - **Documentos**: entradas, seguros y billetes en PDF o foto, para todo el grupo o solo para ti.
 - **Cancelar a tiempo**: una semana antes, la app recuerda el último día para cancelar gratis cada reserva.
 - **Equipaje, tareas y votaciones**, con responsable para cada cosa.
@@ -66,7 +67,7 @@ App web privada: se entra en cada viaje con una invitación. Está pensada para 
 - **Fotos** de cada destino y de cada plan, de Wikimedia Commons con su autoría, o una propia.
 - **Tu cuenta es tuya**: cambia tu nombre y tu contraseña, recupérala por correo o borra la cuenta desde la propia app.
 
-**Próximamente:** playlist del viaje, y postal y resumen para guardar.
+**Próximamente:** postal y resumen para guardar.
 
 ## 🛠️ Stack
 | Capa | Tecnología | Despliegue |
