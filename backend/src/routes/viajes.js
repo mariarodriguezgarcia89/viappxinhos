@@ -10,6 +10,7 @@ import { avisar } from '../viajes/avisar.js'
 import { generarCodigo } from '../viajes/codigo.js'
 import { notificar } from '../notificaciones/enviar.js'
 import { actividadesRouter } from './actividades.js'
+import { albumRouter } from './album.js'
 import { alojamientosRouter } from './alojamientos.js'
 import { bajasRouter, participantesRouter } from './bajas.js'
 import { documentosRouter } from './documentos.js'
@@ -172,6 +173,7 @@ export function crearViajesRouter({ maxIntentosCodigo = 20, maxGritos, maxTirada
   })
 
   router.use('/:viajeId/actividades', requiereParticipante, actividadesRouter)
+  router.use('/:viajeId/album', requiereParticipante, albumRouter)
   router.use('/:viajeId/alojamientos', requiereParticipante, alojamientosRouter)
   router.use('/:viajeId/bajas', requiereParticipante, bajasRouter)
   router.use('/:viajeId/coordenadas', requiereParticipante, coordenadasRouter)

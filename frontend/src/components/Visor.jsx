@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/AuthContext.js'
+import { sacar, seComparte } from '../compartir.js'
 import { leer } from '../conexion/guardado.js'
 import { abrirPdf } from '../pdf.js'
 import Icono from './Icono.jsx'
@@ -87,19 +88,6 @@ function Visor({ titulo, ruta, onCerrar, children }) {
     }
   }, [pedir, ruta, titulo])
 
-  const seComparte = Boolean(archivo && navigator.canShare?.({ files: [archivo] }))
-  function sacar() {
-    if (seComparte) {
-      navigator.share({ files: [archivo] }).catch(() => {}) // se ha cancelado
-      return
-    }
-    const enlace = document.createElement('a')
-    enlace.href = URL.createObjectURL(archivo)
-    enlace.download = archivo.name
-    enlace.click()
-    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000)
-  }
-
   return (
     <dialog ref={dialogo} className="visor" aria-label={titulo} onClose={onCerrar}>
       <header>
@@ -129,9 +117,9 @@ function Visor({ titulo, ruta, onCerrar, children }) {
       </div>
       <div className="acciones">
         {children}
-        <button type="button" disabled={!archivo} onClick={sacar}>
+        <button type="button" disabled={!archivo} onClick={() => sacar(archivo)}>
           <Icono nombre="compartir" />
-          {seComparte ? 'Compartir o abrir' : 'Descargar'}
+          {seComparte(archivo) ? 'Compartir o abrir' : 'Descargar'}
         </button>
       </div>
     </dialog>

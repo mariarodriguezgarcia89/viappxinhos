@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Icono from '../components/Icono.jsx'
-import { APARTADOS } from './apartados.js'
-import { apartadoAviso, textoAviso } from './avisos.js'
+import { apartadoAviso, iconoAviso, textoAviso } from './avisos.js'
 import { haceCuanto } from './fechas.js'
 import { useAvisos } from './useAvisos.js'
 
@@ -45,7 +44,7 @@ function Avisos() {
             <li key={aviso.id}>
               <Link to={`/viajes/${aviso.viaje_id}/${apartadoAviso(aviso)}`}>
                 <span className="loseta-icono">
-                  <Icono nombre={APARTADOS[apartadoAviso(aviso)].icono} />
+                  <Icono nombre={iconoAviso(aviso)} />
                 </span>
                 <span>
                   <strong>{aviso.autora}</strong> {textoAviso(aviso)}

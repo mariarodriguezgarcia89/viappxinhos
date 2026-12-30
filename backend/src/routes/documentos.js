@@ -1,6 +1,7 @@
-import express, { Router } from 'express'
+import { Router } from 'express'
 import { pool } from '../db.js'
 import { httpError } from '../httpError.js'
+import { formulario } from '../middlewares/formulario.js'
 import { validarId } from '../middlewares/requiereParticipante.js'
 import { validar } from '../middlewares/validar.js'
 import { tipoDeArchivo } from '../viajes/archivo.js'
@@ -18,19 +19,6 @@ export const documentosRouter = Router({ mergeParams: true })
 
 const noEncontrado = () => httpError(404, 'Ese documento no existe')
 
-// Archivo y datos llegan juntos en un formulario. Así el nombre no va en la dirección, que acaba en los registros.
-async function leerFormulario(req, res, next) {
-  try {
-    const cabeceras = { 'Content-Type': req.get('content-type') }
-    const { archivo, ...datos } = Object.fromEntries(await new Response(req.body, { headers: cabeceras }).formData())
-    req.archivo = Buffer.from(await archivo.arrayBuffer())
-    req.body = datos
-  } catch {
-    throw httpError(400, 'Falta el documento.')
-  }
-  next()
-}
-
 documentosRouter.get('/', async (req, res) => {
   const { rows } = await pool.query(
     `SELECT ${COLUMNAS} FROM documentos WHERE ${A_LA_VISTA} ORDER BY created_at`,
@@ -41,18 +29,19 @@ documentosRouter.get('/', async (req, res) => {
 
 documentosRouter.post(
   '/',
-  express.raw({ type: 'multipart/form-data', limit: '4200kb' }),
-  leerFormulario,
+  formulario('4200kb', 'Falta el documento.'),
   validar(esquemaDocumento),
   async (req, res) => {
-    const tipo = tipoDeArchivo(req.archivo)
+    const { archivo } = req.archivos
+    if (!archivo) throw httpError(400, 'Falta el documento.')
+    const tipo = tipoDeArchivo(archivo)
     if (!tipo) throw httpError(400, 'El documento tiene que ser un PDF o una foto.')
     const { clase, nombre, solo_yo: soloYo } = req.body
     const { rows } = await pool.query(
       `INSERT INTO documentos (viaje_id, solo_para, clase, nombre, tipo, datos)
        SELECT $1, $2, $3, $4, $5, $6 WHERE (SELECT count(*) FROM documentos WHERE viaje_id = $1) < ${MAXIMO_DOCUMENTOS}
        RETURNING ${COLUMNAS}`,
-      [req.params.viajeId, soloYo ? req.usuariaId : null, clase, nombre, tipo, req.archivo],
+      [req.params.viajeId, soloYo ? req.usuariaId : null, clase, nombre, tipo, archivo],
     )
     if (!rows[0]) throw httpError(400, `Caben ${MAXIMO_DOCUMENTOS} documentos por viaje. Borra alguno para añadir más.`)
     if (!soloYo) await avisar(req, 'documento_nuevo', { id: rows[0].id, detalle: nombre })
