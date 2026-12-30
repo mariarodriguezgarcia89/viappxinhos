@@ -1,20 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import BotonConfirmar from '../components/BotonConfirmar.jsx'
 import EstadoCarga from '../components/EstadoCarga.jsx'
 import Icono from '../components/Icono.jsx'
 import Vacio from '../components/Vacio.jsx'
-import { buscarCiudad } from '../mapa/buscar.js'
-import Morosos from './Morosos.jsx'
 import FormularioGasto from './FormularioGasto.jsx'
 import { CATEGORIAS } from './categorias.js'
-import { monedaDelPais } from './cambio.js'
-import Conversor from './Conversor.jsx'
+import Puertas from './Puertas.jsx'
 import { enEuros, enMoneda, euros } from './dinero.js'
-import { diaCorto, fechaDeHoy } from './fechas.js'
+import { diaCorto } from './fechas.js'
 import { quienEs } from './personas.js'
+import { DE_GASTOS } from './secciones.js'
 import { useDatos } from './useDatos.js'
 import { useEnvio } from './useEnvio.js'
+import { useMonedas } from './useMonedas.js'
+
+// Fuera del componente para que solo mueva la pantalla al aparecer
+const aLaVista = (nodo) => nodo?.scrollIntoView()
 
 const YA_NO_ESTA = 'Alguien que ya no está'
 
@@ -52,38 +55,6 @@ function Resumen({ total, miParte, saldo, leToca }) {
         </p>
       )}
     </div>
-  )
-}
-
-function Deuda({ deuda, yo, nombre, onPagar }) {
-  const { enviando, error, enviar } = useEnvio(onPagar)
-  const cantidad = enEuros(deuda.centimos)
-  const quien = deuda.de === yo ? 'Tú' : nombre(deuda.de)
-  const aQuien = deuda.a === yo ? 'Tú' : nombre(deuda.a)
-  return (
-    <li>
-      <p>
-        <strong>{quien}</strong>
-        <Icono nombre="adelante" />
-        <span className="solo-lector"> {deuda.de === yo ? 'debes' : 'debe'} a </span>
-        <strong>{aQuien}</strong>
-        <span className="cantidad">{cantidad}</span>
-      </p>
-      <BotonConfirmar
-        pregunta={`¿Está hecho el pago de ${cantidad}? La app solo lo apunta, no mueve dinero.`}
-        confirmar="Sí, pagado"
-        claseConfirmar=""
-        disabled={enviando}
-        onConfirmar={enviar}
-      >
-        Marcar como pagado
-      </BotonConfirmar>
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-    </li>
   )
 }
 
@@ -139,33 +110,20 @@ function useReservasSinApuntar(viaje, gastos) {
   ].filter(({ reserva_id, centimos }) => centimos > 0 && !apuntadas.has(reserva_id))
 }
 
-// La moneda del destino, o null si es el euro o no se sabe.
-function useMonedaDelViaje({ destino }) {
-  const [moneda, setMoneda] = useState(null)
-  useEffect(() => {
-    let cancelado = false
-    buscarCiudad(destino)
-      .then((ciudad) => !cancelado && setMoneda(monedaDelPais(ciudad?.pais)))
-      .catch(() => {})
-    return () => {
-      cancelado = true
-    }
-  }, [destino])
-  return moneda
-}
-
 function Gastos({ viaje }) {
   const { pedir, usuaria } = useAuth()
   const ruta = `/viajes/${viaje.id}/gastos`
   const { datos, error, recargar } = useDatos(ruta)
   const sinApuntar = useReservasSinApuntar(viaje, datos?.gastos ?? [])
-  const delViaje = useMonedaDelViaje(viaje)
+  const monedas = useMonedas(viaje, datos?.gastos)
   // null: ninguno · { nuevo: propuesta } · { id } del que se edita
-  const [editando, setEditando] = useState(null)
+  // Desde el conversor se llega con lo que se quiere apuntar
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const [editando, setEditando] = useState(state?.nuevo ? { nuevo: state.nuevo } : null)
 
   if (!datos) return <EstadoCarga error={error} onReintentar={recargar} />
   const { gastos, total, mi_parte, saldos, deudas } = datos
-  const monedas = [...new Set([delViaje, ...gastos.map(({ moneda }) => moneda)])].filter(Boolean)
 
   const nombre = (id) => quienEs(viaje, id)?.nombre ?? YA_NO_ESTA
   // Quien se bajó del viaje puede tener parte en un gasto, pero hay que marcarle a propósito
@@ -188,8 +146,12 @@ function Gastos({ viaje }) {
         : `le toca a ${ultima.nombre}`
       : null
 
-  const alTerminar = () => {
+  const cerrar = () => {
     setEditando(null)
+    if (state?.nuevo) navigate('.', { replace: true, state: null }) // que no vuelva a salir al recargar
+  }
+  const alTerminar = () => {
+    cerrar()
     recargar()
   }
   const guardar = (id) => async (body) => {
@@ -200,11 +162,6 @@ function Gastos({ viaje }) {
     await pedir(`${ruta}/${id}`, { method: 'DELETE' })
     alTerminar()
   }
-  const pagar = async (deuda) => {
-    await pedir(`${ruta}/pagos`, { method: 'POST', body: { ...deuda, fecha: fechaDeHoy() } })
-    recargar()
-  }
-
   return (
     <section className="apartado" aria-label="Gastos">
       {error && <EstadoCarga error={error} onReintentar={recargar} />}
@@ -212,20 +169,22 @@ function Gastos({ viaje }) {
         <Resumen total={total} miParte={mi_parte} saldo={saldos[usuaria.id] ?? 0} leToca={leToca} />
       )}
       {editando?.nuevo ? (
-        <FormularioGasto
-          propuesta={{ entre: viaje.participantes.map(({ id }) => id), ...editando.nuevo }}
-          personas={gente}
-          monedas={monedas}
-          onGuardar={guardar()}
-          onCancelar={() => setEditando(null)}
-        />
+        <div ref={state?.nuevo ? aLaVista : undefined}>
+          <FormularioGasto
+            propuesta={{ entre: viaje.participantes.map(({ id }) => id), ...editando.nuevo }}
+            personas={gente}
+            monedas={monedas}
+            onGuardar={guardar()}
+            onCancelar={cerrar}
+          />
+        </div>
       ) : (
         <button type="button" onClick={() => setEditando({ nuevo: {} })}>
           <Icono nombre="mas" />
           Añadir gasto
         </button>
       )}
-      {!editando && <Conversor monedas={monedas} onApuntar={(nuevo) => setEditando({ nuevo })} />}
+      {!editando && <Puertas viaje={viaje} secciones={gastos.length > 0 ? DE_GASTOS : { conversor: DE_GASTOS.conversor }} />}
       {sinApuntar.length > 0 && !editando && (
         <details className="sin-apuntar">
           <summary>
@@ -248,26 +207,9 @@ function Gastos({ viaje }) {
       {gastos.length === 0 && !editando && (
         <Vacio icono="moneda">Apunta lo que pague cada cual y aquí saldrá quién debe a quién.</Vacio>
       )}
-      {deudas.length > 0 && <Morosos viaje={viaje} saldos={saldos} yo={usuaria.id} />}
-      {deudas.length > 0 && (
-        <>
-          <h2>Para quedar en paz</h2>
-          <ul className="tarjeta deudas">
-            {deudas.map((deuda) => (
-              <Deuda
-                key={`${deuda.de}-${deuda.a}-${deuda.centimos}`}
-                deuda={deuda}
-                yo={usuaria.id}
-                nombre={nombre}
-                onPagar={() => pagar(deuda)}
-              />
-            ))}
-          </ul>
-        </>
-      )}
       {gastos.length > 0 && (
         <>
-          <h2>Gastos</h2>
+          <h2>Lo que se ha pagado</h2>
           <ul className="gastos">
             {gastos.map((gasto) => {
               if (gasto.es_pago) {

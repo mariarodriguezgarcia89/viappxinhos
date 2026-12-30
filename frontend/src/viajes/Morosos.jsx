@@ -85,8 +85,7 @@ function Morosos({ viaje, saldos, yo }) {
   const soyYo = morosos.some(({ persona }) => persona.id === yo)
 
   return (
-    <section className="morosos" aria-labelledby="morosos-titulo">
-      <h2 id="morosos-titulo">El rincón de la morosidad</h2>
+    <section className="morosos" aria-label="Quién debe dinero">
       <div className="morosos-escena">
         <Dibujo formas={DEL_RINCON} ancho={60} alto={75} escala={2} className="morosos-telarana" />
         {cobra && <p className="morosos-bocadillo">{loQueDice(morosos)}</p>}
