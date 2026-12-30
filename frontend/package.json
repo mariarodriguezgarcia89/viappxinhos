@@ -13,6 +13,12 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.2",
     "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource/anton": "^6.0.2",
+    "@fontsource/caveat": "^6.0.2",
+    "@fontsource/pacifico": "^6.0.2",
+    "@fontsource/playfair-display": "^6.0.2",
+    "@fontsource/reenie-beanie": "^6.0.0",
+    "@fontsource/special-elite": "^6.0.0",
     "leaflet": "^1.9.4",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.2.8",

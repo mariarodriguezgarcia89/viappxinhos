@@ -1,4 +1,4 @@
-// Para dibujar imágenes que salen de la app: diplomas, postales y el resumen en PDF.
+// Para dibujar imágenes que salen de la app: diplomas, postales, el álbum y la revista.
 import { VISTAS, dibujar } from '../avatar/piezas.js'
 
 export const TITULOS = '"Bricolage Grotesque Variable", system-ui, sans-serif'
@@ -18,10 +18,10 @@ export const cargarLetras = () => {
   return Promise.all([...letras, logo.decode()]).catch(() => {})
 }
 
-// Parte un texto en líneas que quepan. 'mide' devuelve el ancho de un texto.
+// Parte un texto en líneas que quepan, sin separar lo que va unido con espacio duro («34 €»). 'mide' devuelve el ancho de un texto.
 export function enLineas(texto, ancho, mide) {
   const lineas = []
-  for (const palabra of texto.split(/\s+/).filter(Boolean)) {
+  for (const palabra of texto.split(/[ \n\t]+/).filter(Boolean)) {
     const junta = lineas.length ? `${lineas.at(-1)} ${palabra}` : palabra
     if (lineas.length && mide(junta) <= ancho) lineas[lineas.length - 1] = junta
     else lineas.push(palabra)

@@ -60,7 +60,7 @@ App web privada: se entra en cada viaje con una invitación. Está pensada para 
 - **Pegar un grito**: tu personaje cruza la pantalla del resto y suelta una frase con voz de robot.
 - **La ruleta** decide quién conduce o baja la basura. Lo sortea el servidor, así que no hay trampa.
 - **Premios del viaje**: se vota en secreto, se abren los sobres y cada premio lleva su diploma para compartir.
-- **Postal y resumen**: una postal en pixel art con todo el grupo y el viaje entero en un PDF, hechos en el propio dispositivo.
+- **Recuerdos**: una postal por las dos caras, con la carta ya escrita a partir de lo que pasó en el viaje (y editable), y dos PDF, un álbum de recortes y una revista de cotilleos. Se hacen en el propio dispositivo.
 
 ### Siempre a mano
 - **Sin conexión**: el viaje entero, con sus billetes y códigos QR, se guarda en el dispositivo.
