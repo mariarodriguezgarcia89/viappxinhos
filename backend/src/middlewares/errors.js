@@ -9,7 +9,8 @@ export function notFound(req, res) {
 export function errorHandler(err, req, res, next) {
   const status = err.status ?? err.statusCode ?? 500
 
-  if (status >= 500) {
+  // Los 5xx escritos a propósito con httpError (por ejemplo, un servicio sin configurar) sí se explican
+  if (status >= 500 && !err.expose) {
     logger.error({ err }, 'Error no controlado')
     // Nunca enviar el stack trace a la usuaria.
     return res.status(500).json({ error: 'Error interno del servidor' })
