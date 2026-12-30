@@ -7,3 +7,10 @@ export const SECCIONES = {
   ruleta: { nombre: 'Ruleta', icono: 'ruleta' },
   premios: { nombre: 'Premios', icono: 'trofeo' },
 }
+
+// Lo mismo desde Gastos
+export const DE_GASTOS = {
+  cuentas: { nombre: 'Cuentas', icono: 'balanza' },
+  morosos: { nombre: 'Morosos', icono: 'arana' },
+  conversor: { nombre: 'Conversor', icono: 'cambiar' },
+}

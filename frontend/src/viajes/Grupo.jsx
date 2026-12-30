@@ -1,7 +1,6 @@
-import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
-import Icono from '../components/Icono.jsx'
 import Participantes from './Participantes.jsx'
+import Puertas from './Puertas.jsx'
 import SalirDelViaje from './SalirDelViaje.jsx'
 import { seVeEn } from './avisos.js'
 import { SECCIONES } from './secciones.js'
@@ -27,24 +26,18 @@ function usePendiente(viaje) {
 function Grupo({ viaje, onCambio }) {
   const pendiente = usePendiente(viaje)
   const { avisos = [] } = useAvisos()
+  const notas = Object.fromEntries(
+    Object.keys(SECCIONES).map((id) => [
+      id,
+      pendiente[id] || (avisos.some((aviso) => seVeEn(aviso, viaje.id, id)) && 'Hay algo nuevo'),
+    ]),
+  )
   return (
     <>
       <section className="apartado" aria-label="Grupo">
         <Participantes viaje={viaje} onCambio={onCambio} />
       </section>
-      <nav className="puertas" aria-label="Cosas del grupo">
-        {Object.entries(SECCIONES).map(([id, { nombre, icono }]) => {
-          const nuevo = avisos.some((aviso) => seVeEn(aviso, viaje.id, id))
-          const nota = pendiente[id] || (nuevo && 'Hay algo nuevo')
-          return (
-            <Link key={id} to={`/viajes/${viaje.id}/${id}`} data-seccion={id}>
-              <Icono nombre={icono} tam={48} />
-              <strong>{nombre}</strong>
-              {nota && <small>{nota}</small>}
-            </Link>
-          )
-        })}
-      </nav>
+      <Puertas viaje={viaje} secciones={SECCIONES} notas={notas} aria-label="Cosas del grupo" />
       <SalirDelViaje viaje={viaje} />
     </>
   )

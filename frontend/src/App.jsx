@@ -22,6 +22,7 @@ import RecuperarPage from './pages/RecuperarPage.jsx'
 import RestablecerPage from './pages/RestablecerPage.jsx'
 import NuevoViajePage from './pages/NuevoViajePage.jsx'
 import { InvitarPage, MusicaPage, TareasPage, VotacionesPage } from './pages/GrupoPages.jsx'
+import { ConversorPage, CuentasPage, MorososPage } from './pages/GastosPages.jsx'
 import ViajePage from './pages/ViajePage.jsx'
 import GritoPage from './pages/GritoPage.jsx'
 import UnirsePage from './pages/UnirsePage.jsx'
@@ -30,7 +31,7 @@ import UnirsePage from './pages/UnirsePage.jsx'
 const pantallaDe = (ruta) =>
   ruta
     .replace(/\/baja\/.*/, '/baja')
-    .replace(/^(\/viajes\/[^/]+)\/(?!(?:album|musica|votaciones|tareas|invitar|grito|ruleta|premios|baja)$).*/, '$1')
+    .replace(/^(\/viajes\/[^/]+)\/(?!(?:album|musica|votaciones|tareas|invitar|cuentas|morosos|conversor|grito|ruleta|premios|baja)$).*/, '$1')
 
 // Al tocar una notificación con la app abierta, el service worker (public/sw.js) dice a dónde ir.
 function useNotificacionTocada() {
@@ -63,6 +64,9 @@ function App() {
             <Route path="/viajes/:viajeId/votaciones" element={<VotacionesPage />} />
             <Route path="/viajes/:viajeId/tareas" element={<TareasPage />} />
             <Route path="/viajes/:viajeId/invitar" element={<InvitarPage />} />
+            <Route path="/viajes/:viajeId/cuentas" element={<CuentasPage />} />
+            <Route path="/viajes/:viajeId/morosos" element={<MorososPage />} />
+            <Route path="/viajes/:viajeId/conversor" element={<ConversorPage />} />
             <Route path="/viajes/:viajeId/grito" element={<GritoPage />} />
             <Route path="/viajes/:viajeId/ruleta" element={<RuletaPage />} />
             <Route path="/viajes/:viajeId/premios" element={<PremiosPage />} />

@@ -27,11 +27,7 @@ function Conversor({ monedas, onApuntar }) {
   const importe = escrito.enEuros ? leerImporte(otro) : cantidad
 
   return (
-    <details className="tarjeta conversor">
-      <summary>
-        <Icono nombre="cambiar" />
-        Conversor de monedas
-      </summary>
+    <div className="tarjeta conversor">
       <ElegirMoneda id="conversor-moneda" valor={moneda} onChange={setElegida} primero={monedas} conEuros={false} />
       <div className="conversor-lados">
         <CampoFormulario id="conversor-otra" etiqueta={moneda} {...lado(false)} />
@@ -49,7 +45,7 @@ function Conversor({ monedas, onApuntar }) {
           Apuntarlo como gasto
         </button>
       )}
-    </details>
+    </div>
   )
 }
 
