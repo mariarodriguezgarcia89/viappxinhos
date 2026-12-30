@@ -1,13 +1,15 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
-import { useAuth } from '../auth/AuthContext.js'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import EstadoCarga from '../components/EstadoCarga.jsx'
 import Icono from '../components/Icono.jsx'
-import { diaCorto, numeroDeDia } from '../viajes/fechas.js'
+import { diaCorto, haTerminado, numeroDeDia } from '../viajes/fechas.js'
 import { ICONO_TIPO } from '../viajes/tipos.js'
 import { TRANSPORTES, comoLlegar } from '../viajes/transportes.js'
 import { useDatos } from '../viajes/useDatos.js'
-import { buscarCiudad, buscarSitio } from './buscar.js'
+import { buscarCiudad } from './buscar.js'
+import { ponerCerca, useCerca } from './cerca.js'
 import { distancia, metrosEntre, useUbicacion } from './ubicacion.js'
+import { useCoordenadas } from './useCoordenadas.js'
+import { useSituar } from './useSituar.js'
 
 // La librería del mapa solo se descarga al abrirlo
 const LienzoMapa = lazy(() => import('./LienzoMapa.jsx'))
@@ -58,53 +60,29 @@ function reunir(viaje, actividades, alojamientos, transportes) {
 }
 
 function Mapa({ viaje, actividades, transportes }) {
-  const { pedir } = useAuth()
-  const ruta = `/viajes/${viaje.id}/coordenadas`
-  const { datos, error, recargar, cambiar } = useDatos(ruta)
+  const { hay, puntos, guardar, error, recargar } = useCoordenadas(viaje.id)
   const reservas = useDatos(`/viajes/${viaje.id}/alojamientos`)
   const alojamientos = reservas.datos?.alojamientos
   const [dia, setDia] = useState(null) // null: todos
   const [elegido, setElegido] = useState(null)
   const [colocando, setColocando] = useState(null)
   const [centro, setCentro] = useState(null)
-  const [fallidos, setFallidos] = useState([]) // el buscador no ha contestado: otra vez será
   const [fallo, setFallo] = useState('')
   const ubicacion = useUbicacion()
   const [centrarme, setCentrarme] = useState(0)
+  const avisarCerca = useCerca()
+  const { sinPermiso } = ubicacion
+  useEffect(() => {
+    if (sinPermiso) ponerCerca(false)
+  }, [sinPermiso])
 
   const sitios = useMemo(
     () => reunir(viaje, actividades, alojamientos ?? [], transportes),
     [viaje, actividades, alojamientos, transportes],
   )
-  const puntos = useMemo(() => new Map(datos?.coordenadas.map((punto) => [punto.texto, punto])), [datos])
-  const listo = Boolean(datos && (reservas.datos || reservas.error))
+  const listo = Boolean(hay && (reservas.datos || reservas.error))
 
-  const guardar = useCallback(
-    async (texto, punto, aMano) => {
-      const { sitio } = await pedir(ruta, { method: 'PUT', body: { texto, ...punto, a_mano: aMano } })
-      cambiar(({ coordenadas }) => ({ coordenadas: [...coordenadas.filter((otro) => otro.texto !== texto), sitio] }))
-    },
-    [pedir, ruta, cambiar],
-  )
-
-  // De uno en uno: al guardar cada sitio se vuelve a pintar y toca el siguiente.
-  const siguiente = listo
-    ? sitios.find(({ texto, ciudad }) => ciudad && !puntos.has(texto) && !fallidos.includes(texto))
-    : undefined
-  const texto = siguiente?.texto
-  const ciudad = siguiente?.ciudad
-  useEffect(() => {
-    if (!texto) return
-    let cancelado = false
-    buscarSitio(texto, ciudad)
-      .then((punto) => (cancelado ? null : guardar(texto, punto ?? { lat: null, lng: null }, false)))
-      .catch(() => {
-        if (!cancelado) setFallidos((anteriores) => [...anteriores, texto])
-      })
-    return () => {
-      cancelado = true
-    }
-  }, [texto, ciudad, guardar])
+  const siguiente = useSituar({ sitios, puntos, listo, guardar })
 
   // Sin ningún punto todavía, al menos se ve la ciudad
   const vacio = listo && !siguiente && !sitios.some((sitio) => puntos.get(sitio.texto)?.lat != null)
@@ -142,7 +120,7 @@ function Mapa({ viaje, actividades, transportes }) {
     }))
   }, [sitios, puntos, dia])
 
-  if (!datos) return <EstadoCarga error={error} onReintentar={recargar} />
+  if (!hay) return <EstadoCarga error={error} onReintentar={recargar} />
 
   const dias = [...new Set(sitios.map(({ fecha }) => fecha).filter(Boolean))].sort()
   const sinSituar = sitios.filter((sitio) => sitio !== siguiente && puntos.get(sitio.texto)?.lat == null)
@@ -214,6 +192,25 @@ function Mapa({ viaje, actividades, transportes }) {
         <p role="alert" className="error">
           {fallo}
         </p>
+      )}
+      {!colocando && !haTerminado(viaje) && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={avisarCerca}
+          className="fila avisar-cerca"
+          onClick={() => {
+            ponerCerca(!avisarCerca)
+            if (!avisarCerca) ubicacion.pedir() // aquí se pide el permiso, y se ve si falla
+          }}
+        >
+          <Icono nombre="campana" />
+          <span>
+            Avísame al pasar cerca
+            <small>Durante el viaje, con la app abierta</small>
+          </span>
+          <span className="interruptor" aria-hidden="true" />
+        </button>
       )}
       {siguiente && (
         <p role="status" className="suave">

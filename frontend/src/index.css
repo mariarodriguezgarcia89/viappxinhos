@@ -3034,6 +3034,66 @@ a.dato strong {
   box-shadow: 0 2px 6px rgb(0 0 0 / 25%);
 }
 
+button.fila.avisar-cerca {
+  text-align: left;
+}
+
+.avisar-cerca small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--color-suave);
+  font-weight: 400;
+}
+
+/* Al pasar cerca de un plan, en cualquier pantalla */
+.cerca {
+  position: fixed;
+  z-index: 30;
+  top: calc(0.75rem + env(safe-area-inset-top));
+  left: 50%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  width: min(calc(100% - 1.5rem), 420px);
+  padding: 0.75rem;
+  background: var(--color-tarjeta);
+  border-radius: var(--radio);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 35%);
+  transform: translateX(-50%);
+  animation: cerca-entra 0.35s ease-out;
+}
+
+.cerca p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cerca p a {
+  display: block;
+  color: var(--color-texto);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.cerca small {
+  color: var(--color-suave);
+}
+
+.cerca .boton {
+  grid-column: 1 / -1;
+}
+
+@keyframes cerca-entra {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -120%);
+  }
+}
+
 .yo-mapa {
   background: #2b74d8;
   border: 3px solid #fff;

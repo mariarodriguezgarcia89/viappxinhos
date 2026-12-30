@@ -5,7 +5,7 @@ import { borrar, guardadasBajo, guardar, leer } from './guardado.js'
 
 const CADA = 5 * 60 * 1000
 const PRONTO = 14 * 24 * 60 * 60 * 1000
-const LISTAS = ['actividades', 'alojamientos', 'transportes', 'documentos', 'album', 'gastos', 'equipaje', 'tareas', 'votaciones', 'ruleta', 'premios']
+const LISTAS = ['actividades', 'coordenadas', 'alojamientos', 'transportes', 'documentos', 'album', 'gastos', 'equipaje', 'tareas', 'votaciones', 'ruleta', 'premios']
 const enCurso = new Map()
 
 const marca = (id) => `/viajes/${id}/listo`

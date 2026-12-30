@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import SinConexion from './conexion/SinConexion.jsx'
 import Gritos from './gritos/Gritos.jsx'
+import Cerca from './mapa/Cerca.jsx'
 import BarraInferior from './components/BarraInferior.jsx'
 import { useAuth } from './auth/AuthContext.js'
 import RutaProtegida from './auth/RutaProtegida.jsx'
@@ -86,6 +87,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <Cerca />
       <BarraInferior />
       <Gritos />
     </>
