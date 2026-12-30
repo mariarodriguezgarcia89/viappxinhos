@@ -3822,6 +3822,12 @@ a.dato strong {
   font-weight: 600;
 }
 
+/* Si queda una suelta, a lo ancho */
+.puertas a:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  min-height: 110px;
+}
+
 /* Las de Gastos: tres en fila y más bajitas */
 .apartado > .puertas {
   grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
@@ -3829,7 +3835,8 @@ a.dato strong {
   margin-top: 0;
 }
 
-.apartado > .puertas a {
+.apartado > .puertas a:nth-child(n) {
+  grid-column: auto;
   --tono: #85508f;
   min-height: 100px;
   padding: 0.75rem 0.25rem;
@@ -3855,12 +3862,46 @@ a.dato strong {
   --tono: #6f4078;
 }
 
+.puertas [data-seccion='recuerdo'] {
+  --tono: #1d6e72;
+}
+
 .puertas [data-seccion='premios'] {
   --tono: #9a6500;
 }
 
 .seccion > .apartado {
   margin-top: 0;
+}
+
+/* La postal y el resumen en PDF */
+.recuerdo {
+  display: grid;
+  gap: 1rem;
+}
+
+.recuerdo > canvas {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+  box-shadow: var(--sombra);
+}
+
+.recuerdo .tarjeta {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.recuerdo .tarjeta > * {
+  margin: 0;
+}
+
+.recuerdo progress {
+  width: 100%;
+  accent-color: var(--color-primario);
 }
 
 /* Álbum */

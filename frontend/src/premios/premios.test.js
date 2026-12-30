@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { enLineas } from '../dibujo/papel.js'
 import { TRAZOS } from '../dibujo/trazos.js'
-import { PREMIOS, enLineas } from './premios.js'
+import { PREMIOS } from './premios.js'
 
 describe('premios', () => {
   it('todos tienen su icono y ninguno se repite', () => {
