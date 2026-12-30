@@ -1101,7 +1101,7 @@ textarea {
   cursor: pointer;
 }
 
-.equipaje input {
+.equipaje [type='checkbox'] {
   flex-shrink: 0;
   width: 1.4rem;
   height: 1.4rem;
@@ -1129,6 +1129,40 @@ textarea {
 
 .equipaje button:hover {
   background: var(--color-menta);
+}
+
+/* Corregir algo de la lista: ocupa toda la fila */
+.equipaje .retocar {
+  flex: 1;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem;
+}
+
+.equipaje .retocar label {
+  padding: 0;
+}
+
+.equipaje .retocar .botones button {
+  width: auto;
+  padding: 0.6rem 1rem;
+}
+
+.equipaje .retocar .botones .papelera {
+  flex: 0 0 48px;
+  padding: 0;
+  color: var(--color-error);
+}
+
+.equipaje .retocar .secundario {
+  background: var(--color-menta);
+  color: var(--color-texto);
+}
+
+.equipaje .retocar [type='submit'] {
+  background: var(--color-accion);
+  color: #fff;
 }
 
 /* Cuenta y páginas legales */
@@ -2425,19 +2459,13 @@ a.dato strong {
   color: var(--color-primario);
 }
 
-.gastos > li > button:first-child,
-.gastos > .pago {
+.gastos > li > button:first-child {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   width: 100%;
   padding: 0.7rem 1rem;
   text-align: left;
-}
-
-.gastos > .pago {
-  flex-wrap: wrap;
-  padding-right: 0.4rem;
 }
 
 .gastos > li > button:first-child {

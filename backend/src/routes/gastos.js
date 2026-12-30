@@ -5,7 +5,7 @@ import { validarId } from '../middlewares/requiereParticipante.js'
 import { validar } from '../middlewares/validar.js'
 import { avisar } from '../viajes/avisar.js'
 import { calcularDeudas, calcularSaldos, repartir } from '../viajes/cuentas.js'
-import { esquemaGasto, esquemaPago } from '../viajes/esquemas.js'
+import { esquemaCambiarPago, esquemaGasto, esquemaPago } from '../viajes/esquemas.js'
 
 // El orden es el de los parámetros de las consultas.
 const CAMPOS = ['concepto', 'centimos', 'categoria', 'fecha', 'pagado_por', 'entre', 'reserva_id', 'moneda', 'importe']
@@ -113,6 +113,18 @@ gastosRouter.post('/pagos', validar(esquemaPago), async (req, res) => {
     detalle: `${nombre(de)} → ${nombre(a)}, ${euros.format(centimos / 100)}`,
   })
   res.status(201).json({ gasto: pago })
+})
+
+gastosRouter.put('/pagos/:id', validarId('id'), validar(esquemaCambiarPago), async (req, res) => {
+  const fila = await guardar(
+    `UPDATE gastos SET centimos = $3, fecha = $4 WHERE viaje_id = $1 AND id = $2 AND es_pago
+     RETURNING ${COLUMNAS}, ${CAMBIADO}`,
+    [req.params.viajeId, req.params.id, req.body.centimos, req.body.fecha],
+  )
+  if (!fila) throw noEncontrado()
+  const { cambiado, ...pago } = fila
+  if (cambiado) await avisar(req, 'gasto_cambiado', { id: pago.id, detalle: pago.concepto })
+  res.json({ gasto: pago })
 })
 
 gastosRouter.put('/:id', validarId('id'), validar(esquemaGasto), comprobarPersonas, async (req, res) => {

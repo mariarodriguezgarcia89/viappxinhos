@@ -184,6 +184,7 @@ export const esquemaGasto = z
 export const esquemaPago = z
   .object({ de: persona, a: persona, centimos, fecha })
   .refine((pago) => pago.de !== pago.a, { path: ['a'], message: 'Tienen que ser dos personas distintas' })
+export const esquemaCambiarPago = z.object({ centimos, fecha })
 
 // Los gastos en los que el resto se queda con la parte de quien se ha ido
 export const esquemaAsumir = z.object({
@@ -210,9 +211,16 @@ export const esquemaGrito = z.object({ texto: texto('Grito', 120) })
 const ESTADOS = ['ojeras', 'quemado', 'resaca', 'mosqueo', 'amor', 'ducha']
 export const esquemaEstado = z.object({ estado: z.enum(ESTADOS, { error: 'Eso no existe' }).nullable() })
 
-export const esquemaDocumento = z.object({
+const deDocumento = {
   clase: z.enum(['entrada', 'seguro', 'otro'], { error: 'Elige qué es' }),
   nombre: z.string({ error: 'Ponle un nombre' }).trim().min(1, 'Ponle un nombre').max(60, 'Máximo 60 caracteres'),
+}
+export const esquemaCambiarDocumento = z.object({
+  ...deDocumento,
+  compartir: z.boolean({ error: 'Valor no válido' }).default(false),
+})
+export const esquemaDocumento = z.object({
+  ...deDocumento,
   solo_yo: z.enum(['si', 'no'], { error: 'Elige quién lo ve' }).transform((valor) => valor === 'si'),
 })
 
@@ -244,6 +252,7 @@ export const esquemaTirada = z.object({
 export const PREMIOS = ['tarde', 'queja', 'restaurante', 'perdida', 'siesta', 'maleta', 'ronda', 'alma']
 export const esquemaVotoPremio = z.object({ votada: z.uuid('Esa persona no existe') })
 
+const sinRepetir = (lista) => new Set(lista.map((opcion) => opcion.toLowerCase())).size === lista.length
 export const esquemaVotacion = z.object({
   pregunta: texto('Pregunta', 120),
   varias: z.boolean({ error: 'Valor no válido' }).default(false),
@@ -251,7 +260,15 @@ export const esquemaVotacion = z.object({
     .array(texto('Opción', 120))
     .min(2, 'Escribe al menos dos opciones')
     .max(10, 'Puede haber como máximo 10 opciones')
-    .refine((lista) => new Set(lista.map((opcion) => opcion.toLowerCase())).size === lista.length, 'Hay opciones repetidas'),
+    .refine(sinRepetir, 'Hay opciones repetidas'),
+})
+// Las que ya estaban llevan su id y conservan los votos; sin id, son nuevas.
+export const esquemaCambiarVotacion = z.object({
+  pregunta: texto('Pregunta', 120),
+  opciones: z
+    .array(z.object({ id: z.uuid({ error: 'Esa opción no existe' }).optional(), texto: texto('Opción', 120) }))
+    .max(10, 'Puede haber como máximo 10 opciones')
+    .refine((lista) => sinRepetir(lista.map((opcion) => opcion.texto)), 'Hay opciones repetidas'),
 })
 export const esquemaVoto = z.object({
   opciones: z
@@ -260,7 +277,10 @@ export const esquemaVoto = z.object({
     .transform((lista) => [...new Set(lista)]),
 })
 export const esquemaCerrada = z.object({ cerrada: z.boolean({ error: 'Valor no válido' }) })
-export const esquemaHecho = z.object({ hecho: z.boolean({ error: 'Valor no válido' }) })
+// De una lista se marca o se corrige el texto
+export const esquemaRetoque = z
+  .object({ hecho: z.boolean({ error: 'Valor no válido' }).optional(), texto: texto('Texto', 120).optional() })
+  .refine((cambio) => (cambio.hecho === undefined) !== (cambio.texto === undefined), 'Di qué hay que cambiar')
 
 // Se acepta en minúsculas y con espacios o guiones, por si se escribe a mano.
 export const esquemaCodigo = z.object({

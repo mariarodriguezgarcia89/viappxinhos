@@ -4,7 +4,7 @@ import { httpError } from '../httpError.js'
 import { validarId } from '../middlewares/requiereParticipante.js'
 import { validar } from '../middlewares/validar.js'
 import { avisar } from '../viajes/avisar.js'
-import { esquemaCerrada, esquemaVotacion, esquemaVoto } from '../viajes/esquemas.js'
+import { esquemaCambiarVotacion, esquemaCerrada, esquemaVotacion, esquemaVoto } from '../viajes/esquemas.js'
 
 // Cada opción lleva los ids de quienes la han votado: entre el grupo no es secreto.
 const COLUMNAS = `v.id, v.pregunta, v.varias, v.cerrada,
@@ -78,6 +78,59 @@ votacionesRouter.put('/:id/voto', validarId('id'), validar(esquemaVoto), async (
   } finally {
     cliente.release()
   }
+  res.json({ votacion: await leer(viajeId, id) })
+})
+
+// Corregir la pregunta y las opciones, o añadir alguna. Los votos se quedan y ninguna opción se borra: por eso
+// tienen que venir todas. Se avisa al grupo, porque lo que ya han votado puede decir ahora otra cosa.
+votacionesRouter.put('/:id', validarId('id'), validar(esquemaCambiarVotacion), async (req, res) => {
+  const { viajeId, id } = req.params
+  const { pregunta, opciones } = req.body
+  const cliente = await pool.connect()
+  let cambia
+  try {
+    await cliente.query('BEGIN')
+    const { rows } = await cliente.query(
+      `SELECT pregunta, cerrada, ARRAY(SELECT jsonb_build_object('id', o.id, 'texto', o.texto)
+         FROM opciones o WHERE o.votacion_id = v.id) AS opciones
+       FROM votaciones v WHERE viaje_id = $1 AND id = $2 FOR UPDATE`,
+      [viajeId, id],
+    )
+    const antes = rows[0]
+    if (!antes) throw noEncontrada()
+    if (antes.cerrada) throw httpError(409, 'La votación ya está cerrada')
+    const textos = new Map(antes.opciones.map((opcion) => [opcion.id, opcion.texto]))
+    const conocidas = opciones.filter((opcion) => opcion.id)
+    if (
+      conocidas.length !== textos.size ||
+      new Set(conocidas.map((opcion) => opcion.id)).size !== textos.size ||
+      !conocidas.every((opcion) => textos.has(opcion.id))
+    ) {
+      throw httpError(409, 'Alguien ha cambiado las opciones. Vuelve a abrir la votación.')
+    }
+    const nuevas = opciones.filter((opcion) => !opcion.id).map((opcion) => opcion.texto)
+    cambia =
+      pregunta !== antes.pregunta || nuevas.length > 0 || conocidas.some((opcion) => textos.get(opcion.id) !== opcion.texto)
+    await cliente.query('UPDATE votaciones SET pregunta = $2 WHERE id = $1', [id, pregunta])
+    await cliente.query(
+      `UPDATE opciones o SET texto = n.texto FROM unnest($2::uuid[], $3::text[]) AS n (id, texto)
+       WHERE o.id = n.id AND o.votacion_id = $1`,
+      [id, conocidas.map((opcion) => opcion.id), conocidas.map((opcion) => opcion.texto)],
+    )
+    await cliente.query(
+      `INSERT INTO opciones (votacion_id, texto, orden)
+       SELECT $1, n.texto, n.orden + (SELECT max(orden) FROM opciones WHERE votacion_id = $1)
+       FROM unnest($2::text[]) WITH ORDINALITY AS n (texto, orden)`,
+      [id, nuevas],
+    )
+    await cliente.query('COMMIT')
+  } catch (err) {
+    await cliente.query('ROLLBACK').catch(() => {})
+    throw err
+  } finally {
+    cliente.release()
+  }
+  if (cambia) await avisar(req, 'votacion_cambiada', { id, detalle: pregunta })
   res.json({ votacion: await leer(viajeId, id) })
 })
 

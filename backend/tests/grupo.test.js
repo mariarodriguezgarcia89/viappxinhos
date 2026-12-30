@@ -73,6 +73,44 @@ describe.skipIf(!process.env.DATABASE_URL)('votaciones, tareas y equipaje asigna
     expect(votaciones[0].opciones.flatMap((o) => o.votos)).toEqual([])
   })
 
+  it('se corrige una votación sin perder los votos', async () => {
+    const { id, opciones } = (await ana('post', `${ruta}/votaciones`, cena)).body.votacion
+    const camino = `${ruta}/votaciones/${id}`
+    await eva('put', `${camino}/voto`, { opciones: [opciones[0].id] })
+    const mismas = opciones.map((o) => ({ id: o.id, texto: o.texto }))
+    const nuevas = [{ ...mismas[0], texto: 'Corregida' }, ...mismas.slice(1), { texto: 'Otra más' }]
+
+    expect((await ana('put', camino, { pregunta: cena.pregunta, opciones: mismas })).status).toBe(200)
+    const res = await ana('put', camino, { pregunta: 'Bien escrita', opciones: nuevas })
+    expect(res.status).toBe(200)
+    expect(res.body.votacion.pregunta).toBe('Bien escrita')
+    expect(res.body.votacion.opciones.map((o) => [o.texto, o.votos])).toEqual(
+      nuevas.map((o, i) => [o.texto, i === 0 ? [ids.Eva] : []]),
+    )
+    expect(await avisosDe(eva)).toEqual(['votacion_nueva', 'votacion_cambiada'])
+
+    const cambiar = (cambio, quien = ana) => quien('put', camino, { pregunta: 'Otra', opciones: mismas, ...cambio })
+    expect((await cambiar({ opciones: mismas.map((o) => ({ ...o, texto: 'Igual' })) })).status).toBe(400)
+    expect((await cambiar({})).status).toBe(409) // falta la que se acaba de añadir
+    expect((await cambiar({}, sol)).status).toBe(404)
+    await ana('patch', camino, { cerrada: true })
+    expect((await cambiar({})).status).toBe(409)
+  })
+
+  it('se corrige el texto de una tarea y sigue como estaba', async () => {
+    const { id } = (await ana('post', `${ruta}/tareas`, { texto: 'Conprar entradas' })).body.elemento
+    const camino = `${ruta}/tareas/${id}`
+    await ana('patch', camino, { hecho: true })
+    await ana('put', `${camino}/responsable`, { responsable: ids.Eva })
+    const res = await eva('patch', camino, { texto: ' Comprar entradas ' })
+    expect(res.body.elemento).toMatchObject({ texto: 'Comprar entradas', hecho: true, responsable: ids.Eva })
+    expect(await avisosDe(ana)).toEqual([])
+    for (const malo of [{}, { texto: ' ' }, { texto: 'a'.repeat(121) }, { texto: 'a', hecho: true }]) {
+      expect((await ana('patch', camino, malo)).status).toBe(400)
+    }
+    expect((await sol('patch', camino, { texto: 'No' })).status).toBe(404)
+  })
+
   it('una votación necesita pregunta y de 2 a 10 opciones distintas (400)', async () => {
     for (const [cambio, campo] of [
       [{ pregunta: ' ' }, 'pregunta'],

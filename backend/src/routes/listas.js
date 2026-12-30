@@ -4,7 +4,7 @@ import { httpError } from '../httpError.js'
 import { validar } from '../middlewares/validar.js'
 import { validarId } from '../middlewares/requiereParticipante.js'
 import { avisar } from '../viajes/avisar.js'
-import { esquemaElemento, esquemaHecho, esquemaResponsable } from '../viajes/esquemas.js'
+import { esquemaElemento, esquemaResponsable, esquemaRetoque } from '../viajes/esquemas.js'
 
 const COLUMNAS = 'id, texto, hecho, responsable'
 
@@ -31,12 +31,14 @@ function crearListaRouter({ tabla, clave, avisos }) {
     res.status(201).json({ elemento: rows[0] })
   })
 
-  // Se envía el valor final y no "cambiar": si dos personas marcan a la vez, queda marcado.
-  router.patch('/:id', validarId('id'), validar(esquemaHecho), async (req, res) => {
+  // Marcar o corregir el texto (de esto último no se avisa). Se envía el valor final y no "cambiar": si dos
+  // personas marcan a la vez, queda marcado.
+  router.patch('/:id', validarId('id'), validar(esquemaRetoque), async (req, res) => {
     const { rows } = await pool.query(
-      `UPDATE ${tabla} SET hecho = $1 WHERE viaje_id = $2 AND id = $3
+      `UPDATE ${tabla} SET hecho = coalesce($1, hecho), texto = coalesce($4, texto)
+       WHERE viaje_id = $2 AND id = $3
        RETURNING ${COLUMNAS}, old.hecho <> new.hecho AS cambiado`,
-      [req.body.hecho, req.params.viajeId, req.params.id],
+      [req.body.hecho, req.params.viajeId, req.params.id, req.body.texto],
     )
     if (!rows[0]) throw noEncontrado()
     const { cambiado, ...elemento } = rows[0]
