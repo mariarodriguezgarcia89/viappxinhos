@@ -1017,9 +1017,7 @@ textarea {
 
 .actividad {
   --color-tipo: #5a7a86;
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.9rem 1rem;
+  padding: 0;
   overflow: hidden;
 }
 
@@ -1345,10 +1343,6 @@ button.solo-icono {
   overflow: hidden;
 }
 
-.actividad .tarjeta-foto {
-  margin-top: -0.9rem;
-}
-
 .portada {
   position: relative;
   align-self: stretch;
@@ -1568,16 +1562,11 @@ button.solo-icono {
   padding: 0.4rem 0.7rem;
 }
 
-.actividad header,
 .alojamiento header,
 .invitacion header {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-}
-
-.actividad header > div {
-  min-width: 0;
 }
 
 .actividad .loseta-icono {
@@ -2662,6 +2651,199 @@ a.dato strong {
 .filtro button[aria-pressed='true'] {
   background: var(--color-primario-oscuro);
   color: #fff;
+}
+
+/* Itinerario: planes por días o de un tirón */
+.vista-planes > * {
+  flex: 1 1 0;
+}
+
+.vista-planes > div {
+  position: relative;
+  flex-grow: 1.4;
+}
+
+.vista-planes > div > button {
+  width: 100%;
+}
+
+.vista-planes > button {
+  height: auto;
+}
+
+.vista-planes > div > button > span {
+  line-height: 1.1;
+  text-align: left;
+}
+
+.vista-planes small {
+  display: block;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.vista-planes > div > button > .icono:last-child {
+  transform: rotate(90deg);
+}
+
+.vista-planes [aria-expanded='true'] > .icono:last-child {
+  transform: rotate(-90deg);
+}
+
+.vista-opciones {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  min-width: 190px;
+  padding: 0.35rem;
+  background: var(--color-tarjeta);
+  border-radius: var(--radio);
+  box-shadow: 0 8px 28px rgb(23 48 43 / 28%);
+}
+
+.filtro .vista-opciones button {
+  justify-content: space-between;
+  padding: 0 0.9rem;
+}
+
+.filtro .vista-opciones button[aria-pressed='true'] {
+  background: var(--color-menta);
+  color: var(--color-texto);
+}
+
+.un-dia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  min-height: 50dvh;
+  touch-action: pan-y pinch-zoom;
+}
+
+.tira-dias {
+  position: relative;
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 -1rem;
+  padding: 0.25rem 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+
+.tira-dias button {
+  position: relative;
+  display: grid;
+  flex: 1 0 52px;
+  align-content: center;
+  max-width: 84px;
+  min-height: 62px;
+  padding: 0 0 0.35rem;
+  background: var(--color-tarjeta);
+  color: var(--color-texto);
+  font-family: var(--fuente-titulos);
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+
+.tira-dias small {
+  font-family: 'Figtree Variable', system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.tira-dias [data-planes]::after {
+  position: absolute;
+  bottom: 6px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  background: var(--color-acento);
+  border-radius: 50%;
+  content: '';
+}
+
+.tira-dias [aria-current] {
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.tira-dias [aria-current]::after {
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dia[data-hacia] {
+    animation: entra-dia 0.2s ease-out;
+  }
+}
+
+.dia[data-hacia='atras'] {
+  --desde: -16px;
+}
+
+@keyframes entra-dia {
+  from {
+    opacity: 0;
+    transform: translateX(var(--desde, 16px));
+  }
+}
+
+.actividad h3 {
+  margin: 0;
+}
+
+.actividad h3 > button,
+.actividad h3 > button:hover {
+  justify-content: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 60px;
+  padding: 0.55rem 0.75rem;
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  text-align: left;
+}
+
+.actividad-nombre {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.actividad-nombre small {
+  display: block;
+  color: var(--color-suave);
+  font-family: 'Figtree Variable', system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.actividad-mini {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.actividad-detalle .tarjeta-foto {
+  margin-top: 0;
+}
+
+.actividad-detalle {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 1rem 0.9rem;
 }
 
 /* Votaciones */

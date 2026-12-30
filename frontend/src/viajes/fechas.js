@@ -67,3 +67,12 @@ export function haceCuanto(momento) {
   if (minutos > -60 * 24) return relativa.format(Math.round(minutos / 60), 'hour')
   return relativa.format(Math.round(minutos / (60 * 24)), 'day')
 }
+
+// Actividades y transportes de un día, juntos y por hora. Los que no la tienen, al final.
+export function planesDelDia(dia, actividades, transportes) {
+  const planes = [
+    ...transportes.filter((t) => t.fecha_salida === dia).map((transporte) => ({ hora: transporte.hora_salida, transporte })),
+    ...actividades.filter(({ fecha }) => fecha === dia).map((actividad) => ({ hora: actividad.hora, actividad })),
+  ]
+  return planes.sort((a, b) => (a.hora ?? '99').localeCompare(b.hora ?? '99'))
+}
