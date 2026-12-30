@@ -86,12 +86,12 @@ function PrivacidadPage() {
         <p>
           El mapa es de OpenStreetMap y los sitios se buscan con Photon, de komoot. Al abrirlo, tu navegador les pide
           las imágenes y les envía los lugares de los planes y las direcciones de las reservas, junto con tu
-          dirección IP. No les mandamos tu nombre ni tu cuenta. Lo encontrado se guarda para no volver a buscarlo.
+          dirección IP. La ciudad se busca con Open-Meteo. No les mandamos tu nombre ni tu cuenta. Lo encontrado se guarda para no volver a buscarlo.
         </p>
         <p>
           La previsión del tiempo es de Open-Meteo. Al abrir el itinerario o el grupo de un viaje, tu navegador
-          busca con Photon dónde están las ciudades del viaje y le pide a Open-Meteo el tiempo de ese punto, con tu
-          dirección IP. No les mandamos tu nombre ni tu cuenta.
+          le pregunta dónde están las ciudades del viaje y qué tiempo hace allí, con tu dirección IP. Si no conoce
+          alguna, se busca con Photon. No les mandamos tu nombre ni tu cuenta.
         </p>
         <p>
           Si activas las notificaciones, guardamos la dirección que da tu navegador para avisar a ese dispositivo. Los
