@@ -1,5 +1,6 @@
 # Lo que la CLI de Vercel no debe subir: solo hace falta frontend/
 backend
+android
 docs
 *.md
 .env

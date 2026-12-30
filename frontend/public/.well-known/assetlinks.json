@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.viappxinhos.app",
+      "sha256_cert_fingerprints": ["C9:90:CF:86:5C:A5:87:28:5A:0A:81:A7:F9:5F:E1:93:FA:78:98:94:E4:60:9D:58:1A:81:3B:78:26:74:B9:C4"]
+    }
+  }
+]

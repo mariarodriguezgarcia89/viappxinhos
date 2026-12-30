@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre">viAppxiños</string>
+    <color name="verde">#1f6b57</color>
+    <color name="papel">#fffdf9</color>
+    <style name="Portada" parent="@android:style/Theme.Translucent.NoTitleBar" />
+</resources>

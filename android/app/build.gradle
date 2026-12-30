@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Clave de firma, fuera del repositorio (firma/firma.properties). Sin ella solo se compila en pruebas.
+def firma = new Properties()
+def archivoFirma = rootProject.file('firma/firma.properties')
+if (archivoFirma.exists()) archivoFirma.withInputStream { firma.load(it) }
+
+android {
+    namespace 'com.viappxinhos.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.viappxinhos.app'
+        minSdk 24
+        targetSdk 36
+        // Al sacar otra versión, subir los dos. La web se actualiza sola: solo hace falta si cambia algo de aquí.
+        versionCode 1
+        versionName '0.1.0'
+        // Dónde está la web. Si algún día tiene dominio propio, se cambia aquí.
+        manifestPlaceholders = [sitio: 'viappxinhos.vercel.app']
+        resValue 'string', 'asset_statements',
+            '[{\\"relation\\":[\\"delegate_permission/common.handle_all_urls\\"],\\"target\\":{\\"namespace\\":\\"web\\",\\"site\\":\\"https://viappxinhos.vercel.app\\"}}]'
+    }
+
+    signingConfigs {
+        if (archivoFirma.exists()) {
+            publicada {
+                storeFile rootProject.file('firma/viappxinhos.jks')
+                storePassword firma.clave
+                keyAlias 'viappxinhos'
+                keyPassword firma.clave
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signingConfigs.findByName('publicada')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}
