@@ -6,10 +6,10 @@ import { mensajeDe } from '../notificaciones/textos.js'
 // Deja un aviso al resto del viaje; nunca a quien ha hecho el cambio. Si ya tenían uno igual sin
 // ver, se junta con ese. El id cambia al juntarlos: así, marcar como visto el aviso anterior no se
 // lleva por delante lo que acaba de llegar.
-// Con 'para' solo se avisa a esa persona.
+// Con 'para' solo se avisa a esa persona. Con 'suena' a false, solo se ve dentro de la app.
 // Los que lo merecen llegan también al móvil; la respuesta no espera a que salgan.
 // Un fallo aquí no estropea el cambio, que ya está guardado: solo se registra.
-export async function avisar(req, tipo, { id, detalle, para } = {}) {
+export async function avisar(req, tipo, { id, detalle, para, suena = true } = {}) {
   try {
     const { rows } = await pool.query(
       `INSERT INTO avisos (usuaria_id, viaje_id, autora_id, tipo, detalle, elementos)
@@ -27,7 +27,7 @@ export async function avisar(req, tipo, { id, detalle, para } = {}) {
          (SELECT nombre FROM usuarias WHERE id = avisos.autora_id) AS autora`,
       [req.params.viajeId, req.usuariaId, tipo, detalle ?? null, id ? [id] : [], para ?? null],
     )
-    for (const aviso of rows) {
+    for (const aviso of suena ? rows : []) {
       const mensaje = mensajeDe(aviso)
       if (mensaje) notificar([aviso.usuaria_id], mensaje)
     }

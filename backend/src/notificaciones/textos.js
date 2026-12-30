@@ -17,6 +17,7 @@ const TEXTOS = {
   transporte_borrado: ['reservas', una((x) => `ha borrado el transporte ${x}`, (n) => `ha borrado ${n} transportes`)],
   documento_nuevo: ['reservas', una((x) => `ha guardado «${x}» en los documentos`, (n) => `ha guardado ${n} documentos`)],
   reserva_mantenida: ['reservas', una((x) => `dice que os quedáis con «${x}»`, (n) => `dice que os quedáis con ${n} reservas`)],
+  foto_album: ['album', (x, n) => (n > 1 ? `ha subido ${n} fotos al álbum` : 'ha subido una foto al álbum')],
   gasto_nuevo: ['gastos', una((x) => `ha apuntado el gasto «${x}»`, (n) => `ha apuntado ${n} gastos`)],
   pago_nuevo: ['gastos', una((x) => `ha apuntado un pago: ${x}`, (n) => `ha apuntado ${n} pagos`)],
   equipaje_asignado: ['equipaje', una((x) => `cuenta contigo para llevar «${x}»`, (n) => `cuenta contigo para llevar ${n} cosas`)],

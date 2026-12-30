@@ -5,7 +5,7 @@ import { borrar, guardadasBajo, guardar, leer } from './guardado.js'
 
 const CADA = 5 * 60 * 1000
 const PRONTO = 14 * 24 * 60 * 60 * 1000
-const LISTAS = ['actividades', 'alojamientos', 'transportes', 'documentos', 'gastos', 'equipaje', 'tareas', 'votaciones', 'ruleta', 'premios']
+const LISTAS = ['actividades', 'alojamientos', 'transportes', 'documentos', 'album', 'gastos', 'equipaje', 'tareas', 'votaciones', 'ruleta', 'premios']
 const enCurso = new Map()
 
 const marca = (id) => `/viajes/${id}/listo`
@@ -21,11 +21,15 @@ async function porTandas(rutas, pedirUna) {
 async function bajar(pedir, id) {
   const base = `/viajes/${id}`
   const listas = await porTandas([base, ...LISTAS.map((lista) => `${base}/${lista}`)], (ruta) => pedir(ruta, { fresco: true }))
-  const { transportes, documentos } = Object.assign({}, ...listas)
+  const { transportes, documentos, fotos } = Object.assign({}, ...listas)
   const archivos = [
     ...transportes.flatMap((t) => t.billetes.map((billete) => `${base}/transportes/${t.id}/billetes/${billete.id}`)),
     ...documentos.map((documento) => `${base}/documentos/${documento.id}`),
   ]
+  // Del álbum no se baja nada de antemano, que pesa: solo se quitan las que se han borrado
+  const delAlbum = fotos.flatMap(({ id: foto }) => [`${base}/album/${foto}`, `${base}/album/${foto}/mini`])
+  const borradas = (await guardadasBajo(`${base}/album/`)).filter((ruta) => !delAlbum.includes(ruta))
+  await Promise.all(borradas.map(borrar))
   // Los archivos no cambian nunca: se bajan una vez y se quitan cuando se borran
   const guardados = (await guardadasBajo(base)).filter((ruta) => /\/(billetes|documentos)\/./.test(ruta))
   await Promise.all(guardados.filter((ruta) => !archivos.includes(ruta)).map(borrar))

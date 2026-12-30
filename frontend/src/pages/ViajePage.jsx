@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import EntradaAlbum from '../album/EntradaAlbum.jsx'
 import { useAuth } from '../auth/AuthContext.js'
 import Cabecera from '../components/Cabecera.jsx'
 import { useLlevar } from '../conexion/llevar.js'
@@ -30,6 +31,7 @@ function Grupo({ viaje, onCambio }) {
       <section className="apartado" aria-label="Grupo">
         <Participantes viaje={viaje} onCambio={onCambio} />
       </section>
+      <EntradaAlbum viaje={viaje} />
       <nav className="juegos" aria-label="Ruleta y premios">
         <Link to={`/viajes/${viaje.id}/ruleta`} data-juego="ruleta">
           <Icono nombre="ruleta" tam={48} />

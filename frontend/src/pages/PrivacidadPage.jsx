@@ -77,7 +77,9 @@ function PrivacidadPage() {
           número y el PIN de las reservas que añadas. Tu email no se les enseña.
         </p>
         <p>
-          Las fotos que añadas a un viaje las ve su grupo. La que pongas en la cabecera de tu inicio, solo tú.
+          Las fotos que añadas a un viaje o a su álbum las ve su grupo, que también puede descargarlas. Las del álbum las
+          puedes borrar tú o quien organiza, y se van con tu cuenta; si te bajas del viaje, se quedan. Antes de subir fotos
+          de otras personas, pregúntales. La que pongas en la cabecera de tu inicio, solo tú.
         </p>
         <p>
           Las fotos de lugares son de Wikimedia Commons; la «i» de cada una dice de quién es y su licencia. Al buscarlas, tu navegador le envía el nombre del sitio,

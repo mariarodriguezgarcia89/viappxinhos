@@ -216,6 +216,12 @@ export const esquemaDocumento = z.object({
   solo_yo: z.enum(['si', 'no'], { error: 'Elige quién lo ve' }).transform((valor) => valor === 'si'),
 })
 
+export const esquemaFotoAlbum = z.object({
+  dia: fecha,
+  ultima: z.enum(['si', 'no'], { error: 'Valor no válido' }).transform((valor) => valor === 'si'),
+})
+export const esquemaPieAlbum = z.object({ dia: fecha, pie: opcional(texto('Pie de foto', 140)) })
+
 export const esquemaTirada = z.object({
   texto: z.string().trim().min(1, 'Di qué está en juego').max(60, 'Máximo 60 caracteres'),
   entre: z

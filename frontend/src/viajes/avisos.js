@@ -1,4 +1,6 @@
 // Textos de las notificaciones y a qué apartado del viaje llevan.
+import { APARTADOS } from './apartados.js'
+
 const una = (hecho, varias) => ({ detalle, cuantos }) => (cuantos > 1 ? varias(cuantos) : hecho(detalle))
 
 const AVISOS = {
@@ -56,6 +58,10 @@ const AVISOS = {
   documento_nuevo: {
     apartado: 'reservas',
     texto: una((x) => `ha guardado «${x}» en los documentos`, (n) => `ha guardado ${n} documentos`),
+  },
+  foto_album: {
+    apartado: 'album',
+    texto: ({ cuantos }) => (cuantos > 1 ? `ha subido ${cuantos} fotos al álbum` : 'ha subido una foto al álbum'),
   },
   reserva_mantenida: {
     apartado: 'reservas',
@@ -140,6 +146,8 @@ const OTRO = { apartado: 'itinerario', texto: () => 'ha hecho un cambio' }
 
 export const textoAviso = (aviso) => (AVISOS[aviso.tipo] ?? OTRO).texto(aviso)
 export const apartadoAviso = (aviso) => (AVISOS[aviso.tipo] ?? OTRO).apartado
+// El álbum tiene su propia pantalla, sin pestaña
+export const iconoAviso = (aviso) => APARTADOS[apartadoAviso(aviso)]?.icono ?? 'camara'
 
 // Los cambios del viaje se ven en la cabecera, que está en todos los apartados.
 export const seVeEn = (aviso, viajeId, apartado) =>
