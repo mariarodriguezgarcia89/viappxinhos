@@ -100,6 +100,10 @@ function PrivacidadPage() {
           le pide a cuánto está esa moneda ese día, con tu dirección IP. No le mandamos el importe.
         </p>
         <p>
+          Al poner la lista de Spotify de un viaje, tu navegador le pregunta a Spotify cómo se llama, con tu dirección IP.
+          El resto del grupo solo se conecta con Spotify si pulsa el enlace.
+        </p>
+        <p>
           Si activas las notificaciones, guardamos la dirección que da tu navegador para avisar a ese dispositivo. Los
           avisos llegan cifrados a través del servicio de tu navegador (Google, Apple, Mozilla o Microsoft). Al
           desactivarlas o borrar tu cuenta, se borra esa dirección.

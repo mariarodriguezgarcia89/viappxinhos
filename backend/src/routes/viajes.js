@@ -18,6 +18,7 @@ import { fotosRouter } from './fotos.js'
 import { gastosRouter } from './gastos.js'
 import { crearGritosDelViajeRouter } from './gritos.js'
 import { coordenadasRouter } from './coordenadas.js'
+import { musicaRouter } from './musica.js'
 import { premiosRouter } from './premios.js'
 import { crearRuletaRouter } from './ruleta.js'
 import { ESTADO_DE_HOY, estadoRouter } from './estado.js'
@@ -110,7 +111,7 @@ export function crearViajesRouter({ maxIntentosCodigo = 20, maxGritos, maxTirada
   // Un viaje con su gente y quien se ha bajado. El código de invitación solo lo ve quien lo creó.
   router.get('/:viajeId', requiereParticipante, async (req, res) => {
     const [viajes, participantes, bajas] = await Promise.all([
-      pool.query(`SELECT ${COLUMNAS}, codigo_invitacion FROM viajes WHERE id = $1`, [req.params.viajeId]),
+      pool.query(`SELECT ${COLUMNAS}, musica, codigo_invitacion FROM viajes WHERE id = $1`, [req.params.viajeId]),
       pool.query(
         `SELECT u.id, u.nombre, u.avatar, p.rol, ${ESTADO_DE_HOY}
          FROM participantes p JOIN usuarias u ON u.id = p.usuaria_id
@@ -182,6 +183,7 @@ export function crearViajesRouter({ maxIntentosCodigo = 20, maxGritos, maxTirada
   router.use('/:viajeId/estado', requiereParticipante, estadoRouter)
   router.use('/:viajeId/gastos', requiereParticipante, gastosRouter)
   router.use('/:viajeId/gritos', requiereParticipante, crearGritosDelViajeRouter({ maxGritos }))
+  router.use('/:viajeId/musica', requiereParticipante, musicaRouter)
   router.use('/:viajeId/participantes', requiereParticipante, participantesRouter)
   router.use('/:viajeId/premios', requiereParticipante, premiosRouter)
   router.use('/:viajeId/ruleta', requiereParticipante, crearRuletaRouter({ maxTiradas }))
