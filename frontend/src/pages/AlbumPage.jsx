@@ -15,6 +15,8 @@ import { quienEs } from '../viajes/personas.js'
 import { useAvisos } from '../viajes/useAvisos.js'
 import { useDatos } from '../viajes/useDatos.js'
 
+// En el ordenador no hay cámara que abrir: el botón haría lo mismo que el de subir
+const CON_CAMARA = matchMedia('(pointer: coarse)').matches
 const porFecha = (a, b) => a.dia.localeCompare(b.dia)
 
 function Album({ viaje }) {
@@ -23,6 +25,7 @@ function Album({ viaje }) {
   const { datos, error, recargar, cambiar } = useDatos(ruta)
   const { avisos, marcarVistos } = useAvisos()
   const entrada = useRef(null)
+  const camara = useRef(null)
   const [subida, setSubida] = useState(null) // { van, total } mientras se suben
   const [aviso, setAviso] = useState({ error: '', texto: '' })
   const [abierta, setAbierta] = useState(null)
@@ -74,13 +77,32 @@ function Album({ viaje }) {
     <div className="album">
       {error && <EstadoCarga error={error} onReintentar={recargar} />}
       <input ref={entrada} type="file" accept="image/*" multiple hidden onChange={anadir} aria-label="Fotos del dispositivo" />
+      <input ref={camara} type="file" accept="image/*" capture="environment" hidden onChange={anadir} aria-label="Foto de la cámara" />
       {caben > 0 ? (
-        <button type="button" disabled={Boolean(subida)} onClick={() => entrada.current.click()}>
-          <Icono nombre="camara" />
-          {subida ? `Subiendo ${Math.min(subida.van + 1, subida.total)} de ${subida.total}…` : 'Añadir fotos'}
-        </button>
+        <div className="botones">
+          {CON_CAMARA && (
+            <button type="button" disabled={Boolean(subida)} onClick={() => camara.current.click()}>
+              <Icono nombre="camara" />
+              Hacer foto
+            </button>
+          )}
+          <button
+            type="button"
+            className={CON_CAMARA ? 'secundario' : undefined}
+            disabled={Boolean(subida)}
+            onClick={() => entrada.current.click()}
+          >
+            <Icono nombre={CON_CAMARA ? 'cuadro' : 'camara'} />
+            Subir fotos
+          </button>
+        </div>
       ) : (
         <p className="suave">El álbum está lleno: caben {maximo} fotos.</p>
+      )}
+      {subida && (
+        <p className="suave">
+          Subiendo {Math.min(subida.van + 1, subida.total)} de {subida.total}…
+        </p>
       )}
       {subida && <progress value={subida.van} max={subida.total} aria-label="Fotos subidas" />}
       {aviso.error && (
