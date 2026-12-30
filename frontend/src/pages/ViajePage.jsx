@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext.js'
 import Cabecera from '../components/Cabecera.jsx'
 import { useLlevar } from '../conexion/llevar.js'
 import EstadoCarga from '../components/EstadoCarga.jsx'
+import Volver from '../components/Volver.jsx'
 import Icono from '../components/Icono.jsx'
 import Paisaje from '../dibujo/Paisaje.jsx'
 import Foto from '../fotos/Foto.jsx'
@@ -62,9 +63,7 @@ function Viaje({ viajeId, apartado }) {
             <Foto foto={viaje.foto} viajeId={viaje.id}>
               <Paisaje id={viaje.id} />
             </Foto>
-            <Link className="boton secundario solo-icono" to="/" aria-label="Volver a mis viajes">
-              <Icono nombre="atras" />
-            </Link>
+            <Volver a="/" etiqueta="Volver a mis viajes" />
             <button
               type="button"
               className="secundario solo-icono"
