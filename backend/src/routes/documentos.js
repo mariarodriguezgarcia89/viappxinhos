@@ -6,7 +6,7 @@ import { validarId } from '../middlewares/requiereParticipante.js'
 import { validar } from '../middlewares/validar.js'
 import { tipoDeArchivo } from '../viajes/archivo.js'
 import { avisar } from '../viajes/avisar.js'
-import { esquemaDocumento } from '../viajes/esquemas.js'
+import { esquemaCambiarDocumento, esquemaDocumento } from '../viajes/esquemas.js'
 
 const MAXIMO_DOCUMENTOS = 20
 
@@ -57,6 +57,21 @@ documentosRouter.get('/:id', validarId('id'), async (req, res) => {
   ])
   if (!rows[0]) throw noEncontrado()
   res.set('Cache-Control', 'private, no-store').type(rows[0].tipo).send(rows[0].datos)
+})
+
+// Lo que era solo para mí se puede compartir, pero no al revés: nadie le quita al grupo lo que ya tiene.
+documentosRouter.put('/:id', validarId('id'), validar(esquemaCambiarDocumento), async (req, res) => {
+  const { clase, nombre, compartir } = req.body
+  const { rows } = await pool.query(
+    `UPDATE documentos SET clase = $4, nombre = $5, solo_para = CASE WHEN $6 THEN NULL ELSE solo_para END
+     WHERE ${A_LA_VISTA} AND id = $3
+     RETURNING ${COLUMNAS}, old.solo_para IS NOT NULL AND new.solo_para IS NULL AS se_comparte`,
+    [req.params.viajeId, req.usuariaId, req.params.id, clase, nombre, compartir],
+  )
+  if (!rows[0]) throw noEncontrado()
+  const { se_comparte: seComparte, ...documento } = rows[0]
+  if (seComparte) await avisar(req, 'documento_nuevo', { id: documento.id, detalle: nombre })
+  res.json({ documento })
 })
 
 documentosRouter.delete('/:id', validarId('id'), async (req, res) => {

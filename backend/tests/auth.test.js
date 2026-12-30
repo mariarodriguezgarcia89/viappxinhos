@@ -4,6 +4,7 @@ import request from 'supertest'
 import { createApp } from '../src/app.js'
 import { pool } from '../src/db.js'
 import { PARTES_AVATAR } from '../src/auth/esquemas.js'
+import { huellaDe } from '../src/auth/personajeReservado.js'
 
 const hayBaseDeDatos = Boolean(process.env.DATABASE_URL)
 
@@ -32,6 +33,20 @@ describe.skipIf(!hayBaseDeDatos)('autenticación', () => {
   })
 
   describe('POST /auth/registro', () => {
+    it('quien tiene un personaje reservado empieza con él, una sola vez', async () => {
+      const avatar = { pelo: 'lisa', colorPelo: 'oscuro' }
+      await pool.query('TRUNCATE personajes_reservados')
+      await pool.query('INSERT INTO personajes_reservados (huella, avatar) VALUES ($1, $2)', [
+        huellaDe('ana@ejemplo.test'),
+        avatar,
+      ])
+      const otra = await request(app).post('/auth/registro').send({ ...datosRegistro, email: 'eva@ejemplo.test' })
+      expect(otra.body.usuaria.avatar).toBeNull()
+      const res = await request(app).post('/auth/registro').send(datosRegistro)
+      expect(res.body.usuaria.avatar).toEqual(avatar)
+      expect((await pool.query('SELECT 1 FROM personajes_reservados')).rowCount).toBe(0)
+    })
+
     it('crea la cuenta y devuelve usuaria y token', async () => {
       const res = await request(app).post('/auth/registro').send(datosRegistro)
       expect(res.status).toBe(201)

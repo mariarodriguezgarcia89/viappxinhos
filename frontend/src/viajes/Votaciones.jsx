@@ -10,10 +10,11 @@ import { useEnvio } from './useEnvio.js'
 
 const lista = new Intl.ListFormat('es')
 
-function Votacion({ votacion, participantes, bajas = [], yo, onVotar, onCerrar, onBorrar }) {
+function Votacion({ votacion, participantes, bajas = [], yo, onVotar, onCorregir, onCerrar, onBorrar }) {
   const cierre = useEnvio(() => onCerrar(!votacion.cerrada))
   const borrado = useEnvio(onBorrar)
   const [fallo, setFallo] = useState('')
+  const [corrigiendo, setCorrigiendo] = useState(false)
   const { opciones, varias, cerrada } = votacion
   const ocupado = cierre.enviando || borrado.enviando
 
@@ -37,6 +38,19 @@ function Votacion({ votacion, participantes, bajas = [], yo, onVotar, onCerrar, 
   if (!cerrada) estado = faltan.some(({ id }) => id === yo) ? 'Falta tu voto' : null
   else if (ganan.length === 0) estado = 'Sin votos'
   else estado = ganan.length === 1 ? `Gana ${ganan[0].texto}` : 'Empate'
+
+  if (corrigiendo) {
+    return (
+      <FormularioVotacion
+        votacion={votacion}
+        onGuardar={async (cambios) => {
+          await onCorregir(cambios)
+          setCorrigiendo(false)
+        }}
+        onCancelar={() => setCorrigiendo(false)}
+      />
+    )
+  }
 
   return (
     <article className="tarjeta votacion" data-cerrada={cerrada} aria-label={votacion.pregunta}>
@@ -96,6 +110,17 @@ function Votacion({ votacion, participantes, bajas = [], yo, onVotar, onCerrar, 
             Cerrar votación
           </BotonConfirmar>
         )}
+        {!cerrada && (
+          <button
+            type="button"
+            className="secundario solo-icono"
+            aria-label={`Corregir ${votacion.pregunta}`}
+            disabled={ocupado}
+            onClick={() => setCorrigiendo(true)}
+          >
+            <Icono nombre="lapiz" />
+          </button>
+        )}
         <BotonConfirmar
           icono="papelera"
           pregunta="¿Borrar esta votación y sus votos? No se puede deshacer."
@@ -120,6 +145,10 @@ function Votaciones({ viaje }) {
     await pedir(ruta, { method: 'POST', body })
     setCreando(false)
     recargar()
+  }
+  async function corregir(id, body) {
+    await pedir(`${ruta}/${id}`, { method: 'PUT', body })
+    await recargar()
   }
   async function cerrar(id, cerrada) {
     await pedir(`${ruta}/${id}`, { method: 'PATCH', body: { cerrada } })
@@ -170,6 +199,7 @@ function Votaciones({ viaje }) {
           bajas={viaje.bajas}
           yo={usuaria.id}
           onVotar={(elegidas) => votar(votacion.id, elegidas)}
+          onCorregir={(cambios) => corregir(votacion.id, cambios)}
           onCerrar={(cerrada) => cerrar(votacion.id, cerrada)}
           onBorrar={() => borrar(votacion.id)}
         />

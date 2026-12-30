@@ -7,13 +7,15 @@ import { useEnvio } from './useEnvio.js'
 
 const MAXIMO_MB = 4
 
-function FormularioDocumento({ onGuardar, onCancelar }) {
+// Con 'documento' se corrigen los datos de uno que ya está; el archivo no cambia.
+function FormularioDocumento({ documento, onGuardar, onCancelar }) {
   const entrada = useRef(null)
   const [archivo, setArchivo] = useState(null)
-  const [clase, setClase] = useState('entrada')
-  const [nombre, setNombre] = useState('')
-  const [soloYo, setSoloYo] = useState('no')
+  const [clase, setClase] = useState(documento?.clase ?? 'entrada')
+  const [nombre, setNombre] = useState(documento?.nombre ?? '')
+  const [soloYo, setSoloYo] = useState(documento?.solo_yo ? 'si' : 'no')
   const { enviando, error, campos, enviar } = useEnvio(async () => {
+    if (documento) return onGuardar({ clase, nombre, compartir: soloYo === 'no' })
     if (!archivo) throw new Error('Elige el PDF o la foto.')
     const formulario = new FormData()
     formulario.set('archivo', await prepararArchivo(archivo, MAXIMO_MB))
@@ -34,16 +36,21 @@ function FormularioDocumento({ onGuardar, onCancelar }) {
   return (
     <form
       className="tarjeta"
+      aria-label={documento ? 'Editar documento' : 'Nuevo documento'}
       onSubmit={(event) => {
         event.preventDefault()
         enviar()
       }}
     >
-      <input ref={entrada} type="file" accept="application/pdf,.pdf,image/*" hidden onChange={elegir} aria-label="Archivo del documento" />
-      <button type="button" className="secundario elegir-archivo" onClick={() => entrada.current.click()}>
-        <Icono nombre={archivo ? 'hecho' : 'documento'} tam={36} />
-        <span>{archivo ? archivo.name : 'Elegir PDF o foto'}</span>
-      </button>
+      {!documento && (
+        <>
+          <input ref={entrada} type="file" accept="application/pdf,.pdf,image/*" hidden onChange={elegir} aria-label="Archivo del documento" />
+          <button type="button" className="secundario elegir-archivo" onClick={() => entrada.current.click()}>
+            <Icono nombre={archivo ? 'hecho' : 'documento'} tam={36} />
+            <span>{archivo ? archivo.name : 'Elegir PDF o foto'}</span>
+          </button>
+        </>
+      )}
       <fieldset className="tipos">
         <legend>Qué es</legend>
         {Object.entries(CLASES).map(([valor, { nombre: titulo, icono }]) => (
@@ -65,10 +72,13 @@ function FormularioDocumento({ onGuardar, onCancelar }) {
         maxLength={60}
         placeholder="Entradas del Coliseo"
       />
-      <CampoFormulario id="documento-quien" etiqueta="Quién lo ve" como="select" valor={soloYo} onChange={setSoloYo}>
-        <option value="no">Todo el grupo</option>
-        <option value="si">Solo yo</option>
-      </CampoFormulario>
+      {/* Lo que ya es del grupo no se le quita */}
+      {(!documento || documento.solo_yo) && (
+        <CampoFormulario id="documento-quien" etiqueta="Quién lo ve" como="select" valor={soloYo} onChange={setSoloYo}>
+          <option value="no">Todo el grupo</option>
+          <option value="si">Solo yo</option>
+        </CampoFormulario>
+      )}
       {error && (
         <p role="alert" className="error">
           {error}

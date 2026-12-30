@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
-import BotonConfirmar from '../components/BotonConfirmar.jsx'
 import EstadoCarga from '../components/EstadoCarga.jsx'
 import Icono from '../components/Icono.jsx'
 import Vacio from '../components/Vacio.jsx'
 import FormularioGasto from './FormularioGasto.jsx'
+import FormularioPago from './FormularioPago.jsx'
 import { CATEGORIAS } from './categorias.js'
 import Puertas from './Puertas.jsx'
 import { enEuros, enMoneda, euros } from './dinero.js'
@@ -13,7 +13,6 @@ import { diaCorto } from './fechas.js'
 import { quienEs } from './personas.js'
 import { DE_GASTOS } from './secciones.js'
 import { useDatos } from './useDatos.js'
-import { useEnvio } from './useEnvio.js'
 import { useMonedas } from './useMonedas.js'
 
 // Fuera del componente para que solo mueva la pantalla al aparecer
@@ -58,32 +57,20 @@ function Resumen({ total, miParte, saldo, leToca }) {
   )
 }
 
-function Pago({ pago, nombre, onBorrar }) {
-  const { enviando, error, enviar } = useEnvio(onBorrar)
+function Pago({ pago, quienes, onEditar }) {
   return (
     <li className="pago">
-      <span className="loseta-icono">
-        <Icono nombre="cambiar" />
-      </span>
-      <span className="que">
-        {nombre(pago.pagado_por)} → {nombre(pago.entre[0])}
-        <small>Pago · {diaCorto(pago.fecha)}</small>
-      </span>
-      <strong>{enEuros(pago.centimos)}</strong>
-      <BotonConfirmar
-        icono="papelera"
-        pregunta="¿Borrar este pago? La deuda volverá a salir."
-        confirmar="Sí, borrar"
-        disabled={enviando}
-        onConfirmar={enviar}
-      >
-        Borrar pago
-      </BotonConfirmar>
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
+      <button type="button" onClick={onEditar}>
+        <span className="loseta-icono">
+          <Icono nombre="cambiar" />
+        </span>
+        <span className="que">
+          {quienes}
+          <small>Pago · {diaCorto(pago.fecha)}</small>
+        </span>
+        <strong>{enEuros(pago.centimos)}</strong>
+        <span className="solo-lector">Editar</span>
+      </button>
     </li>
   )
 }
@@ -213,7 +200,20 @@ function Gastos({ viaje }) {
           <ul className="gastos">
             {gastos.map((gasto) => {
               if (gasto.es_pago) {
-                return <Pago key={gasto.id} pago={gasto} nombre={nombre} onBorrar={() => borrar(gasto.id)} />
+                const quienes = `${nombre(gasto.pagado_por)} → ${nombre(gasto.entre[0])}`
+                return editando?.id === gasto.id ? (
+                  <li key={gasto.id} className="editando">
+                    <FormularioPago
+                      pago={gasto}
+                      quienes={quienes}
+                      onGuardar={guardar(`pagos/${gasto.id}`)}
+                      onBorrar={() => borrar(gasto.id)}
+                      onCancelar={() => setEditando(null)}
+                    />
+                  </li>
+                ) : (
+                  <Pago key={gasto.id} pago={gasto} quienes={quienes} onEditar={() => setEditando({ id: gasto.id })} />
+                )
               }
               if (editando?.id === gasto.id) {
                 return (

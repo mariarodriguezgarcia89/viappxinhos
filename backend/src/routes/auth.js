@@ -18,6 +18,7 @@ import {
   esquemaRegistro,
   esquemaRestablecer,
 } from '../auth/esquemas.js'
+import { huellaDe } from '../auth/personajeReservado.js'
 import { firmarToken, renovarToken } from '../auth/tokens.js'
 import { hayCorreo } from '../correo.js'
 import { logger } from '../logger.js'
@@ -60,7 +61,7 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10, maxI
     return { usuaria: rows[0], token: firmarToken(id, version, recordada) }
   }
 
-  // RF1: registro
+  // RF1: registro. Si alguien le había dejado hecho el personaje, se le pone.
   router.post(
     '/registro',
     limitador(maxRegistros, 60 * 60 * 1000),
@@ -70,10 +71,11 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10, maxI
       try {
         const hash = await cifrar(password)
         const { rows } = await pool.query(
-          `INSERT INTO usuarias (email, password_hash, nombre, privacidad_aceptada_at)
-           VALUES ($1, $2, $3, now())
+          `WITH reservado AS (DELETE FROM personajes_reservados WHERE huella = $4 RETURNING avatar)
+           INSERT INTO usuarias (email, password_hash, nombre, privacidad_aceptada_at, avatar)
+           VALUES ($1, $2, $3, now(), (SELECT avatar FROM reservado))
            RETURNING ${COLUMNAS_PUBLICAS}`,
-          [email, hash, nombre],
+          [email, hash, nombre, huellaDe(email)],
         )
         const usuaria = rows[0]
         res.status(201).json({ usuaria, token: firmarToken(usuaria.id) })

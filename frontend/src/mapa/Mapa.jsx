@@ -7,6 +7,7 @@ import { ICONO_TIPO } from '../viajes/tipos.js'
 import { TRANSPORTES, comoLlegar } from '../viajes/transportes.js'
 import { useDatos } from '../viajes/useDatos.js'
 import { buscarCiudad, buscarSitio } from './buscar.js'
+import { distancia, metrosEntre, useUbicacion } from './ubicacion.js'
 
 // La librería del mapa solo se descarga al abrirlo
 const LienzoMapa = lazy(() => import('./LienzoMapa.jsx'))
@@ -68,6 +69,8 @@ function Mapa({ viaje, actividades, transportes }) {
   const [centro, setCentro] = useState(null)
   const [fallidos, setFallidos] = useState([]) // el buscador no ha contestado: otra vez será
   const [fallo, setFallo] = useState('')
+  const ubicacion = useUbicacion()
+  const [centrarme, setCentrarme] = useState(0)
 
   const sitios = useMemo(
     () => reunir(viaje, actividades, alojamientos ?? [], transportes),
@@ -174,16 +177,39 @@ function Mapa({ viaje, actividades, transportes }) {
         </div>
       )}
       <Suspense fallback={<div className="mapa" />}>
-        <LienzoMapa
-          pines={pines}
-          elegido={elegido}
-          onElegir={setElegido}
-          centro={centro}
-          colocando={colocando?.titulo}
-          onColocar={colocar}
-          onCancelar={() => setColocando(null)}
-        />
+        <div className="con-ubicacion">
+          <LienzoMapa
+            pines={pines}
+            elegido={elegido}
+            onElegir={setElegido}
+            centro={centro}
+            yo={ubicacion.punto}
+            centrarme={centrarme}
+            colocando={colocando?.titulo}
+            onColocar={colocar}
+            onCancelar={() => setColocando(null)}
+          />
+          {!colocando && (
+            <button
+              type="button"
+              className="secundario donde-estoy"
+              aria-busy={ubicacion.pidiendo && !ubicacion.punto}
+              onClick={() => {
+                ubicacion.pedir()
+                setCentrarme((n) => n + 1)
+              }}
+            >
+              <Icono nombre="diana" />
+              {ubicacion.pidiendo && !ubicacion.punto ? 'Buscándote…' : 'Dónde estoy'}
+            </button>
+          )}
+        </div>
       </Suspense>
+      {ubicacion.fallo && (
+        <p role="alert" className="error">
+          {ubicacion.fallo}
+        </p>
+      )}
       {fallo && (
         <p role="alert" className="error">
           {fallo}
@@ -202,7 +228,10 @@ function Mapa({ viaje, actividades, transportes }) {
             </span>
             <div>
               <h3>{sitio.titulo}</h3>
-              <p className="suave">{sitio.cuando}</p>
+              <p className="suave">
+                {sitio.cuando}
+                {ubicacion.punto && ` · a ${distancia(metrosEntre(ubicacion.punto, abierto))} de ti`}
+              </p>
               {sitio.lugar && <p>{sitio.lugar}</p>}
             </div>
             <div className="acciones">

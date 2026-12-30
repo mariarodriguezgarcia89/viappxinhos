@@ -58,6 +58,12 @@ describe.skipIf(!process.env.DATABASE_URL)('gastos', () => {
     expect(despues).toMatchObject({ total: 5000, mi_parte: 2500, deudas: [] })
     // Un pago no se edita como si fuera un gasto, pero sí se borra
     expect((await ana('put', `${ruta}/${pago.body.gasto.id}`, cena)).status).toBe(404)
+    const cambiarPago = (quien, cambio) =>
+      quien('put', `${ruta}/pagos/${pago.body.gasto.id}`, { centimos: 1000, fecha: '2027-02-14', ...cambio })
+    expect((await cambiarPago(ana)).body.gasto).toMatchObject({ centimos: 1000, fecha: '2027-02-14', es_pago: true })
+    expect((await ana('get', ruta)).body.deudas).toEqual([{ de: ids.Eva, a: ids.Ana, centimos: 1500 }])
+    expect((await cambiarPago(ana, { centimos: 0 })).status).toBe(400)
+    expect((await cambiarPago(sol)).status).toBe(404)
     expect((await ana('delete', `${ruta}/${pago.body.gasto.id}`)).status).toBe(204)
     expect((await ana('get', ruta)).body.deudas).toHaveLength(1)
   })

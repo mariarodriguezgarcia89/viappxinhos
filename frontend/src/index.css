@@ -617,6 +617,17 @@ button:focus-visible {
   }
 }
 
+.ya-hecho {
+  display: grid;
+  gap: 1rem;
+}
+
+.ya-hecho h1,
+.ya-hecho p {
+  margin: 0;
+  text-align: center;
+}
+
 /* Cruza de lado a lado, al ritmo de la zancada */
 .paseo {
   display: grid;
@@ -1101,7 +1112,7 @@ textarea {
   cursor: pointer;
 }
 
-.equipaje input {
+.equipaje [type='checkbox'] {
   flex-shrink: 0;
   width: 1.4rem;
   height: 1.4rem;
@@ -1129,6 +1140,40 @@ textarea {
 
 .equipaje button:hover {
   background: var(--color-menta);
+}
+
+/* Corregir algo de la lista: ocupa toda la fila */
+.equipaje .retocar {
+  flex: 1;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem;
+}
+
+.equipaje .retocar label {
+  padding: 0;
+}
+
+.equipaje .retocar .botones button {
+  width: auto;
+  padding: 0.6rem 1rem;
+}
+
+.equipaje .retocar .botones .papelera {
+  flex: 0 0 48px;
+  padding: 0;
+  color: var(--color-error);
+}
+
+.equipaje .retocar .secundario {
+  background: var(--color-menta);
+  color: var(--color-texto);
+}
+
+.equipaje .retocar [type='submit'] {
+  background: var(--color-accion);
+  color: #fff;
 }
 
 /* Cuenta y páginas legales */
@@ -2425,19 +2470,13 @@ a.dato strong {
   color: var(--color-primario);
 }
 
-.gastos > li > button:first-child,
-.gastos > .pago {
+.gastos > li > button:first-child {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   width: 100%;
   padding: 0.7rem 1rem;
   text-align: left;
-}
-
-.gastos > .pago {
-  flex-wrap: wrap;
-  padding-right: 0.4rem;
 }
 
 .gastos > li > button:first-child {
@@ -2979,6 +3018,35 @@ a.dato strong {
   background: var(--color-tarjeta);
   color: var(--color-texto);
   line-height: 44px;
+}
+
+.con-ubicacion {
+  position: relative;
+}
+
+.donde-estoy {
+  position: absolute;
+  z-index: 1;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: auto;
+  background: var(--color-tarjeta);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 25%);
+}
+
+.yo-mapa {
+  background: #2b74d8;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 45%);
+}
+
+.yo-precision {
+  fill: #2b74d8;
+  fill-opacity: 0.14;
+  stroke: #2b74d8;
+  stroke-opacity: 0.35;
+  stroke-width: 1px;
 }
 
 .pin-mapa,

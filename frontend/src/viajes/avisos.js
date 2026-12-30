@@ -137,6 +137,10 @@ const AVISOS = {
     apartado: 'votaciones',
     texto: una((x) => `pide tu voto: «${x}»`, (n) => `pide tu voto en ${n} votaciones`),
   },
+  votacion_cambiada: {
+    apartado: 'votaciones',
+    texto: una((x) => `ha cambiado la votación «${x}»`, (n) => `ha cambiado ${n} votaciones`),
+  },
   votacion_cerrada: {
     apartado: 'votaciones',
     texto: una((x) => `ha cerrado la votación «${x}»`, (n) => `ha cerrado ${n} votaciones`),

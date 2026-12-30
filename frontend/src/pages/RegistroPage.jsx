@@ -21,9 +21,10 @@ function RegistroPage() {
   const [erroresCampo, setErroresCampo] = useState({})
   const [enviando, setEnviando] = useState(false)
 
-  // La cuenta recién creada empieza por su personaje.
-  const destino = usuaria?.avatar ? (state?.desde ?? '/') : '/personaje'
-  if (usuaria) return <Navigate to={destino} replace state={state} />
+  // La cuenta recién creada empieza por su personaje, aunque ya lo tenga hecho.
+  const destino = usuaria?.avatar && !enviando ? (state?.desde ?? '/') : '/personaje'
+  const recien = { ...state, recien: true }
+  if (usuaria) return <Navigate to={destino} replace state={enviando ? recien : state} />
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -37,12 +38,11 @@ function RegistroPage() {
     setEnviando(true)
     try {
       await registrarse({ nombre, email, password, aceptaPrivacidad })
-      navigate('/personaje', { replace: true, state })
+      navigate('/personaje', { replace: true, state: recien })
     } catch (err) {
       setError(err.message)
       setErroresCampo(Object.fromEntries((err.detalles ?? []).map((d) => [d.campo, d.mensaje])))
-    } finally {
-      setEnviando(false)
+      setEnviando(false) // si va bien se queda: esta pantalla se pinta otra vez antes de irse a /personaje
     }
   }
 

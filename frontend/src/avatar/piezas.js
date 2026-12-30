@@ -264,7 +264,8 @@ export function dibujar(guardado, { vista = 'retrato', parpados = false, paso = 
   const ropa = elegida(ROPAS, avatar.ropa)
   const mano = elegida(MANOS, avatar.mano)
   const tatuados = elegida(TATUAJES, avatar.tatuaje).lados
-  const estampa = ropa.estampa && elegida(ESTAMPAS, avatar.estampa).d
+  const { d: trazo, formas: aColor } = ropa.estampa ? elegida(ESTAMPAS, avatar.estampa) : {}
+  const estampa = aColor ?? (trazo ? [{ d: trazo, c: p.detalle }] : [])
   const m = medir(elegida(CUERPOS, avatar.cuerpo), elegida(ALTURAS, avatar.altura), { paso, levanta: mano.levanta })
   const pantalon = ropa.sinPantalon
     ? { pierna: () => [], encima: () => [] }
@@ -299,7 +300,7 @@ export function dibujar(guardado, { vista = 'retrato', parpados = false, paso = 
       ...subir([
         ...cuello(p),
         ...ropa.formas(p, m),
-        ...(estampa ? [{ d: estampa, c: p.detalle }] : []),
+        ...estampa,
         ...equipaje.formas(p, m),
         ...mano.formas(p, ...m.brazo(1)[2], m),
         ...unBrazo(1),

@@ -5,16 +5,20 @@ import { useEnvio } from './useEnvio.js'
 
 const MAXIMO = 10
 
-function FormularioVotacion({ onGuardar, onCancelar }) {
-  const [pregunta, setPregunta] = useState('')
-  const [opciones, setOpciones] = useState(['', ''])
+// Con 'votacion' se corrige una que ya existe: sus opciones no se quitan, pero se pueden añadir más.
+function FormularioVotacion({ votacion, onGuardar, onCancelar }) {
+  const [pregunta, setPregunta] = useState(votacion?.pregunta ?? '')
+  const [opciones, setOpciones] = useState(votacion?.opciones.map(({ texto }) => texto) ?? ['', ''])
+  const fijas = votacion?.opciones.length ?? 2
   const [varias, setVarias] = useState(false)
-  const { enviando, error, campos, enviar } = useEnvio(() =>
-    onGuardar({ pregunta, varias, opciones: opciones.filter((opcion) => opcion.trim()) }),
-  )
+  const { enviando, error, campos, enviar } = useEnvio(() => {
+    if (!votacion) return onGuardar({ pregunta, varias, opciones: opciones.filter((opcion) => opcion.trim()) })
+    const conId = opciones.map((texto, i) => ({ id: votacion.opciones[i]?.id, texto }))
+    return onGuardar({ pregunta, opciones: conId.filter(({ id, texto }) => id || texto.trim()) })
+  })
 
   return (
-    <form className="tarjeta" onSubmit={enviar} aria-label="Nueva votación">
+    <form className="tarjeta" onSubmit={enviar} aria-label={votacion ? 'Corregir votación' : 'Nueva votación'}>
       <CampoFormulario
         id="votacion-pregunta"
         etiqueta="Qué hay que decidir"
@@ -35,7 +39,7 @@ function FormularioVotacion({ onGuardar, onCancelar }) {
           onChange={(valor) => setOpciones(opciones.map((otra, j) => (j === i ? valor : otra)))}
           maxLength={120}
           autoComplete="off"
-          required={i < 2}
+          required={i < fijas}
         />
       ))}
       {campos.opciones && <p className="error-campo">{campos.opciones}</p>}
@@ -45,10 +49,12 @@ function FormularioVotacion({ onGuardar, onCancelar }) {
           Otra opción
         </button>
       )}
-      <label className="campo-check">
-        <input type="checkbox" checked={varias} onChange={(event) => setVarias(event.target.checked)} />
-        <span>Se puede votar más de una</span>
-      </label>
+      {!votacion && (
+        <label className="campo-check">
+          <input type="checkbox" checked={varias} onChange={(event) => setVarias(event.target.checked)} />
+          <span>Se puede votar más de una</span>
+        </label>
+      )}
       {error && (
         <p role="alert" className="error">
           {error}
@@ -59,7 +65,7 @@ function FormularioVotacion({ onGuardar, onCancelar }) {
           Cancelar
         </button>
         <button type="submit" disabled={enviando}>
-          {enviando ? 'Guardando…' : 'Empezar votación'}
+          {enviando ? 'Guardando…' : votacion ? 'Guardar' : 'Empezar votación'}
         </button>
       </div>
     </form>

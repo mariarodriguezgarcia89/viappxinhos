@@ -60,6 +60,20 @@ describe.skipIf(!process.env.DATABASE_URL)('documentos', () => {
     expect((await ana('get', ruta)).body.documentos).toEqual([])
   })
 
+  it('se corrige el nombre, y lo de una persona se puede compartir', async () => {
+    const cambiar = (quien, { id }, cuerpo) =>
+      quien('put', `${ruta}/${id}`).send({ clase: 'otro', nombre: 'Bien puesto', ...cuerpo })
+    const { documento: suyo } = (await subir(ana, { solo_yo: 'si' })).body
+    expect((await cambiar(eva, suyo)).status).toBe(404)
+    expect((await cambiar(ana, suyo)).body.documento).toEqual({ id: suyo.id, clase: 'otro', nombre: 'Bien puesto', solo_yo: true })
+    expect((await eva('get', '/avisos')).body.avisos).toEqual([])
+    expect((await cambiar(ana, suyo, { compartir: true })).body.documento.solo_yo).toBe(false)
+    expect((await eva('get', '/avisos')).body.avisos).toMatchObject([{ tipo: 'documento_nuevo', detalle: 'Bien puesto' }])
+    expect((await cambiar(eva, suyo, { nombre: 'De Eva' })).body.documento).toMatchObject({ nombre: 'De Eva', solo_yo: false })
+    expect((await cambiar(eva, suyo, { nombre: ' ' })).status).toBe(400)
+    expect((await cambiar(sol, suyo)).status).toBe(404)
+  })
+
   it('los que son solo para quien los sube no los ve ni el grupo', async () => {
     const { documento } = (await subir(ana, { clase: 'seguro', nombre: 'Seguro', solo_yo: 'si' })).body
     expect(documento.solo_yo).toBe(true)

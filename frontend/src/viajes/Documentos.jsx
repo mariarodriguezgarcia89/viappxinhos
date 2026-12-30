@@ -11,7 +11,7 @@ import { CLASES } from './documentos.js'
 import { useDatos } from './useDatos.js'
 import { useEnvio } from './useEnvio.js'
 
-function Abierto({ documento, ruta, onCerrar, onBorrado }) {
+function Abierto({ documento, ruta, onCerrar, onEditar, onBorrado }) {
   const { pedir } = useAuth()
   const { enviando, error, enviar } = useEnvio(async () => {
     await pedir(ruta, { method: 'DELETE' })
@@ -24,6 +24,10 @@ function Abierto({ documento, ruta, onCerrar, onBorrado }) {
           {error}
         </p>
       )}
+      <button type="button" className="secundario" onClick={onEditar}>
+        <Icono nombre="lapiz" />
+        Editar
+      </button>
       <BotonConfirmar
         icono="papelera"
         pregunta={`¿Borrar «${documento.nombre}»? No se puede deshacer.`}
@@ -44,11 +48,18 @@ function Documentos({ viaje }) {
   const { datos, error, recargar } = useDatos(ruta)
   const [abierto, setAbierto] = useState(null)
   const [anadiendo, setAnadiendo] = useState(false)
+  const [editando, setEditando] = useState(null)
 
   async function subir(formulario) {
     const { documento } = await pedir(ruta, { method: 'POST', body: formulario })
     await guardar(`${ruta}/${documento.id}`, formulario.get('archivo'))
     setAnadiendo(false)
+    recargar()
+  }
+
+  async function corregir(cambios) {
+    await pedir(`${ruta}/${editando.id}`, { method: 'PUT', body: cambios })
+    setEditando(null)
     recargar()
   }
 
@@ -73,7 +84,15 @@ function Documentos({ viaje }) {
         </ul>
       )}
       {anadiendo && <FormularioDocumento onGuardar={subir} onCancelar={() => setAnadiendo(false)} />}
-      {datos && !anadiendo && (
+      {editando && (
+        <FormularioDocumento
+          key={editando.id}
+          documento={editando}
+          onGuardar={corregir}
+          onCancelar={() => setEditando(null)}
+        />
+      )}
+      {datos && !anadiendo && !editando && (
         <button type="button" onClick={() => setAnadiendo(true)}>
           <Icono nombre="mas" />
           Añadir documento
@@ -84,6 +103,11 @@ function Documentos({ viaje }) {
           documento={abierto}
           ruta={`${ruta}/${abierto.id}`}
           onCerrar={() => setAbierto(null)}
+          onEditar={() => {
+            setAnadiendo(false)
+            setEditando(abierto)
+            setAbierto(null)
+          }}
           onBorrado={() => {
             setAbierto(null)
             recargar()
