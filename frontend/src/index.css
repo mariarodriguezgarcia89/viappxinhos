@@ -617,6 +617,17 @@ button:focus-visible {
   }
 }
 
+.ya-hecho {
+  display: grid;
+  gap: 1rem;
+}
+
+.ya-hecho h1,
+.ya-hecho p {
+  margin: 0;
+  text-align: center;
+}
+
 /* Cruza de lado a lado, al ritmo de la zancada */
 .paseo {
   display: grid;

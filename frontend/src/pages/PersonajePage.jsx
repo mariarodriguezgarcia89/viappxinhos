@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext.js'
 import Avatar from '../avatar/Avatar.jsx'
 import Icono from '../components/Icono.jsx'
 import Paisaje from '../dibujo/Paisaje.jsx'
-import { PARTES, avatarAlAzar, completar } from '../avatar/piezas.js'
+import { AVATAR_INICIAL, PARTES, avatarAlAzar, completar } from '../avatar/piezas.js'
 
 // Grupo de opciones con radios nativos: funciona con teclado y lector de pantalla.
 function Opciones({ grupo, elegida, onElegir, clase, children }) {
@@ -59,11 +59,35 @@ const DESTAPAR = {
   estampa: { equipaje: 'nada' },
 }
 
+// Al crear la cuenta, si alguien del grupo ya le había hecho el personaje.
+function YaHecho({ avatar, nombre, onQuedarmelo, onNuevo }) {
+  return (
+    <section className="personaje ya-hecho">
+      <h1>¡Anda, {nombre}, si eres tú!</h1>
+      <div className="personaje-muestra">
+        <Paisaje />
+        <Avatar avatar={avatar} vista="cuerpo" alto={244} parpadea />
+      </div>
+      <p>Te han dejado hecho tu personaje. Podrás cambiarlo cuando quieras.</p>
+      <button type="button" onClick={onQuedarmelo}>
+        <Icono nombre="hecho" />
+        Me lo quedo
+      </button>
+      <button type="button" className="secundario" onClick={onNuevo}>
+        <Icono nombre="lapiz" />
+        Crear uno nuevo
+      </button>
+    </section>
+  )
+}
+
 function PersonajePage() {
   const { usuaria, guardarAvatar } = useAuth()
   const navigate = useNavigate()
   // Quien se registra desde una invitación sigue luego hacia el viaje.
-  const destino = useLocation().state?.desde ?? '/'
+  const { state } = useLocation()
+  const destino = state?.desde ?? '/'
+  const [eligiendo, setEligiendo] = useState(Boolean(state?.recien && usuaria.avatar))
   const [avatar, setAvatar] = useState(() => completar(usuaria.avatar))
   const [parte, setParte] = useState(0)
   const [guardando, setGuardando] = useState(false)
@@ -88,6 +112,20 @@ function PersonajePage() {
       setError(err.message)
       setGuardando(false)
     }
+  }
+
+  if (eligiendo) {
+    return (
+      <YaHecho
+        avatar={usuaria.avatar}
+        nombre={usuaria.nombre}
+        onQuedarmelo={() => navigate(destino)}
+        onNuevo={() => {
+          setAvatar(AVATAR_INICIAL)
+          setEligiendo(false)
+        }}
+      />
+    )
   }
 
   return (
