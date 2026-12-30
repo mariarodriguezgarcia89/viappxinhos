@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import AccesoLayout from '../components/AccesoLayout.jsx'
+import CampoContrasena from '../components/CampoContrasena.jsx'
 import CampoFormulario from '../components/CampoFormulario.jsx'
 
 function LoginPage() {
@@ -31,7 +32,11 @@ function LoginPage() {
   }
 
   return (
-    <AccesoLayout titulo="Inicia sesión">
+    <AccesoLayout
+      titulo="Inicia sesión"
+      tipo="login"
+      cambio={{ pregunta: '¿No tienes cuenta?', texto: 'Regístrate', ruta: '/registro', state: location.state }}
+    >
       <form onSubmit={handleSubmit}>
         <CampoFormulario
           id="email"
@@ -41,14 +46,7 @@ function LoginPage() {
           onChange={setEmail}
           autoComplete="email"
         />
-        <CampoFormulario
-          id="password"
-          etiqueta="Contraseña"
-          tipo="password"
-          valor={password}
-          onChange={setPassword}
-          autoComplete="current-password"
-        />
+        <CampoContrasena id="password" etiqueta="Contraseña" valor={password} onChange={setPassword} />
         {error && (
           <p role="alert" className="error">
             {error}
@@ -58,9 +56,6 @@ function LoginPage() {
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
       </form>
-      <p>
-        ¿No tienes cuenta? <Link to="/registro" state={location.state}>Regístrate</Link>
-      </p>
     </AccesoLayout>
   )
 }

@@ -1,6 +1,6 @@
 // Convierte formas vectoriales en pixel art: mira el centro de cada píxel, sin suavizar.
 // Una forma es { d, c } (relleno) o { d, c, g } (línea de grosor g). El trazo 'd' admite
-// M, L, H, V, C, Q y Z en mayúsculas. 'sobre' limita la forma a los píxeles de esos colores.
+// M, L, H, V, C, Q y Z en mayúsculas. 'sobre' limita la forma a los píxeles de esos colores y 'dx' y 'dy' la desplazan.
 
 const PASOS = 12 // tramos rectos en los que se parte cada curva
 
@@ -50,12 +50,13 @@ function leer(d) {
 
 // Pinta las formas en orden. 'marco' es { x, y, ancho, alto, pixel }: la zona del dibujo
 // que se ve, en píxeles, y cuántas unidades mide cada uno. Devuelve filas de colores.
-export function pintar(formas, { x: x0, y: y0, ancho, alto, pixel }) {
+export function pintar(formas, { x, y, ancho, alto, pixel }) {
   const filas = Array.from({ length: alto }, () => Array(ancho).fill(null))
   // Primer píxel cuyo centro queda en la coordenada o después de ella.
   const indice = (valor, origen, tope) => Math.min(tope, Math.max(0, Math.ceil((valor - origen) / pixel - 0.5)))
 
-  for (const { d, c, g, sobre, desde = -Infinity } of formas) {
+  for (const { d, c, g, sobre, desde = -Infinity, dx: mueveX = 0, dy: mueveY = 0 } of formas) {
+    const [x0, y0] = [x - mueveX, y - mueveY]
     const lineas = leer(d)
     const pinta = (i, j) => {
       if (!sobre || sobre.includes(filas[j][i])) filas[j][i] = c
@@ -84,22 +85,28 @@ export function pintar(formas, { x: x0, y: y0, ancho, alto, pixel }) {
       continue
     }
     // Relleno: en cada fila, los tramos entre cada par de cruces (regla par-impar).
-    const alturas = lineas.flatMap((linea) => linea.map((punto) => punto[1]))
-    const fin = indice(Math.max(...alturas), y0, alto)
-    for (let j = indice(Math.max(desde, Math.min(...alturas)), y0, alto); j < fin; j += 1) {
-      const y = y0 + (j + 0.5) * pixel
-      const cruces = []
-      for (const linea of lineas) {
-        for (let n = 0, m = linea.length - 1; n < linea.length; m = n, n += 1) {
-          const [x1, y1] = linea[n]
-          const [x2, y2] = linea[m]
-          if (y1 > y !== y2 > y) cruces.push(((x2 - x1) * (y - y1)) / (y2 - y1) + x1)
+    const cruces = new Map()
+    for (const linea of lineas) {
+      for (let n = 0, m = linea.length - 1; n < linea.length; m = n, n += 1) {
+        const [x1, y1] = linea[n]
+        const [x2, y2] = linea[m]
+        if (y1 === y2) continue
+        const pendiente = (x2 - x1) / (y2 - y1)
+        const fin = indice(Math.max(y1, y2), y0, alto)
+        for (let j = indice(Math.max(desde, Math.min(y1, y2)), y0, alto); j < fin; j += 1) {
+          const cruce = pendiente * (y0 + (j + 0.5) * pixel - y1) + x1
+          const fila = cruces.get(j)
+          if (fila) fila.push(cruce)
+          else cruces.set(j, [cruce])
         }
       }
-      cruces.sort((m, n) => m - n)
-      for (let n = 0; n < cruces.length; n += 2) {
-        const hasta = indice(cruces[n + 1], x0, ancho)
-        for (let i = indice(cruces[n], x0, ancho); i < hasta; i += 1) pinta(i, j)
+    }
+    for (const [j, puntos] of cruces) {
+      if (puntos.length > 2) puntos.sort((m, n) => m - n)
+      else if (puntos[0] > puntos[1]) puntos.reverse()
+      for (let n = 0; n < puntos.length; n += 2) {
+        const hasta = indice(puntos[n + 1], x0, ancho)
+        for (let i = indice(puntos[n], x0, ancho); i < hasta; i += 1) pinta(i, j)
       }
     }
   }

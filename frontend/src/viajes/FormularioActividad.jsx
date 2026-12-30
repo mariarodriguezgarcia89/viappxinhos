@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import CampoFormulario from '../components/CampoFormulario.jsx'
+import ElegirFoto from '../fotos/ElegirFoto.jsx'
+import { useFoto } from '../fotos/useFoto.js'
 import { TIPOS } from './tipos.js'
 import { useEnvio } from './useEnvio.js'
 
@@ -14,7 +16,16 @@ function FormularioActividad({ actividad, viaje, onGuardar, onCancelar }) {
     enlace: actividad.enlace ?? '',
     nota: actividad.nota ?? '',
   }))
-  const { enviando, error, campos, enviar } = useEnvio(() => onGuardar(datos))
+  // Sin lugar, vale el nombre: «Cais da Ribeira» se suele escribir ahí
+  const sitio = datos.lugar || datos.titulo
+  const foto = useFoto(actividad.foto, {
+    viajeId: viaje.id,
+    ciudad: viaje.destino,
+    sitio: actividad.lugar || actividad.titulo,
+  })
+  const { enviando, error, campos, enviar } = useEnvio(async () =>
+    onGuardar({ ...datos, foto: await foto.preparar(sitio) }),
+  )
   const campo = (clave) => ({
     id: `actividad-${clave}`,
     valor: datos[clave],
@@ -25,7 +36,7 @@ function FormularioActividad({ actividad, viaje, onGuardar, onCancelar }) {
 
   return (
     <form className="tarjeta" onSubmit={enviar} aria-label={actividad.id ? 'Editar actividad' : 'Nueva actividad'}>
-      <CampoFormulario {...campo('titulo')} etiqueta="Qué" maxLength={120} autoFocus />
+      <CampoFormulario {...campo('titulo')} etiqueta="Qué" maxLength={120} autoFocus onBlur={() => foto.proponer(sitio)} />
       <CampoFormulario {...campo('tipo')} etiqueta="Tipo" como="select">
         {Object.entries(TIPOS).map(([id, nombre]) => (
           <option key={id} value={id}>
@@ -43,7 +54,14 @@ function FormularioActividad({ actividad, viaje, onGuardar, onCancelar }) {
         />
         <CampoFormulario {...campo('hora')} etiqueta="Hora (opcional)" tipo="time" required={false} />
       </div>
-      <CampoFormulario {...campo('lugar')} etiqueta="Lugar (opcional)" maxLength={200} required={false} />
+      <CampoFormulario
+        {...campo('lugar')}
+        etiqueta="Lugar (opcional)"
+        maxLength={200}
+        required={false}
+        onBlur={() => foto.proponer(sitio)}
+      />
+      <ElegirFoto control={foto} viajeId={viaje.id} sitio={sitio} />
       <CampoFormulario
         {...campo('enlace')}
         etiqueta="Enlace (opcional)"

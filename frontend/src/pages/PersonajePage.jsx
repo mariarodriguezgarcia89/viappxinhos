@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import Avatar from '../avatar/Avatar.jsx'
+import Icono from '../components/Icono.jsx'
+import Paisaje from '../dibujo/Paisaje.jsx'
 import { PARTES, avatarAlAzar, completar } from '../avatar/piezas.js'
 
 // Grupo de opciones con radios nativos: funciona con teclado y lector de pantalla.
-function Opciones({ titulo, grupo, elegida, onElegir, clase, children }) {
+function Opciones({ grupo, elegida, onElegir, clase, children }) {
   return (
     <fieldset className={clase}>
-      <legend>{titulo}</legend>
+      <legend>{grupo.titulo}</legend>
       {grupo.opciones.map((opcion) => (
         <label key={opcion.id} title={opcion.nombre}>
           <input
@@ -25,6 +27,38 @@ function Opciones({ titulo, grupo, elegida, onElegir, clase, children }) {
   )
 }
 
+const ALTO_MINIATURA = { cara: 100, retrato: 112, cuerpo: 122 }
+
+// Solo se dibuja cuando está a punto de verse: hay partes con más de veinte.
+const Miniatura = memo(function Miniatura({ base, cambio, clave, id, vista }) {
+  const hueco = useRef(null)
+  const [aLaVista, setALaVista] = useState(false)
+  useEffect(() => {
+    const vigia = new IntersectionObserver(([entrada]) => setALaVista(entrada.isIntersecting), { rootMargin: '150px' })
+    vigia.observe(hueco.current)
+    return () => vigia.disconnect()
+  }, [])
+  const avatar = useMemo(() => ({ ...base, ...cambio, [clave]: id }), [base, cambio, clave, id])
+  return (
+    <span ref={hueco} className="miniatura" style={{ height: ALTO_MINIATURA[vista] }}>
+      {aLaVista && <Avatar avatar={avatar} vista={vista} alto={ALTO_MINIATURA[vista]} />}
+    </span>
+  )
+})
+
+// Sin nada que tape lo que se está eligiendo: si no, las miniaturas parecen todas iguales.
+const DESTAPAR = {
+  pelo: { cabeza: 'nada' },
+  mechas: { cabeza: 'nada' },
+  ojos: { gafas: 'ninguna' },
+  cejas: { gafas: 'ninguna', cabeza: 'nada' },
+  boca: { barba: 'ninguna' },
+  cara: { barba: 'ninguna' },
+  pendientes: { cabeza: 'nada' },
+  ropa: { equipaje: 'nada' },
+  estampa: { equipaje: 'nada' },
+}
+
 function PersonajePage() {
   const { usuaria, guardarAvatar } = useAuth()
   const navigate = useNavigate()
@@ -35,10 +69,13 @@ function PersonajePage() {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
 
-  const { titulo, piezas, colores } = PARTES[parte]
-  const conColor = colores && !(piezas && avatar[piezas.clave] === colores.sin)
-  // Para elegir peinado, las miniaturas van sin sombrero: si no, parecen todas iguales.
-  const base = piezas?.clave === 'pelo' ? { ...avatar, cabeza: 'nada' } : avatar
+  const [anda, setAnda] = useState(false)
+  // Las miniaturas pueden ir un poco por detrás: lo elegido se ve al momento en el personaje.
+  const paraMiniaturas = useDeferredValue(avatar)
+
+  const { titulo, grupos } = PARTES[parte]
+  // Los rasgos se eligen con el personaje de cerca, pero para andar hace falta entero.
+  const deCerca = ['Cara', 'Ojos', 'Barba', 'Gafas', 'Pelo'].includes(titulo) && !anda
   const elegir = (clave, id) => setAvatar((anterior) => ({ ...anterior, [clave]: id }))
 
   async function handleGuardar() {
@@ -63,7 +100,13 @@ function PersonajePage() {
       </header>
 
       <div className="personaje-muestra">
-        <Avatar avatar={avatar} alto={224} parpadea />
+        <Paisaje />
+        <div className={anda ? 'paseo' : undefined}>
+          <Avatar avatar={avatar} vista={deCerca ? 'retrato' : 'cuerpo'} alto={deCerca ? 224 : 244} parpadea anda={anda} />
+        </div>
+        <button type="button" className="secundario" aria-pressed={anda} onClick={() => setAnda(!anda)}>
+          {anda ? 'Parar' : 'Que ande'}
+        </button>
       </div>
 
       <div className="personaje-partes" role="group" aria-label="Partes del personaje">
@@ -73,44 +116,46 @@ function PersonajePage() {
             type="button"
             className="secundario"
             aria-pressed={i === parte}
-            onClick={() => setParte(i)}
+            onClick={(e) => {
+              setParte(i)
+              e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+            }}
           >
             {p.titulo}
           </button>
         ))}
       </div>
 
-      {conColor && (
-        <Opciones
-          titulo={piezas ? 'Color' : titulo}
-          grupo={colores}
-          elegida={avatar[colores.clave]}
-          onElegir={elegir}
-          clase="personaje-colores"
-        >
-          {(opcion) => (
-            <span className="muestra-color" style={{ background: opcion.color }}>
-              <span className="solo-lector">{opcion.nombre}</span>
-            </span>
-          )}
-        </Opciones>
-      )}
-      {piezas && (
-        <Opciones
-          titulo={titulo}
-          grupo={piezas}
-          elegida={avatar[piezas.clave]}
-          onElegir={elegir}
-          clase="personaje-piezas"
-        >
-          {(opcion) => (
-            <span className="muestra-pieza">
-              <Avatar avatar={{ ...base, [piezas.clave]: opcion.id }} alto={112} />
-              {opcion.nombre}
-            </span>
-          )}
-        </Opciones>
-      )}
+      {grupos
+        .filter(({ si }) => !si || si(avatar))
+        .map((grupo) => (
+          <Opciones
+            key={grupo.clave}
+            grupo={grupo}
+            elegida={avatar[grupo.clave]}
+            onElegir={elegir}
+            clase={grupo.vista ? 'personaje-piezas' : 'personaje-colores'}
+          >
+            {(opcion) =>
+              grupo.vista ? (
+                <span className="muestra-pieza">
+                  <Miniatura
+                    base={paraMiniaturas}
+                    cambio={DESTAPAR[grupo.clave]}
+                    clave={grupo.clave}
+                    id={opcion.id}
+                    vista={grupo.vista}
+                  />
+                  {opcion.nombre}
+                </span>
+              ) : (
+                <span className="muestra-color" style={{ background: opcion.color }}>
+                  <span className="solo-lector">{opcion.nombre}</span>
+                </span>
+              )
+            }
+          </Opciones>
+        ))}
 
       <div className="personaje-pie">
         {error && (
@@ -119,6 +164,7 @@ function PersonajePage() {
           </p>
         )}
         <button type="button" className="secundario" onClick={() => setAvatar(avatarAlAzar())}>
+          <Icono nombre="dado" />
           Al azar
         </button>
         <button type="button" disabled={guardando} onClick={handleGuardar}>

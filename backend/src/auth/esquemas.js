@@ -31,8 +31,10 @@ const pieza = z
   .regex(/^[a-zA-Z]{1,20}$/, 'Pieza no válida')
 
 export const PARTES_AVATAR = [
-  'piel', 'pelo', 'colorPelo', 'barba', 'gafas', 'colorGafas', 'ropa', 'colorRopa',
-  'cabeza', 'colorCabeza', 'equipaje', 'colorEquipaje',
+  'piel', 'cuerpo', 'altura', 'tatuaje', 'cara', 'nariz', 'boca', 'marcas', 'ojos', 'colorOjos', 'cejas',
+  'pelo', 'colorPelo', 'mechas', 'colorMechas', 'barba', 'colorBarba', 'gafas', 'colorGafas',
+  'pendientes', 'colorPendientes', 'ropa', 'colorRopa', 'estampa', 'pantalon', 'colorPantalon',
+  'calzado', 'colorCalzado', 'cabeza', 'colorCabeza', 'equipaje', 'colorEquipaje', 'mano',
 ]
 
 export const esquemaAvatar = z.strictObject(

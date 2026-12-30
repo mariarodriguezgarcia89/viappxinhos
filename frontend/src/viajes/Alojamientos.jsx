@@ -1,47 +1,11 @@
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext.js'
-import BotonConfirmar from '../components/BotonConfirmar.jsx'
 import EstadoCarga from '../components/EstadoCarga.jsx'
+import Icono from '../components/Icono.jsx'
+import Vacio from '../components/Vacio.jsx'
+import Alojamiento from './Alojamiento.jsx'
 import FormularioAlojamiento from './FormularioAlojamiento.jsx'
-import { diaCorto } from './fechas.js'
 import { useDatos } from './useDatos.js'
-import { useEnvio } from './useEnvio.js'
-
-function Alojamiento({ alojamiento, onEditar, onBorrar }) {
-  const { enviando, error, enviar } = useEnvio(onBorrar)
-  return (
-    <article className="tarjeta alojamiento">
-      <h3>{alojamiento.nombre}</h3>
-      <p>{alojamiento.direccion}</p>
-      <p className="suave">
-        Del {diaCorto(alojamiento.fecha_entrada)} al {diaCorto(alojamiento.fecha_salida)}
-      </p>
-      {alojamiento.enlace_reserva && (
-        <a className="boton" href={alojamiento.enlace_reserva} target="_blank" rel="noopener noreferrer">
-          Ver reserva<span className="solo-lector"> de {alojamiento.nombre} (se abre en otra pestaña)</span>
-        </a>
-      )}
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      <div className="botones">
-        <button type="button" className="secundario" onClick={onEditar}>
-          Editar
-        </button>
-        <BotonConfirmar
-          pregunta="¿Borrar este alojamiento? No se puede deshacer."
-          confirmar="Sí, borrar"
-          disabled={enviando}
-          onConfirmar={enviar}
-        >
-          Borrar
-        </BotonConfirmar>
-      </div>
-    </article>
-  )
-}
 
 function Alojamientos({ viaje }) {
   const { pedir } = useAuth()
@@ -60,10 +24,18 @@ function Alojamientos({ viaje }) {
     recargar()
   }
 
+  const mantener = async (id) => {
+    await pedir(`${ruta}/${id}/mantener`, { method: 'POST' })
+    recargar()
+  }
+
   return (
-    <section className="apartado" aria-label="Alojamiento">
+    <section className="apartado" aria-labelledby="alojamiento-titulo">
+      <h2 id="alojamiento-titulo">Alojamiento</h2>
       {(error || !datos) && <EstadoCarga error={error} onReintentar={recargar} />}
-      {datos?.alojamientos.length === 0 && editando !== 'nuevo' && <p>Todavía no hay ningún alojamiento.</p>}
+      {datos?.alojamientos.length === 0 && editando !== 'nuevo' && (
+        <Vacio icono="cama">Todavía no hay ningún alojamiento.</Vacio>
+      )}
       {datos?.alojamientos.map((alojamiento) =>
         editando === alojamiento.id ? (
           <FormularioAlojamiento
@@ -77,8 +49,10 @@ function Alojamientos({ viaje }) {
           <Alojamiento
             key={alojamiento.id}
             alojamiento={alojamiento}
+            viaje={viaje}
             onEditar={() => setEditando(alojamiento.id)}
             onBorrar={() => borrar(alojamiento.id)}
+            onMantener={() => mantener(alojamiento.id)}
           />
         ),
       )}
@@ -87,6 +61,7 @@ function Alojamientos({ viaje }) {
       )}
       {datos && editando === null && (
         <button type="button" onClick={() => setEditando('nuevo')}>
+          <Icono nombre="mas" />
           Añadir alojamiento
         </button>
       )}

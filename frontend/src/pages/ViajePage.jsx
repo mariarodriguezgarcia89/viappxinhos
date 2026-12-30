@@ -1,60 +1,84 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
-import Avatar from '../avatar/Avatar.jsx'
+import Cabecera from '../components/Cabecera.jsx'
+import { useLlevar } from '../conexion/llevar.js'
 import EstadoCarga from '../components/EstadoCarga.jsx'
-import Alojamientos from '../viajes/Alojamientos.jsx'
+import Icono from '../components/Icono.jsx'
+import Paisaje from '../dibujo/Paisaje.jsx'
+import Foto from '../fotos/Foto.jsx'
 import Equipaje from '../viajes/Equipaje.jsx'
 import FormularioViaje from '../viajes/FormularioViaje.jsx'
+import Gastos from '../viajes/Gastos.jsx'
 import Invitacion from '../viajes/Invitacion.jsx'
 import Itinerario from '../viajes/Itinerario.jsx'
-import { cuentaAtras, rango } from '../viajes/fechas.js'
+import Participantes from '../viajes/Participantes.jsx'
+import Reservas from '../viajes/Reservas.jsx'
+import Tareas from '../viajes/Tareas.jsx'
+import Votaciones from '../viajes/Votaciones.jsx'
+import { APARTADOS } from '../viajes/apartados.js'
+import { seVeEn } from '../viajes/avisos.js'
+import { cuentaAtras, haTerminado, rango } from '../viajes/fechas.js'
+import { useAvisos } from '../viajes/useAvisos.js'
 import { useDatos } from '../viajes/useDatos.js'
 
-function Participantes({ participantes }) {
+function Grupo({ viaje, onCambio }) {
   return (
-    <ul className="participantes">
-      {participantes.map((persona) => (
-        <li key={persona.id}>
-          {persona.avatar ? (
-            <Avatar avatar={persona.avatar} />
-          ) : (
-            <span className="sin-avatar" aria-hidden="true">
-              {[...persona.nombre][0].toUpperCase()}
-            </span>
-          )}
-          {persona.nombre}
-        </li>
-      ))}
-    </ul>
+    <>
+      <section className="apartado" aria-label="Grupo">
+        <Participantes viaje={viaje} onCambio={onCambio} />
+      </section>
+      <nav className="juegos" aria-label="Ruleta y premios">
+        <Link to={`/viajes/${viaje.id}/ruleta`} data-juego="ruleta">
+          <Icono nombre="ruleta" tam={48} />
+          <strong>La ruleta</strong>
+          <small>¿A quién le toca?</small>
+        </Link>
+        <Link to={`/viajes/${viaje.id}/premios`} data-juego="premios">
+          <Icono nombre="trofeo" tam={48} />
+          <strong>Premios</strong>
+          <small>{haTerminado(viaje) ? 'Los sobres, por favor' : 'Se votan al final'}</small>
+        </Link>
+      </nav>
+      <Votaciones viaje={viaje} />
+      <Tareas viaje={viaje} />
+      {viaje.codigo_invitacion && (
+        <div className="apartado">
+          <Invitacion viaje={viaje} />
+        </div>
+      )}
+    </>
   )
 }
 
-function Grupo({ viaje }) {
-  return (
-    <section className="apartado" aria-label="Grupo">
-      <Participantes participantes={viaje.participantes} />
-      {viaje.codigo_invitacion && <Invitacion viaje={viaje} />}
-    </section>
-  )
-}
-
-// La primera es la que se ve al entrar en el viaje.
-const APARTADOS = [
-  { ruta: 'itinerario', nombre: 'Itinerario', Contenido: Itinerario },
-  { ruta: 'alojamiento', nombre: 'Alojamiento', Contenido: Alojamientos },
-  { ruta: 'equipaje', nombre: 'Equipaje', Contenido: Equipaje },
-  { ruta: 'grupo', nombre: 'Grupo', Contenido: Grupo },
-]
+const CONTENIDOS = { itinerario: Itinerario, reservas: Reservas, gastos: Gastos, equipaje: Equipaje, grupo: Grupo }
 
 function Viaje({ viajeId, apartado }) {
   const { pedir } = useAuth()
   const { datos, error, recargar } = useDatos(`/viajes/${viajeId}`)
+  const guardado = useLlevar(datos?.viaje)
+  const { avisos, marcarVistos } = useAvisos()
   const [editando, setEditando] = useState(false)
+  const pedido = apartado === 'alojamiento' ? 'reservas' : apartado // enlaces de antes
+  const actual = Object.hasOwn(CONTENIDOS, pedido ?? '') ? pedido : 'itinerario'
+  const Contenido = CONTENIDOS[actual]
 
-  if (!datos) return <EstadoCarga error={error} onReintentar={recargar} />
+  // Entrar en un apartado cuenta como ver sus notificaciones. Si falla, siguen pendientes.
+  const cargado = Boolean(datos)
+  useEffect(() => {
+    const deAqui = avisos?.filter((aviso) => seVeEn(aviso, viajeId, actual)) ?? []
+    if (cargado && deAqui.length > 0) marcarVistos(deAqui).catch(() => {})
+  }, [avisos, cargado, viajeId, actual, marcarVistos])
+
+  if (!datos) {
+    return (
+      <>
+        <Cabecera titulo="Viaje" />
+        <EstadoCarga error={error} onReintentar={recargar} />
+      </>
+    )
+  }
   const { viaje } = datos
-  const actual = APARTADOS.find(({ ruta }) => ruta === apartado) ?? APARTADOS[0]
 
   async function guardar(body) {
     await pedir(`/viajes/${viajeId}`, { method: 'PUT', body })
@@ -71,29 +95,50 @@ function Viaje({ viajeId, apartado }) {
         </>
       ) : (
         <header className="viaje-cabecera">
-          <h1>{viaje.nombre}</h1>
-          <p>{viaje.destino}</p>
-          <p>{rango(viaje.fecha_inicio, viaje.fecha_fin)}</p>
-          <p className="etiqueta">{cuentaAtras(viaje)}</p>
-          <button type="button" className="secundario" onClick={() => setEditando(true)}>
-            Editar viaje
-          </button>
+          <div className="portada">
+            <Foto foto={viaje.foto} viajeId={viaje.id}>
+              <Paisaje id={viaje.id} />
+            </Foto>
+            <Link className="boton secundario solo-icono" to="/" aria-label="Volver a mis viajes">
+              <Icono nombre="atras" />
+            </Link>
+            <button
+              type="button"
+              className="secundario solo-icono"
+              aria-label="Editar viaje"
+              onClick={() => setEditando(true)}
+            >
+              <Icono nombre="lapiz" />
+            </button>
+            <Link className="boton pegar-grito" to={`/viajes/${viajeId}/grito`}>
+              <Icono nombre="megafono" />
+              Pegar un grito
+            </Link>
+            <div className="sobre-foto">
+              <p className="etiqueta">{cuentaAtras(viaje)}</p>
+              <h1>{viaje.nombre}</h1>
+              <p>
+                {viaje.destino} · {rango(viaje.fecha_inicio, viaje.fecha_fin)}
+              </p>
+            </div>
+          </div>
         </header>
       )}
       <nav className="pestanas" aria-label="Apartados del viaje">
-        {APARTADOS.map(({ ruta, nombre }) => (
+        {Object.entries(APARTADOS).map(([ruta, { nombre, icono }]) => (
           <Link
             key={ruta}
-            className="boton secundario"
-            aria-current={ruta === actual.ruta ? 'page' : undefined}
+            data-apartado={ruta}
+            aria-current={ruta === actual ? 'page' : undefined}
             to={`/viajes/${viajeId}/${ruta}`}
             replace
           >
+            <Icono nombre={icono} />
             {nombre}
           </Link>
         ))}
       </nav>
-      <actual.Contenido viaje={viaje} />
+      <Contenido viaje={viaje} guardado={guardado} onCambio={recargar} />
     </>
   )
 }
@@ -102,9 +147,6 @@ function ViajePage() {
   const { viajeId, apartado } = useParams()
   return (
     <article className="viaje">
-      <p>
-        <Link to="/">← Mis viajes</Link>
-      </p>
       {/* La key hace que al pasar de un viaje a otro no se vean los datos del anterior */}
       <Viaje key={viajeId} viajeId={viajeId} apartado={apartado} />
     </article>

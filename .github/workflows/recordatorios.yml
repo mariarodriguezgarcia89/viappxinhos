@@ -1,0 +1,20 @@
+# Despierta a la API una vez al día para que mande los avisos que dependen de la fecha
+# (se acaba el plazo para cancelar gratis). Necesita el secreto CRON_SECRET, el mismo que en Render.
+name: Recordatorios
+on:
+  schedule:
+    - cron: '17 8 * * *' # 9:17 en España en invierno, 10:17 en verano
+  workflow_dispatch:
+permissions: {}
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Enviar los recordatorios
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        # Render tarda en despertar: se reintenta
+        run: |
+          curl --fail --silent --show-error --max-time 100 --retry 4 --retry-delay 15 --retry-all-errors \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" https://viappxinhos-api.onrender.com/recordatorios

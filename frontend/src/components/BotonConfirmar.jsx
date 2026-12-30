@@ -1,13 +1,28 @@
 import { useState } from 'react'
+import Icono from './Icono.jsx'
 
 // Para acciones sin vuelta atrás: el primer toque pregunta y el segundo la hace.
-function BotonConfirmar({ children, pregunta, confirmar, onConfirmar, disabled }) {
+// 'claseConfirmar' cambia el rojo del segundo botón cuando no se borra nada.
+// Con 'icono' se ve solo el dibujo y el texto queda para lectores de pantalla.
+function BotonConfirmar({ children, icono, pregunta, confirmar, onConfirmar, disabled, claseConfirmar = 'peligro' }) {
   const [preguntando, setPreguntando] = useState(false)
 
   if (!preguntando) {
     return (
-      <button type="button" className="secundario" disabled={disabled} onClick={() => setPreguntando(true)}>
-        {children}
+      <button
+        type="button"
+        className={icono ? 'secundario solo-icono' : 'secundario'}
+        disabled={disabled}
+        onClick={() => setPreguntando(true)}
+      >
+        {icono ? (
+          <>
+            <Icono nombre={icono} />
+            <span className="solo-lector">{children}</span>
+          </>
+        ) : (
+          children
+        )}
       </button>
     )
   }
@@ -20,7 +35,7 @@ function BotonConfirmar({ children, pregunta, confirmar, onConfirmar, disabled }
         </button>
         <button
           type="button"
-          className="peligro"
+          className={claseConfirmar}
           disabled={disabled}
           onClick={() => {
             setPreguntando(false)

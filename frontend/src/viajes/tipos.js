@@ -7,3 +7,12 @@ export const TIPOS = {
   sitio_interes: 'Sitio de interés',
   otro: 'Otro',
 }
+
+export const ICONO_TIPO = {
+  tour: 'bandera',
+  restaurante: 'cubiertos',
+  monumento: 'columnas',
+  museo: 'cuadro',
+  sitio_interes: 'camara',
+  otro: 'estrella',
+}

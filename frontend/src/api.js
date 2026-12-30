@@ -11,9 +11,11 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiFetch(ruta, { method = 'GET', body, token } = {}) {
+export async function apiFetch(ruta, { method = 'GET', body, token, comoBlob = false } = {}) {
   const headers = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const talCual = body instanceof Blob || body instanceof FormData
+  // Con un FormData, el tipo lo pone el navegador
+  if (body !== undefined && !(body instanceof FormData)) headers['Content-Type'] = talCual ? body.type : 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
 
   let res
@@ -21,16 +23,19 @@ export async function apiFetch(ruta, { method = 'GET', body, token } = {}) {
     res = await fetch(`${API_URL}${ruta}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined || talCual ? body : JSON.stringify(body),
     })
   } catch {
     // Render gratuito tarda unos segundos en despertar tras un rato sin uso.
     throw new ApiError(
-      'No se puede conectar con el servidor. Espera unos segundos y vuelve a intentarlo.',
+      navigator.onLine
+        ? 'No se puede conectar con el servidor. Espera unos segundos y vuelve a intentarlo.'
+        : 'Sin conexión. Inténtalo de nuevo cuando vuelva.',
       0,
     )
   }
 
+  if (res.ok && comoBlob) return res.blob()
   const datos = await res.json().catch(() => ({}))
   if (!res.ok) {
     throw new ApiError(datos.error ?? 'Algo ha ido mal', res.status, datos.detalles)

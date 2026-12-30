@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt'
 import { rateLimit } from 'express-rate-limit'
 import { pool } from '../db.js'
 import { httpError } from '../httpError.js'
+import { enviarFoto, fotoJpeg } from '../middlewares/fotoJpeg.js'
 import { validar } from '../middlewares/validar.js'
 import { requiereSesion } from '../middlewares/requiereSesion.js'
 import { borrarCuenta } from '../auth/borrarCuenta.js'
@@ -14,7 +15,8 @@ const COSTE_BCRYPT = 12
 // tiempo de respuesta no revele qué emails están registrados.
 const HASH_RELLENO = await bcrypt.hash('relleno-para-igualar-tiempos', COSTE_BCRYPT)
 
-const COLUMNAS_PUBLICAS = 'id, email, nombre, avatar, created_at'
+const COLUMNAS_PUBLICAS = `id, email, nombre, avatar, created_at,
+  (SELECT p.id FROM portadas p WHERE p.usuaria_id = usuarias.id) AS portada`
 
 function limitador(max, ventanaMs, opciones) {
   return rateLimit({
@@ -107,6 +109,27 @@ export function crearAuthRouter({ maxIntentosLogin = 10, maxRegistros = 10, maxI
     } catch (err) {
       next(err)
     }
+  })
+
+  // Foto de la cabecera del inicio. Cada cual solo puede ver, cambiar y quitar la suya.
+  router.put('/yo/portada', requiereSesion, fotoJpeg, async (req, res) => {
+    const { rows } = await pool.query(
+      `INSERT INTO portadas (usuaria_id, datos) SELECT id, $2 FROM usuarias WHERE id = $1
+       ON CONFLICT (usuaria_id) DO UPDATE SET id = gen_random_uuid(), datos = excluded.datos
+       RETURNING id`,
+      [req.usuariaId, req.body],
+    )
+    if (!rows[0]) throw httpError(401, 'La sesión no es válida o ha caducado')
+    res.json({ portada: rows[0].id })
+  })
+  router.get('/yo/portada', requiereSesion, async (req, res) => {
+    const { rows } = await pool.query('SELECT datos FROM portadas WHERE usuaria_id = $1', [req.usuariaId])
+    if (!rows[0]) throw httpError(404, 'No hay ninguna foto')
+    enviarFoto(res, rows[0].datos)
+  })
+  router.delete('/yo/portada', requiereSesion, async (req, res) => {
+    await pool.query('DELETE FROM portadas WHERE usuaria_id = $1', [req.usuariaId])
+    res.status(204).end()
   })
 
   // RGPD: borrar la cuenta. Pide la contraseña, por si la sesión está abierta en un móvil ajeno.

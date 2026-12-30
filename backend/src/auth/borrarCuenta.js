@@ -15,6 +15,10 @@ export async function borrarCuenta(usuariaId) {
       [usuariaId],
     )
     const viajes = rows.map(({ id }) => id)
+    await cliente.query(
+      'UPDATE transportes SET viajeros = array_remove(viajeros, $1) WHERE viaje_id = ANY($2) AND $1 = ANY(viajeros)',
+      [usuariaId, viajes],
+    )
     // Al borrarla desaparece de participantes y creada_por pasa a NULL en lo que añadió.
     await cliente.query('DELETE FROM usuarias WHERE id = $1', [usuariaId])
     await cliente.query(

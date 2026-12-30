@@ -6,6 +6,11 @@ const conAno = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', ye
 const corta = new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 export const rango = (inicio, fin) => conAno.formatRange(enUtc(inicio), enUtc(fin))
+const enPartes = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+// { weekday: 'viernes', day: '14', month: 'may' }, para la hoja de calendario del itinerario
+export const partesDelDia = (fecha) =>
+  Object.fromEntries(enPartes.formatToParts(enUtc(fecha)).map(({ type, value }) => [type, value]))
 export const diaCorto = (fecha) => corta.format(enUtc(fecha))
 
 // Todos los días del viaje más los que tengan algo apuntado fuera de esas fechas (por ejemplo,
@@ -31,11 +36,34 @@ function hoy() {
   return Date.UTC(ahora.getFullYear(), ahora.getMonth(), ahora.getDate())
 }
 
+// Hoy como 'AAAA-MM-DD'
+export const fechaDeHoy = () => new Date(hoy()).toISOString().slice(0, 10)
+
+export const diasHasta = (fecha) => Math.round((enUtc(fecha) - hoy()) / DIA)
+
+// 'solo hoy', 'hasta mañana' o 'hasta el jue, 31 dic (3 días)'
+export function plazo(fecha) {
+  const dias = diasHasta(fecha)
+  if (dias === 0) return 'solo hoy'
+  return dias === 1 ? 'hasta mañana' : `hasta el ${diaCorto(fecha)} (${dias}\u00a0días)`
+}
+
 export const haTerminado = (viaje) => enUtc(viaje.fecha_fin) < hoy()
 
 export function cuentaAtras(viaje) {
   if (haTerminado(viaje)) return 'Terminado'
-  const dias = Math.round((enUtc(viaje.fecha_inicio) - hoy()) / DIA)
+  const dias = diasHasta(viaje.fecha_inicio)
   if (dias <= 0) return 'En marcha'
   return dias === 1 ? 'Mañana' : `Faltan ${dias} días`
+}
+
+const relativa = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
+
+// 'hace 5 minutos', 'ayer'… a partir de una fecha con hora
+export function haceCuanto(momento) {
+  const minutos = Math.round((new Date(momento) - Date.now()) / 60000)
+  if (minutos >= 0) return 'ahora'
+  if (minutos > -60) return relativa.format(minutos, 'minute')
+  if (minutos > -60 * 24) return relativa.format(Math.round(minutos / 60), 'hour')
+  return relativa.format(Math.round(minutos / (60 * 24)), 'day')
 }

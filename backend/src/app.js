@@ -6,6 +6,11 @@ import { config } from './config.js'
 import { logger } from './logger.js'
 import { healthRouter } from './routes/health.js'
 import { crearAuthRouter } from './routes/auth.js'
+import { avisosRouter } from './routes/avisos.js'
+import { cancelacionesRouter } from './routes/cancelaciones.js'
+import { gritosRouter } from './routes/gritos.js'
+import { notificacionesRouter } from './routes/notificaciones.js'
+import { recordatoriosRouter } from './routes/recordatorios.js'
 import { crearViajesRouter } from './routes/viajes.js'
 import { notFound, errorHandler } from './middlewares/errors.js'
 
@@ -22,6 +27,11 @@ export function createApp(opciones = {}) {
 
   app.use('/health', healthRouter)
   app.use('/auth', crearAuthRouter(opciones.auth))
+  app.use('/avisos', avisosRouter)
+  app.use('/cancelaciones', cancelacionesRouter)
+  app.use('/gritos', gritosRouter)
+  app.use('/notificaciones', notificacionesRouter)
+  app.use('/recordatorios', recordatoriosRouter)
   app.use('/viajes', crearViajesRouter(opciones.viajes))
 
   app.use(notFound)
