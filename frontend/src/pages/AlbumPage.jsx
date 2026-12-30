@@ -1,18 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router'
+import { useRef, useState } from 'react'
 import { useAuth } from '../auth/AuthContext.js'
 import Mini from '../album/Mini.jsx'
 import VisorFotos from '../album/VisorFotos.jsx'
 import { porDias } from '../album/dia.js'
 import { subirFotos } from '../album/subir.js'
-import Cabecera from '../components/Cabecera.jsx'
 import EstadoCarga from '../components/EstadoCarga.jsx'
 import Icono from '../components/Icono.jsx'
 import Vacio from '../components/Vacio.jsx'
-import { seVeEn } from '../viajes/avisos.js'
+import Seccion from '../viajes/Seccion.jsx'
 import { diaCorto } from '../viajes/fechas.js'
 import { quienEs } from '../viajes/personas.js'
-import { useAvisos } from '../viajes/useAvisos.js'
 import { useDatos } from '../viajes/useDatos.js'
 
 // En el ordenador no hay cámara que abrir: el botón haría lo mismo que el de subir
@@ -23,19 +20,11 @@ function Album({ viaje }) {
   const { pedir } = useAuth()
   const ruta = `/viajes/${viaje.id}/album`
   const { datos, error, recargar, cambiar } = useDatos(ruta)
-  const { avisos, marcarVistos } = useAvisos()
   const entrada = useRef(null)
   const camara = useRef(null)
   const [subida, setSubida] = useState(null) // { van, total } mientras se suben
   const [aviso, setAviso] = useState({ error: '', texto: '' })
   const [abierta, setAbierta] = useState(null)
-
-  // Entrar aquí cuenta como ver sus notificaciones. Si falla, siguen pendientes.
-  const cargado = Boolean(datos)
-  useEffect(() => {
-    const deAqui = avisos?.filter((uno) => seVeEn(uno, viaje.id, 'album') && uno.tipo !== 'viaje') ?? []
-    if (cargado && deAqui.length > 0) marcarVistos(deAqui).catch(() => {})
-  }, [avisos, cargado, viaje.id, marcarVistos])
 
   if (!datos) return <EstadoCarga error={error} onReintentar={recargar} />
   const { fotos, maximo } = datos
@@ -156,15 +145,6 @@ function Album({ viaje }) {
   )
 }
 
-function AlbumPage() {
-  const { viajeId } = useParams()
-  const { datos, error, recargar } = useDatos(`/viajes/${viajeId}`)
-  return (
-    <section>
-      <Cabecera titulo="Álbum de fotos" volver={`/viajes/${viajeId}/grupo`} a="Volver al grupo" />
-      {datos ? <Album viaje={datos.viaje} /> : <EstadoCarga error={error} onReintentar={recargar} />}
-    </section>
-  )
-}
+const AlbumPage = () => <Seccion id="album" titulo="Álbum de fotos" Contenido={Album} />
 
 export default AlbumPage

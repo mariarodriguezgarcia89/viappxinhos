@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext.js'
 import BotonConfirmar from '../components/BotonConfirmar.jsx'
 import Icono from '../components/Icono.jsx'
+import Vacio from '../components/Vacio.jsx'
 import { useEnvio } from './useEnvio.js'
 
-// Solo la ve quien creó el viaje.
-function Invitacion({ viaje }) {
+// Solo la ve quien creó el viaje: al resto no le llega el código.
+function Codigo({ viaje }) {
   const { pedir } = useAuth()
   const [codigo, setCodigo] = useState(viaje.codigo_invitacion)
   const [aviso, setAviso] = useState('')
@@ -33,12 +34,6 @@ function Invitacion({ viaje }) {
 
   return (
     <div className="tarjeta invitacion">
-      <header>
-        <span className="loseta-icono">
-          <Icono nombre="billete" />
-        </span>
-        <h3>Invitar</h3>
-      </header>
       <p>Comparte el enlace o dicta este código:</p>
       <p className="codigo">{codigo}</p>
       <div className="botones">
@@ -72,5 +67,8 @@ function Invitacion({ viaje }) {
     </div>
   )
 }
+
+const Invitacion = ({ viaje }) =>
+  viaje.codigo_invitacion ? <Codigo viaje={viaje} /> : <Vacio icono="billete">El código lo tiene quien organiza el viaje.</Vacio>
 
 export default Invitacion

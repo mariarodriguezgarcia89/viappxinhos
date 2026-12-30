@@ -41,7 +41,7 @@ function Votacion({ votacion, participantes, bajas = [], yo, onVotar, onCerrar, 
   return (
     <article className="tarjeta votacion" data-cerrada={cerrada} aria-label={votacion.pregunta}>
       <header>
-        <h3>{votacion.pregunta}</h3>
+        <h2>{votacion.pregunta}</h2>
         {estado && <span className="etiqueta">{estado}</span>}
       </header>
       <fieldset disabled={cerrada}>
@@ -147,8 +147,7 @@ function Votaciones({ viaje }) {
   }
 
   return (
-    <section className="apartado" aria-labelledby="votaciones-titulo">
-      <h2 id="votaciones-titulo">Votaciones</h2>
+    <div className="apartado">
       {(error || !datos) && <EstadoCarga error={error} onReintentar={recargar} />}
       {datos?.votaciones.length === 0 && !creando && (
         <Vacio icono="urna">¿No hay acuerdo? Ponlo a votación.</Vacio>
@@ -175,7 +174,7 @@ function Votaciones({ viaje }) {
           onBorrar={() => borrar(votacion.id)}
         />
       ))}
-    </section>
+    </div>
   )
 }
 

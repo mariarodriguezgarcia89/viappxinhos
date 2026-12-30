@@ -1,5 +1,6 @@
 // Textos de las notificaciones y a qué apartado del viaje llevan.
 import { APARTADOS } from './apartados.js'
+import { SECCIONES } from './secciones.js'
 
 const una = (hecho, varias) => ({ detalle, cuantos }) => (cuantos > 1 ? varias(cuantos) : hecho(detalle))
 
@@ -60,7 +61,7 @@ const AVISOS = {
     texto: una((x) => `ha guardado «${x}» en los documentos`, (n) => `ha guardado ${n} documentos`),
   },
   musica: {
-    apartado: 'grupo',
+    apartado: 'musica',
     texto: ({ detalle }) => (detalle ? `ha puesto la música del viaje: «${detalle}»` : 'ha puesto la música del viaje'),
   },
   foto_album: {
@@ -108,40 +109,40 @@ const AVISOS = {
     texto: una((x) => `cuenta contigo para llevar «${x}»`, (n) => `cuenta contigo para llevar ${n} cosas`),
   },
   tarea_nueva: {
-    apartado: 'grupo',
+    apartado: 'tareas',
     texto: una((x) => `ha añadido la tarea «${x}»`, (n) => `ha añadido ${n} tareas`),
   },
   tarea_marcada: {
-    apartado: 'grupo',
+    apartado: 'tareas',
     texto: una((x) => `ha marcado la tarea «${x}» como hecha`, (n) => `ha marcado ${n} tareas como hechas`),
   },
   tarea_desmarcada: {
-    apartado: 'grupo',
+    apartado: 'tareas',
     texto: una((x) => `ha desmarcado la tarea «${x}»`, (n) => `ha desmarcado ${n} tareas`),
   },
   tarea_asignada: {
-    apartado: 'grupo',
+    apartado: 'tareas',
     texto: una((x) => `cuenta contigo para «${x}»`, (n) => `cuenta contigo para ${n} tareas`),
   },
   tarea_borrada: {
-    apartado: 'grupo',
+    apartado: 'tareas',
     texto: una((x) => `ha quitado la tarea «${x}»`, (n) => `ha quitado ${n} tareas`),
   },
   ruleta_girada: {
-    apartado: 'grupo',
+    apartado: 'ruleta',
     texto: una((x) => `ha girado la ruleta: ${x}`, (n) => `ha girado la ruleta ${n} veces`),
   },
-  premios_abiertos: { apartado: 'grupo', texto: () => 'ha abierto los sobres: ya hay premios del viaje' },
+  premios_abiertos: { apartado: 'premios', texto: () => 'ha abierto los sobres: ya hay premios del viaje' },
   votacion_nueva: {
-    apartado: 'grupo',
+    apartado: 'votaciones',
     texto: una((x) => `pide tu voto: «${x}»`, (n) => `pide tu voto en ${n} votaciones`),
   },
   votacion_cerrada: {
-    apartado: 'grupo',
+    apartado: 'votaciones',
     texto: una((x) => `ha cerrado la votación «${x}»`, (n) => `ha cerrado ${n} votaciones`),
   },
   votacion_borrada: {
-    apartado: 'grupo',
+    apartado: 'votaciones',
     texto: una((x) => `ha borrado la votación «${x}»`, (n) => `ha borrado ${n} votaciones`),
   },
 }
@@ -150,9 +151,9 @@ const OTRO = { apartado: 'itinerario', texto: () => 'ha hecho un cambio' }
 
 export const textoAviso = (aviso) => (AVISOS[aviso.tipo] ?? OTRO).texto(aviso)
 export const apartadoAviso = (aviso) => (AVISOS[aviso.tipo] ?? OTRO).apartado
-// El álbum tiene su propia pantalla, sin pestaña
-export const iconoAviso = (aviso) => APARTADOS[apartadoAviso(aviso)]?.icono ?? 'camara'
+export const iconoAviso = (aviso) => (APARTADOS[apartadoAviso(aviso)] ?? SECCIONES[apartadoAviso(aviso)]).icono
 
 // Los cambios del viaje se ven en la cabecera, que está en todos los apartados.
 export const seVeEn = (aviso, viajeId, apartado) =>
-  aviso.viaje_id === viajeId && (aviso.tipo === 'viaje' || apartadoAviso(aviso) === apartado)
+  aviso.viaje_id === viajeId &&
+  (aviso.tipo === 'viaje' ? Object.hasOwn(APARTADOS, apartado) : apartadoAviso(aviso) === apartado)

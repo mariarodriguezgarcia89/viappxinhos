@@ -1,14 +1,14 @@
 import { Link } from 'react-router'
 import Retrato from '../avatar/Retrato.jsx'
 import Icono from '../components/Icono.jsx'
-import BorrarViaje from './BorrarViaje.jsx'
 
-// Final del apartado Grupo: quien ya se ha bajado, bajarse y borrar el viaje.
+// Final del apartado Grupo: quien ya se ha bajado, y bajarse. Borrar el viaje está en «Editar viaje».
 function SalirDelViaje({ viaje }) {
-  const { bajas = [], participantes, rol } = viaje
+  const { bajas = [], participantes } = viaje
   const ruta = `/viajes/${viaje.id}/baja`
+  if (bajas.length === 0 && participantes.length < 2) return null
   return (
-    <section className="apartado salir-del-viaje" aria-label="Bajas y borrar el viaje">
+    <section className="apartado salir-del-viaje" aria-label="Bajas">
       {bajas.length > 0 && (
         <>
           <h2>Se han bajado</h2>
@@ -35,7 +35,6 @@ function SalirDelViaje({ viaje }) {
             </span>
           </Link>
         )}
-        {rol === 'creadora' && <BorrarViaje viaje={viaje} />}
       </div>
     </section>
   )
