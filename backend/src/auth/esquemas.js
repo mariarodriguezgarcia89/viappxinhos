@@ -7,18 +7,22 @@ const email = z
   .max(254, 'El email es demasiado largo')
   .pipe(z.email({ error: 'El email no es válido' }))
 
+const nombre = z
+  .string({ error: 'El nombre es obligatorio' })
+  .trim()
+  .min(1, 'El nombre es obligatorio')
+  .max(60, 'El nombre puede tener como máximo 60 caracteres')
+
+// bcrypt solo usa los primeros 72 bytes, por eso el máximo.
+const passwordNueva = z
+  .string({ error: 'La contraseña es obligatoria' })
+  .min(8, 'La contraseña debe tener al menos 8 caracteres')
+  .max(72, 'La contraseña puede tener como máximo 72 caracteres')
+
 export const esquemaRegistro = z.object({
-  nombre: z
-    .string({ error: 'El nombre es obligatorio' })
-    .trim()
-    .min(1, 'El nombre es obligatorio')
-    .max(60, 'El nombre puede tener como máximo 60 caracteres'),
+  nombre,
   email,
-  // bcrypt solo usa los primeros 72 bytes, por eso el máximo.
-  password: z
-    .string({ error: 'La contraseña es obligatoria' })
-    .min(8, 'La contraseña debe tener al menos 8 caracteres')
-    .max(72, 'La contraseña puede tener como máximo 72 caracteres'),
+  password: passwordNueva,
   aceptaPrivacidad: z.literal(true, {
     error: 'Debes aceptar la política de privacidad',
   }),
@@ -46,4 +50,11 @@ const passwordActual = z
   .min(1, 'La contraseña es obligatoria')
 
 export const esquemaLogin = z.object({ email, password: passwordActual })
+export const esquemaNombre = z.object({ nombre })
+export const esquemaCambiarContrasena = z.object({ actual: passwordActual, password: passwordNueva })
+export const esquemaRecuperar = z.object({ email })
+export const esquemaRestablecer = z.object({
+  codigo: z.string({ error: 'Falta el código del enlace' }).regex(/^[\w-]{43}$/, 'El enlace no está completo'),
+  password: passwordNueva,
+})
 export const esquemaBorrarCuenta = z.object({ password: passwordActual })

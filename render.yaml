@@ -32,3 +32,8 @@ services:
         sync: false
       - key: VAPID_PRIVADA
         sync: false
+      # Correos para recuperar la contraseña (Brevo)
+      - key: BREVO_API_KEY
+        sync: false
+      - key: CORREO_REMITENTE
+        sync: false

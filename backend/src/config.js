@@ -2,15 +2,19 @@ import 'dotenv/config'
 
 const nodeEnv = process.env.NODE_ENV ?? 'development'
 
+const corsOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+
 export const config = {
   nodeEnv,
   isProduction: nodeEnv === 'production',
   port: Number(process.env.PORT ?? 3000),
   // Orígenes permitidos por CORS, separados por comas. Nunca "*" en producción.
-  corsOrigins: (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean),
+  corsOrigins,
+  // Dirección de la web, para los enlaces de los correos: el primero de los orígenes.
+  webUrl: corsOrigins[0],
   // Conexión a PostgreSQL (Neon). Cada entorno usa su propia rama de base de datos.
   databaseUrl: process.env.DATABASE_URL,
   // Secreto para firmar los JWT. Largo y aleatorio; distinto en cada entorno.
@@ -21,6 +25,11 @@ export const config = {
     publica: process.env.VAPID_PUBLICA,
     privada: process.env.VAPID_PRIVADA,
     contacto: process.env.VAPID_CONTACTO || 'https://viappxinhos.vercel.app',
+  },
+  // Correos para recuperar la contraseña (Brevo). Sin ellos, la app funciona igual pero no se puede recuperar.
+  correo: {
+    clave: process.env.BREVO_API_KEY,
+    remitente: process.env.CORREO_REMITENTE,
   },
   // Lo que presenta la tarea diaria de los recordatorios. Sin él, no se admite ninguna.
   cronSecret: process.env.CRON_SECRET,

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import AccesoLayout from '../components/AccesoLayout.jsx'
 import CampoContrasena from '../components/CampoContrasena.jsx'
@@ -47,6 +47,9 @@ function LoginPage() {
           autoComplete="email"
         />
         <CampoContrasena id="password" etiqueta="Contraseña" valor={password} onChange={setPassword} />
+        <Link className="olvidada" to="/recuperar" state={{ ...location.state, email }}>
+          ¿Has olvidado la contraseña?
+        </Link>
         {error && (
           <p role="alert" className="error">
             {error}

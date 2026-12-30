@@ -16,6 +16,8 @@ import PrivacidadPage from './pages/PrivacidadPage.jsx'
 import AvisoLegalPage from './pages/AvisoLegalPage.jsx'
 import BajaPage from './pages/BajaPage.jsx'
 import CuentaPage from './pages/CuentaPage.jsx'
+import RecuperarPage from './pages/RecuperarPage.jsx'
+import RestablecerPage from './pages/RestablecerPage.jsx'
 import NuevoViajePage from './pages/NuevoViajePage.jsx'
 import ViajePage from './pages/ViajePage.jsx'
 import GritoPage from './pages/GritoPage.jsx'
@@ -68,6 +70,8 @@ function App() {
           </Route>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registro" element={<RegistroPage />} />
+          <Route path="/recuperar" element={<RecuperarPage />} />
+          <Route path="/restablecer" element={<RestablecerPage />} />
           <Route path="/cuenta" element={<CuentaPage />} />
           <Route path="/privacidad" element={<PrivacidadPage />} />
           <Route path="/aviso-legal" element={<AvisoLegalPage />} />

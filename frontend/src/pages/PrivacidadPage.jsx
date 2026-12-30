@@ -98,6 +98,10 @@ function PrivacidadPage() {
           avisos llegan cifrados a través del servicio de tu navegador (Google, Apple, Mozilla o Microsoft). Al
           desactivarlas o borrar tu cuenta, se borra esa dirección.
         </p>
+        <p>
+          Si pides recuperar la contraseña o la cambias, el correo te lo manda Brevo, una empresa francesa que recibe
+          tu email solo para eso.
+        </p>
         <h2>Dónde se guardan</h2>
         <p>
           La base de datos (Neon) y el servidor (Render) están en Frankfurt, en la Unión Europea. La

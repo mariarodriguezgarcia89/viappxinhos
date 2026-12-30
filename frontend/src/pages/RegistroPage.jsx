@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext.js'
 import AccesoLayout from '../components/AccesoLayout.jsx'
 import CampoFormulario from '../components/CampoFormulario.jsx'
 import CamposContrasenaNueva from '../components/CamposContrasenaNueva.jsx'
+import { DISTINTAS } from '../contrasena.js'
 
 function RegistroPage() {
   const { usuaria, registrarse } = useAuth()
@@ -29,7 +30,7 @@ function RegistroPage() {
     setError('')
     setErroresCampo({})
     if (password !== repetida) {
-      setError('Las dos contraseñas no son iguales. Pulsa el ojo para revisarlas.')
+      setError(DISTINTAS)
       document.getElementById('password-repetida').focus()
       return
     }

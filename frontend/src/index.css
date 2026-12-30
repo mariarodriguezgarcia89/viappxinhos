@@ -293,6 +293,32 @@ main:has(.acceso) {
   padding: 0.4rem 0.9rem;
 }
 
+/* Contraseña olvidada */
+.olvidada {
+  display: block;
+  width: fit-content;
+  margin: 0 0 0.5rem auto;
+  padding: 0.5rem 0;
+  color: var(--color-primario);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.olvidada:hover {
+  text-decoration: underline;
+}
+
+.correo-enviado {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.correo-enviado p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Pie: orilla con pinos y los enlaces legales encima de la tierra */
 .acceso-pie {
   margin: auto -1.5rem 0;
@@ -1729,7 +1755,34 @@ button.fila.fila-peligro:hover {
 }
 
 .cuenta form {
-  margin-top: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.cuenta form h2 {
+  margin-top: 0;
+}
+
+.cuenta-hecho:not(:empty) {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  background: var(--color-menta);
+  border-radius: var(--radio-control);
+  font-weight: 600;
+  text-align: center;
+}
+
+.cuenta-hecho:empty {
+  margin: 0;
+}
+
+.filas + .fila,
+.fila + .filas {
+  margin-top: 0.5rem;
+}
+
+.filas:has(+ .fila),
+.fila + .filas {
+  margin-bottom: 0;
 }
 
 .legal .tarjeta h2:first-child {
