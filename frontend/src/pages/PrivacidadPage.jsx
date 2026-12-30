@@ -64,7 +64,7 @@ function PrivacidadPage() {
           <li>Registros técnicos del servidor, con la dirección IP, para detectar fallos y abusos.</li>
         </ul>
         <p>
-          No hay publicidad ni herramientas de seguimiento. En tu dispositivo se guarda lo necesario para mantener tu sesión abierta y una copia de tus viajes, con sus billetes y documentos, para verlos sin conexión. Esa copia se borra al cerrar sesión.
+          No hay publicidad ni herramientas de seguimiento. En tu dispositivo se guarda lo necesario para mantener tu sesión abierta, tu email si marcas «Recordarme» y una copia de tus viajes, con sus billetes y documentos, para verlos sin conexión. Esa copia se borra al cerrar sesión.
         </p>
         <h2>Para qué los usamos</h2>
         <p>

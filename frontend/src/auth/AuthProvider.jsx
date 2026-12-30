@@ -4,8 +4,8 @@ import { conCopia, hayConexion } from '../conexion/conexion.js'
 import { borrarBajo, guardar, leer, vaciar } from '../conexion/guardado.js'
 import { renovarNotificaciones, soltarNotificaciones } from '../notificaciones.js'
 import { AuthContext } from './AuthContext.js'
+import { cambiarToken, guardarToken, leerToken, quitarToken, recordarEmail } from './sesion.js'
 
-const CLAVE_TOKEN = 'viappxinhos.token'
 const YO = '/auth/yo'
 
 // Sin respuesta, o contesta el alojamiento porque la API está arrancando
@@ -14,22 +14,23 @@ const sinServidor = ({ status }) => status === 0 || status >= 502
 const seGuarda = (ruta) => !ruta.startsWith('/gritos') && !ruta.startsWith('/notificaciones')
 
 function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(CLAVE_TOKEN))
+  const [token, setToken] = useState(leerToken)
   const [usuaria, setUsuaria] = useState(null)
   // Solo hay que esperar si hay un token guardado que comprobar.
-  const [cargando, setCargando] = useState(() => Boolean(localStorage.getItem(CLAVE_TOKEN)))
+  const [cargando, setCargando] = useState(() => Boolean(leerToken()))
 
   const [inicial] = useState(token)
 
-  const guardarSesion = useCallback(async (datos) => {
+  const guardarSesion = useCallback(async (datos, recordar = true) => {
     await vaciar() // por si lo guardado es de otra persona
-    localStorage.setItem(CLAVE_TOKEN, datos.token)
+    guardarToken(datos.token, recordar)
+    recordarEmail(recordar ? datos.usuaria.email : null)
     setToken(datos.token)
     setUsuaria(datos.usuaria)
   }, [])
 
   const cerrarSesion = useCallback(() => {
-    localStorage.removeItem(CLAVE_TOKEN)
+    quitarToken()
     setToken(null)
     setUsuaria(null)
     vaciar()
@@ -39,9 +40,12 @@ function AuthProvider({ children }) {
   // Al abrir la app con un token guardado, se comprueba que sigue siendo válido. Mientras tanto, o si no
   // hay conexión, se entra con lo guardado.
   useEffect(() => {
-    if (!inicial) return
+    if (!inicial) {
+      vaciar() // si la última sesión no era para recordar, su copia sigue ahí
+      return
+    }
     let cancelado = false
-    const sigue = () => !cancelado && localStorage.getItem(CLAVE_TOKEN) === inicial
+    const sigue = () => !cancelado && leerToken() === inicial
     leer(YO).then((copia) => {
       if (!copia || !sigue()) return
       setUsuaria((actual) => actual ?? copia.valor.usuaria)
@@ -49,7 +53,12 @@ function AuthProvider({ children }) {
     })
     apiFetch(YO, { token: inicial })
       .then((datos) => {
-        if (sigue()) setUsuaria(datos.usuaria)
+        if (!sigue()) return
+        setUsuaria(datos.usuaria)
+        if (datos.token) {
+          cambiarToken(datos.token)
+          setToken(datos.token)
+        }
       })
       .catch((err) => {
         if (sigue() && err.status === 401) cerrarSesion()
@@ -68,8 +77,9 @@ function AuthProvider({ children }) {
   }, [usuaria])
 
   const iniciarSesion = useCallback(
-    async (email, password) => {
-      await guardarSesion(await apiFetch('/auth/login', { method: 'POST', body: { email, password } }))
+    async (email, password, recordar) => {
+      const datos = await apiFetch('/auth/login', { method: 'POST', body: { email, password, recordar } })
+      await guardarSesion(datos, recordar)
     },
     [guardarSesion],
   )
@@ -99,14 +109,14 @@ function AuthProvider({ children }) {
         const datos = await apiFetch(ruta, { ...opciones, token })
         hayConexion()
         // Si mientras tanto se ha cerrado la sesión, no se deja nada
-        if (localStorage.getItem(CLAVE_TOKEN) === token) {
+        if (leerToken() === token) {
           if (leyendo && seGuarda(ruta)) await guardar(ruta, datos)
           if (opciones.method === 'DELETE') await borrarBajo(ruta)
         }
         return datos
       } catch (err) {
         // Si la sesión ya es otra (se ha cambiado la contraseña a la vez), esa sigue
-        if (err.status === 401 && localStorage.getItem(CLAVE_TOKEN) === token) cerrarSesion()
+        if (err.status === 401 && leerToken() === token) cerrarSesion()
         if (leyendo && err.status === 404) await borrarBajo(ruta)
         const copia = leyendo && !fresco && sinServidor(err) ? await leer(ruta) : null
         if (!copia) throw err
@@ -151,7 +161,7 @@ function AuthProvider({ children }) {
   const cambiarContrasena = useCallback(
     async (actual, password) => {
       const datos = await pedir('/auth/yo/contrasena', { method: 'PUT', body: { actual, password } })
-      localStorage.setItem(CLAVE_TOKEN, datos.token)
+      cambiarToken(datos.token)
       setToken(datos.token)
     },
     [pedir],

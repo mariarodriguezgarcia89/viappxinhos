@@ -19,7 +19,6 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL,
   // Secreto para firmar los JWT. Largo y aleatorio; distinto en cada entorno.
   jwtSecret: process.env.JWT_SECRET,
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   // Notificaciones con la app cerrada (Web Push). Sin claves, la app funciona igual pero no las ofrece.
   vapid: {
     publica: process.env.VAPID_PUBLICA,
