@@ -1,13 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext.js'
 import BotonConfirmar from '../components/BotonConfirmar.jsx'
 import EstadoCarga from '../components/EstadoCarga.jsx'
 import Icono from '../components/Icono.jsx'
 import Vacio from '../components/Vacio.jsx'
+import { buscarCiudad } from '../mapa/buscar.js'
 import Morosos from './Morosos.jsx'
 import FormularioGasto from './FormularioGasto.jsx'
 import { CATEGORIAS } from './categorias.js'
-import { enEuros, euros } from './dinero.js'
+import { monedaDelPais } from './cambio.js'
+import Conversor from './Conversor.jsx'
+import { enEuros, enMoneda, euros } from './dinero.js'
 import { diaCorto, fechaDeHoy } from './fechas.js'
 import { quienEs } from './personas.js'
 import { useDatos } from './useDatos.js'
@@ -136,16 +139,33 @@ function useReservasSinApuntar(viaje, gastos) {
   ].filter(({ reserva_id, centimos }) => centimos > 0 && !apuntadas.has(reserva_id))
 }
 
+// La moneda del destino, o null si es el euro o no se sabe.
+function useMonedaDelViaje({ destino }) {
+  const [moneda, setMoneda] = useState(null)
+  useEffect(() => {
+    let cancelado = false
+    buscarCiudad(destino)
+      .then((ciudad) => !cancelado && setMoneda(monedaDelPais(ciudad?.pais)))
+      .catch(() => {})
+    return () => {
+      cancelado = true
+    }
+  }, [destino])
+  return moneda
+}
+
 function Gastos({ viaje }) {
   const { pedir, usuaria } = useAuth()
   const ruta = `/viajes/${viaje.id}/gastos`
   const { datos, error, recargar } = useDatos(ruta)
   const sinApuntar = useReservasSinApuntar(viaje, datos?.gastos ?? [])
+  const delViaje = useMonedaDelViaje(viaje)
   // null: ninguno · { nuevo: propuesta } · { id } del que se edita
   const [editando, setEditando] = useState(null)
 
   if (!datos) return <EstadoCarga error={error} onReintentar={recargar} />
   const { gastos, total, mi_parte, saldos, deudas } = datos
+  const monedas = [...new Set([delViaje, ...gastos.map(({ moneda }) => moneda)])].filter(Boolean)
 
   const nombre = (id) => quienEs(viaje, id)?.nombre ?? YA_NO_ESTA
   // Quien se bajó del viaje puede tener parte en un gasto, pero hay que marcarle a propósito
@@ -195,6 +215,7 @@ function Gastos({ viaje }) {
         <FormularioGasto
           propuesta={{ entre: viaje.participantes.map(({ id }) => id), ...editando.nuevo }}
           personas={gente}
+          monedas={monedas}
           onGuardar={guardar()}
           onCancelar={() => setEditando(null)}
         />
@@ -204,6 +225,7 @@ function Gastos({ viaje }) {
           Añadir gasto
         </button>
       )}
+      {!editando && <Conversor monedas={monedas} onApuntar={(nuevo) => setEditando({ nuevo })} />}
       {sinApuntar.length > 0 && !editando && (
         <details className="sin-apuntar">
           <summary>
@@ -257,6 +279,7 @@ function Gastos({ viaje }) {
                     <FormularioGasto
                       gasto={gasto}
                       personas={personasDe(gasto)}
+                      monedas={monedas}
                       onGuardar={guardar(gasto.id)}
                       onBorrar={() => borrar(gasto.id)}
                       onCancelar={() => setEditando(null)}
@@ -277,7 +300,10 @@ function Gastos({ viaje }) {
                         {diaCorto(gasto.fecha)}
                       </small>
                     </span>
-                    <strong>{enEuros(gasto.centimos)}</strong>
+                    <strong>
+                      {enEuros(gasto.centimos)}
+                      {gasto.moneda && <small>{enMoneda(gasto.importe, gasto.moneda)}</small>}
+                    </strong>
                     <span className="solo-lector">Editar</span>
                   </button>
                 </li>

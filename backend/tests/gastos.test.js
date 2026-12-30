@@ -106,6 +106,21 @@ describe.skipIf(!process.env.DATABASE_URL)('gastos', () => {
     expect((await eva('post', ruta, { ...cena, reserva_id: RESERVA })).status).toBe(409)
   })
 
+  it('guarda lo que se pagó en otra moneda, y las cuentas siguen en euros', async () => {
+    const enDirhams = { ...cena, centimos: 1824, moneda: 'MAD', importe: 20000 }
+    const { status, body } = await ana('post', ruta, enDirhams)
+    expect(status).toBe(201)
+    expect(body.gasto).toMatchObject(enDirhams)
+    expect((await eva('get', ruta)).body).toMatchObject({ total: 1824, mi_parte: 912 })
+    // Más de lo que cabe en un integer: rupias indonesias
+    expect((await ana('post', ruta, { ...cena, moneda: 'IDR', importe: 10_000_000_000 })).body.gasto.importe).toBe(1e10)
+    const enEuros = await ana('put', `${ruta}/${body.gasto.id}`, cena)
+    expect(enEuros.body.gasto).toMatchObject({ centimos: 5000, moneda: null, importe: null })
+    for (const mal of [{ moneda: 'MAD' }, { importe: 100 }, { moneda: 'EUR', importe: 100 }, { moneda: 'mad', importe: 100 }, { moneda: 'MAD', importe: 1.5 }]) {
+      expect((await ana('post', ruta, { ...cena, ...mal })).status).toBe(400)
+    }
+  })
+
   it('nadie de fuera los ve ni los toca', async () => {
     const { id } = (await ana('post', ruta, cena)).body.gasto
     expect((await sol('get', ruta)).status).toBe(404)

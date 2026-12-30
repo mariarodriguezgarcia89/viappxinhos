@@ -50,6 +50,7 @@ App web privada: se entra en cada viaje con una invitación. Está pensada para 
 
 ### Cuentas claras
 - Quién pagó, cuánto toca a cada persona y quién debe a quién, con el menor número de pagos posible.
+- **Gastos en otras monedas** y conversor, con el cambio oficial de cada día de [Frankfurter](https://frankfurter.dev).
 - **El rincón de la morosidad**: quien debe dinero encoge y cría telarañas.
 
 ### Echarse unas risas
