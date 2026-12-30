@@ -151,6 +151,17 @@ const costura = (p, m, lado, g = 2.4) => {
 // 'pierna' se llama una vez por lado y 'encima', al final.
 export const PANTALONES = {
   largo: { nombre: 'Largo', pierna: (p, m, lado) => [{ d: pernera(m, lado, m.grosorPierna, 1), c: tela(p, lado) }] },
+  ancho: {
+    nombre: 'Anchos',
+    pierna: (p, m, lado) => {
+      const { rodilla: [x, y], pie } = m.pierna(lado)
+      const bajos = pie[1] - 14
+      return [
+        { d: pernera(m, lado, m.grosorPierna + 15, 1, 3), c: tela(p, lado) },
+        { d: `M${x - 11} ${y}L${x + 7} ${y + 6}M${pie[0] - 12} ${bajos - 10}L${pie[0] + 8} ${bajos - 5}M${pie[0] - 6} ${bajos + 1}L${pie[0] + 13} ${bajos - 3}`, c: p.pantalonOscuro, g: 2.4 },
+      ]
+    },
+  },
   corto: { nombre: 'Corto', pierna: (p, m, lado) => [{ d: pernera(m, lado, m.grosorPierna, 0.36), c: tela(p, lado) }] },
   campana: { nombre: 'De campana', pierna: (p, m, lado) => [{ d: pernera(m, lado, m.grosorPierna, 1, 9), c: tela(p, lado) }] },
   rotos: {
@@ -245,6 +256,12 @@ export const ROPAS = {
   camiseta: {
     nombre: 'Camiseta',
     manga: 'corta',
+    estampa: true,
+    formas: (p, m) => [...base(p, m), bajo(p, m), escote(p.ropaClara)],
+  },
+  mangalarga: {
+    nombre: 'De manga larga',
+    manga: 'larga',
     estampa: true,
     formas: (p, m) => [...base(p, m), bajo(p, m), escote(p.ropaClara)],
   },
@@ -356,6 +373,10 @@ export const ROPAS = {
 const CORAZON = ['............', '..##....##..', '.####..####.', '############', '############', '############', '.##########.', '..########..', '...######...', '....####....', '.....##.....', '............']
 const CALAVERA = ['..########..', '.##########.', '############', '##..####..##', '##..####..##', '############', '.####..####.', '..########..', '..#.#..#.#..', '..#.#..#.#..', '............', '............']
 const RAYO = ['......####..', '.....####...', '....####....', '...####.....', '..########..', '.....####...', '....####....', '....###.....', '...###......', '...##.......', '..##........', '............']
+const JAULA = ['.....#......', '...#####....', '..#.#.#.#...', '.#..#.#..#..', '.#..#.#..#..', '.#########..', '.#..#.#..#..', '.#..#.#..#..', '.#########..', '..#######...', '............', '............']
+// Con sus propios colores, y un poco más alta que los demás
+const GUITARRA = ['.........mm', '........mmm', '........cm.', '.......cc..', '......cc...', '.r...cc.r..', 'rrr.cc.rr..', 'rrrccrrr...', '.rrnnrr....', '.brccrrr...', 'brrnnrrr...', 'brrrrrr....', '.bbbrr.....']
+const COLOR_GUITARRA = { r: '#d8302f', b: '#9c1f26', c: '#ecdcb8', m: '#c98f4a', n: '#17191d' }
 const dibujoDe = (nombre, filas) => ({
   nombre,
   d: filas
@@ -369,6 +390,16 @@ export const ESTAMPAS = {
   rayo: dibujoDe('Rayo', RAYO),
   calavera: dibujoDe('Calavera', CALAVERA),
   barco: dibujoDe('Barco', ICONOS.barco),
+  guitarra: {
+    nombre: 'Guitarra',
+    formas: Object.entries(COLOR_GUITARRA).map(([letra, c]) => ({
+      c,
+      d: GUITARRA.flatMap((fila, y) =>
+        [...fila].map((una, x) => (una === letra ? caja(88 + x * 2, 198 + y * 2, 2, 2) : '')),
+      ).join(''),
+    })),
+  },
+  jaula: dibujoDe('Jaula', JAULA),
   avion: dibujoDe('Avión', ICONOS.avion),
   cubiertos: dibujoDe('Cubiertos', ICONOS.cubiertos),
   camara: dibujoDe('Cámara', ICONOS.camara),
