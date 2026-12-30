@@ -1,4 +1,4 @@
-![Portada de viAppxiños: una ría en pixel art y tres pantallas de la app](docs/capturas/portada.webp)
+![Portada de viAppxiños, «Amigos de ida y vuelta», con tres pantallas de la app](docs/capturas/portada.webp)
 
 <p align="center">
   <img alt="React" src="https://img.shields.io/badge/React-17302b?logo=react&logoColor=white">
@@ -12,6 +12,8 @@
 <p align="center"><a href="https://viappxinhos.vercel.app"><strong>Abrir la app →</strong></a></p>
 
 # viAppxiños
+
+*Amigos de ida y vuelta. Viajad juntos y seguid hablándoos después.*
 
 **Todo el viaje del grupo en un sitio: el plan, las reservas, las cuentas y quién lleva el adaptador.**
 

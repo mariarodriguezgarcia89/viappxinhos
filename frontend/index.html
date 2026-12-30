@@ -8,8 +8,67 @@
     <meta name="theme-color" content="#1f6b57" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>viAppxiños</title>
+    <style>
+      /* Portada mientras arranca la app (la quita src/carga.js) */
+      #carga {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        padding: clamp(0.75rem, 11vh - 3.4rem, 4.5rem) 1rem 0;
+        text-align: center;
+        color: #17302b;
+        background: #79b8a6 url(/carga.png) 50% 70% / cover no-repeat;
+        image-rendering: pixelated;
+        transition: opacity 0.3s;
+      }
+      #carga.fuera {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #carga img {
+        display: block;
+        width: min(19rem, 86%);
+        height: auto;
+        margin: 0 auto 0.4rem;
+      }
+      #carga p {
+        margin: 0;
+        font: 600 0.95rem/1.35 'Figtree Variable', system-ui, sans-serif;
+      }
+      #carga .lema {
+        font: 750 1.4rem/1.2 'Bricolage Grotesque Variable', system-ui, sans-serif;
+        letter-spacing: -0.02em;
+      }
+      #carga .paciencia {
+        position: absolute;
+        inset: auto 1rem max(4vh, 1rem);
+        color: #fff;
+        text-shadow: 0 1px 3px #17302b;
+        animation: aparecer 0.4s 4s both;
+      }
+      @keyframes aparecer {
+        from {
+          opacity: 0;
+        }
+      }
+      /* En pantallas anchas, el dibujo no llega de lado a lado: se enseña como una postal */
+      @media (min-aspect-ratio: 7/10) {
+        #carga {
+          inset: 0 auto 0 50%;
+          width: min(100vw, 49vh);
+          transform: translateX(-50%);
+          box-shadow: 0 0 0 100vmax #1f6b57;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="carga" role="status">
+      <img src="/logo.svg" width="520" height="132" alt="viAppxiños" />
+      <p class="lema">Amigos de ida y vuelta</p>
+      <p>Viajad juntos y seguid hablándoos después</p>
+      <p class="paciencia">Un momento, haciendo las maletas…</p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

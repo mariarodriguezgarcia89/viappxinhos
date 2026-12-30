@@ -9,8 +9,13 @@ function AccesoLayout({ titulo, tipo, cambio, children }) {
     <div className={`acceso acceso-${tipo}`}>
       <header className="acceso-portada">
         <div className="acceso-marca">
-          <h1>viAppxiños</h1>
-          <p>Organiza tus viajes en un solo sitio.</p>
+          <h1>
+            <img src="/logo.svg" width="520" height="132" alt="viAppxiños" />
+          </h1>
+          <p>
+            <strong>Amigos de ida y vuelta</strong>
+            <span>Viajad juntos y seguid hablándoos después</span>
+          </p>
         </div>
         <EscenaCosta />
       </header>

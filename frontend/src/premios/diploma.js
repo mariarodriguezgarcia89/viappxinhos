@@ -7,13 +7,18 @@ export const ANCHO = 900
 export const ALTO = 1200
 const TITULOS = '"Bricolage Grotesque Variable", system-ui, sans-serif'
 const TEXTO = '"Figtree Variable", system-ui, sans-serif'
-const LOGO = '"Jersey 10", system-ui, sans-serif'
 const TINTA = '#17302b'
 const PAPEL = '#fffdf9'
 
-// Sin esto, la primera vez saldría con la letra del sistema
-export const cargarLetras = () =>
-  Promise.all([`700 60px ${TITULOS}`, `500 30px ${TEXTO}`, `44px ${LOGO}`].map((letra) => document.fonts.load(letra, 'añ'))).catch(() => {})
+const LOGO = { ancho: 520, alto: 132 }
+let logo
+
+// Sin esto, la primera vez saldría con la letra del sistema y sin logotipo
+export const cargarLetras = () => {
+  logo ??= Object.assign(new Image(), { src: '/logo.svg' })
+  const letras = [`700 60px ${TITULOS}`, `500 30px ${TEXTO}`].map((letra) => document.fonts.load(letra, 'añ'))
+  return Promise.all([...letras, logo.decode()]).catch(() => {})
+}
 
 export function pintarDiploma(lienzo, { premio, ganan, viaje, fechas }) {
   const c = lienzo.getContext('2d')
@@ -84,5 +89,9 @@ export function pintarDiploma(lienzo, { premio, ganan, viaje, fechas }) {
   const nombres = new Intl.ListFormat('es').format(ganan.map(({ nombre }) => nombre))
   escribir(nombres, suelo + 104, { letra: TITULOS, peso: 700, tam: 64 })
   escribir(`${viaje.nombre} · ${fechas}`, suelo + 184, { letra: TEXTO, tam: 28, color: '#5b6a64' })
-  escribir('viAppxiños', suelo + 224, { letra: LOGO, peso: 400, tam: 44, color: '#1f6b57' })
+  if (logo?.naturalWidth) {
+    const alto = 52
+    const ancho = (alto * LOGO.ancho) / LOGO.alto
+    c.drawImage(logo, centro - ancho / 2, suelo + 230, ancho, alto)
+  }
 }

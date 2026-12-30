@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 
 const PDF = 'node_modules/pdfjs-dist/wasm'
 const DE_PDF = ['jbig2.wasm', 'openjpeg.wasm', 'qcms_bg.wasm']
-const SUELTOS = ['/', '/manifest.webmanifest', '/favicon.svg', '/icono-192.png']
+const SUELTOS = ['/', '/manifest.webmanifest', '/favicon.svg', '/icono-192.png', '/logo.svg', '/carga.png']
 
 // Apunta en el service worker qué archivos hay que guardar para abrir la app sin conexión, y copia lo
 // que necesita el lector de PDF.
