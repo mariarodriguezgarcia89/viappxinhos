@@ -8,7 +8,7 @@ import { calcularDeudas, calcularSaldos, repartir } from '../viajes/cuentas.js'
 import { esquemaGasto, esquemaPago } from '../viajes/esquemas.js'
 
 // El orden es el de los parámetros de las consultas.
-const CAMPOS = ['concepto', 'centimos', 'categoria', 'fecha', 'pagado_por', 'entre', 'reserva_id']
+const CAMPOS = ['concepto', 'centimos', 'categoria', 'fecha', 'pagado_por', 'entre', 'reserva_id', 'moneda', 'importe']
 const COLUMNAS = ['id', ...CAMPOS, 'es_pago'].join(', ')
 // Guardar sin cambiar nada no avisa a nadie. (old y new en RETURNING: PostgreSQL 18.)
 const CAMBIADO = "to_jsonb(old) - 'updated_at' <> to_jsonb(new) - 'updated_at' AS cambiado"

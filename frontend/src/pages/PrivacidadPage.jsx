@@ -94,6 +94,10 @@ function PrivacidadPage() {
           alguna, se busca con Photon. No les mandamos tu nombre ni tu cuenta.
         </p>
         <p>
+          El cambio de moneda es de Frankfurter. Al apuntar un gasto en otra moneda o usar el conversor, tu navegador
+          le pide a cuánto está esa moneda ese día, con tu dirección IP. No le mandamos el importe.
+        </p>
+        <p>
           Si activas las notificaciones, guardamos la dirección que da tu navegador para avisar a ese dispositivo. Los
           avisos llegan cifrados a través del servicio de tu navegador (Google, Apple, Mozilla o Microsoft). Al
           desactivarlas o borrar tu cuenta, se borra esa dirección.

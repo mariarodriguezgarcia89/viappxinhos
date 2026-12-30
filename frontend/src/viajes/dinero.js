@@ -2,6 +2,10 @@ const formato = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'E
 
 export const enEuros = (centimos) => formato.format(centimos / 100)
 
+// Las que no llevan decimales (yenes, pesos chilenos) salen sin ellos
+export const enMoneda = (centesimas, moneda) =>
+  new Intl.NumberFormat('es-ES', { style: 'currency', currency: moneda, useGrouping: 'always' }).format(centesimas / 100)
+
 // Para el campo de texto: 1250 → '12,50'
 export const paraEscribir = (centimos) => (centimos ? (centimos / 100).toFixed(2).replace('.', ',') : '')
 

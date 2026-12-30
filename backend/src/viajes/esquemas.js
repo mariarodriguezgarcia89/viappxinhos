@@ -156,19 +156,30 @@ const persona = z.uuid({ error: 'Elige a alguien del grupo' })
 // Los mismos valores que admite la columna gastos.categoria
 const CATEGORIAS = ['comida', 'alojamiento', 'transporte', 'actividad', 'compra', 'otro']
 
-export const esquemaGasto = z.object({
-  concepto: texto('Concepto', 120),
-  centimos,
-  categoria: z.enum(CATEGORIAS, { error: 'Elige una categoría de la lista' }),
-  fecha,
-  pagado_por: persona,
-  entre: z
-    .array(persona)
-    .min(1, 'Elige al menos a una persona')
-    .max(50, 'Demasiada gente')
-    .transform((personas) => [...new Set(personas)]),
-  reserva_id: opcional(z.uuid({ error: 'La reserva no es válida' })),
-})
+// 'centimos' son euros siempre, y es lo que cuenta. Si se pagó en otra moneda, 'moneda' e 'importe'
+// (en centésimas) dicen cuánto fue.
+export const esquemaGasto = z
+  .object({
+    concepto: texto('Concepto', 120),
+    centimos,
+    categoria: z.enum(CATEGORIAS, { error: 'Elige una categoría de la lista' }),
+    fecha,
+    pagado_por: persona,
+    entre: z
+      .array(persona)
+      .min(1, 'Elige al menos a una persona')
+      .max(50, 'Demasiada gente')
+      .transform((personas) => [...new Set(personas)]),
+    reserva_id: opcional(z.uuid({ error: 'La reserva no es válida' })),
+    moneda: opcional(z.string().regex(/^(?!EUR)[A-Z]{3}$/, 'Elige una moneda de la lista')),
+    importe: opcional(
+      z.int({ error: 'Escribe un importe, como 12,50' }).min(1, 'Escribe un importe, como 12,50').max(1e12, 'El importe es demasiado alto'),
+    ),
+  })
+  .refine((gasto) => (gasto.moneda === null) === (gasto.importe === null), {
+    path: ['importe'],
+    message: 'Hacen falta el importe y la moneda',
+  })
 
 export const esquemaPago = z
   .object({ de: persona, a: persona, centimos, fecha })
