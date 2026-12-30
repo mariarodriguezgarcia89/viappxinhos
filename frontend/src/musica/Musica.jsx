@@ -56,7 +56,7 @@ function Musica({ viaje, onCambio }) {
       <div className="musica-cinta">
         <Icono nombre="cinta" tam={48} />
         <span>
-          <strong>{musica ? (musica.titulo ?? 'La lista del viaje') : 'La música del viaje'}</strong>
+          <strong>{musica ? (musica.titulo ?? 'La lista del viaje') : 'Aún no hay lista'}</strong>
           <small>{musica ? 'Lista de Spotify' : 'Una lista de Spotify para todo el grupo'}</small>
         </span>
       </div>

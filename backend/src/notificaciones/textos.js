@@ -17,16 +17,16 @@ const TEXTOS = {
   transporte_borrado: ['reservas', una((x) => `ha borrado el transporte ${x}`, (n) => `ha borrado ${n} transportes`)],
   documento_nuevo: ['reservas', una((x) => `ha guardado «${x}» en los documentos`, (n) => `ha guardado ${n} documentos`)],
   reserva_mantenida: ['reservas', una((x) => `dice que os quedáis con «${x}»`, (n) => `dice que os quedáis con ${n} reservas`)],
-  musica: ['grupo', (x) => (x ? `ha puesto la música del viaje: «${x}»` : 'ha puesto la música del viaje')],
+  musica: ['musica', (x) => (x ? `ha puesto la música del viaje: «${x}»` : 'ha puesto la música del viaje')],
   foto_album: ['album', (x, n) => (n > 1 ? `ha subido ${n} fotos al álbum` : 'ha subido una foto al álbum')],
   gasto_nuevo: ['gastos', una((x) => `ha apuntado el gasto «${x}»`, (n) => `ha apuntado ${n} gastos`)],
   pago_nuevo: ['gastos', una((x) => `ha apuntado un pago: ${x}`, (n) => `ha apuntado ${n} pagos`)],
   equipaje_asignado: ['equipaje', una((x) => `cuenta contigo para llevar «${x}»`, (n) => `cuenta contigo para llevar ${n} cosas`)],
-  tarea_asignada: ['grupo', una((x) => `cuenta contigo para «${x}»`, (n) => `cuenta contigo para ${n} tareas`)],
-  ruleta_girada: ['grupo', una((x) => `ha girado la ruleta: ${x}`, (n) => `ha girado la ruleta ${n} veces`)],
-  premios_abiertos: ['grupo', () => 'ha abierto los sobres: ya hay premios del viaje'],
-  votacion_nueva: ['grupo', una((x) => `pide tu voto: «${x}»`, (n) => `pide tu voto en ${n} votaciones`)],
-  votacion_cerrada: ['grupo', una((x) => `ha cerrado la votación «${x}»`, (n) => `ha cerrado ${n} votaciones`)],
+  tarea_asignada: ['tareas', una((x) => `cuenta contigo para «${x}»`, (n) => `cuenta contigo para ${n} tareas`)],
+  ruleta_girada: ['ruleta', una((x) => `ha girado la ruleta: ${x}`, (n) => `ha girado la ruleta ${n} veces`)],
+  premios_abiertos: ['premios', () => 'ha abierto los sobres: ya hay premios del viaje'],
+  votacion_nueva: ['votaciones', una((x) => `pide tu voto: «${x}»`, (n) => `pide tu voto en ${n} votaciones`)],
+  votacion_cerrada: ['votaciones', una((x) => `ha cerrado la votación «${x}»`, (n) => `ha cerrado ${n} votaciones`)],
 }
 
 // El mensaje para el móvil, o null si ese aviso no suena.

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import Avatar from '../avatar/Avatar.jsx'
 import Retrato from '../avatar/Retrato.jsx'
@@ -89,12 +90,19 @@ function Participantes({ viaje, onCambio }) {
           </li>
         ))}
       </ul>
-      {yo?.avatar && (
-        <button type="button" className="secundario" onClick={() => setEligiendo(true)}>
-          <Icono nombre="persona" />
-          ¿Cómo vas hoy?
-        </button>
-      )}
+      <div className="botones">
+        {yo?.avatar && (
+          <button type="button" className="secundario" onClick={() => setEligiendo(true)}>
+            ¿Cómo vas hoy?
+          </button>
+        )}
+        {viaje.codigo_invitacion && (
+          <Link className="boton secundario" to={`/viajes/${viaje.id}/invitar`}>
+            <Icono nombre="mas" />
+            Invitar
+          </Link>
+        )}
+      </div>
       {eligiendo && <ComoVas persona={yo} delDia={delDia} onPoner={poner} onCerrar={() => setEligiendo(false)} />}
     </>
   )

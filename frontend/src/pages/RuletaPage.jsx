@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import Retrato from '../avatar/Retrato.jsx'
-import Cabecera from '../components/Cabecera.jsx'
-import EstadoCarga from '../components/EstadoCarga.jsx'
 import Icono from '../components/Icono.jsx'
 import Vacio from '../components/Vacio.jsx'
 import Rueda from '../ruleta/Rueda.jsx'
+import Seccion from '../viajes/Seccion.jsx'
 import { DURACION, EN_JUEGO, LARGO_MAXIMO, giroHasta } from '../ruleta/rueda.js'
 import { haceCuanto } from '../viajes/fechas.js'
 import { quienEs } from '../viajes/personas.js'
@@ -153,15 +151,6 @@ function Ruleta({ viaje }) {
   )
 }
 
-function RuletaPage() {
-  const { viajeId } = useParams()
-  const { datos, error, recargar } = useDatos(`/viajes/${viajeId}`)
-  return (
-    <section>
-      <Cabecera titulo="La ruleta" volver={`/viajes/${viajeId}/grupo`} a="Volver al grupo" />
-      {datos ? <Ruleta viaje={datos.viaje} /> : <EstadoCarga error={error} onReintentar={recargar} />}
-    </section>
-  )
-}
+const RuletaPage = () => <Seccion id="ruleta" titulo="La ruleta" Contenido={Ruleta} />
 
 export default RuletaPage

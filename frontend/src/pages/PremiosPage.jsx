@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react'
-import { useParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import Retrato from '../avatar/Retrato.jsx'
 import BotonConfirmar from '../components/BotonConfirmar.jsx'
-import Cabecera from '../components/Cabecera.jsx'
 import EstadoCarga from '../components/EstadoCarga.jsx'
 import Icono from '../components/Icono.jsx'
 import Vacio from '../components/Vacio.jsx'
 import Diploma from '../premios/Diploma.jsx'
+import Seccion from '../viajes/Seccion.jsx'
 import { PREMIOS } from '../premios/premios.js'
 import { diaCorto, fechaDeHoy } from '../viajes/fechas.js'
 import { useDatos } from '../viajes/useDatos.js'
@@ -224,15 +223,6 @@ function Premios({ viaje }) {
   )
 }
 
-function PremiosPage() {
-  const { viajeId } = useParams()
-  const { datos, error, recargar } = useDatos(`/viajes/${viajeId}`)
-  return (
-    <section>
-      <Cabecera titulo="Premios del viaje" volver={`/viajes/${viajeId}/grupo`} a="Volver al grupo" />
-      {datos ? <Premios viaje={datos.viaje} /> : <EstadoCarga error={error} onReintentar={recargar} />}
-    </section>
-  )
-}
+const PremiosPage = () => <Seccion id="premios" titulo="Premios del viaje" Contenido={Premios} />
 
 export default PremiosPage
