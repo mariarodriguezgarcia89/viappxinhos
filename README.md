@@ -131,6 +131,17 @@ npm test
 
 Vercel y Render despliegan solos cada cambio que llega a `main`.
 
+## 🤖 App de Android
+
+`android/` es la web a pantalla completa sobre el Chrome del móvil (Trusted Web Activity). Así funcionan las notificaciones y la voz, y se actualiza sola con cada despliegue: solo hay que compilarla otra vez si cambia algo de esa carpeta.
+
+```powershell
+cd android
+.\gradlew.bat assembleRelease
+```
+
+Hacen falta el SDK de Android, un JDK 17 o posterior y la clave de firma en `android/firma/` (`viappxinhos.jks` y `firma.properties`, con `clave=`), que no está en el repositorio. La web reconoce la firma con `frontend/public/.well-known/assetlinks.json`: si cambia la clave, hay que cambiar también esa huella.
+
 ## 📄 Licencia
 Todos los derechos reservados. El código está aquí para que se pueda ver, como parte de mi portfolio, pero no se puede usar ni copiar sin mi permiso. Más en [LICENSE](LICENSE).
 

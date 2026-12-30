@@ -1,0 +1,9 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+# La clave con la que se firma la app: nunca en el repositorio
+firma/
+*.jks
+*.apk
+*.aab
