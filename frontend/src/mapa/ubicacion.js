@@ -51,5 +51,5 @@ export function useUbicacion() {
     else setEstado({ pidiendo: false, punto: null, fallo: SIN_SENAL })
   }, [])
 
-  return { ...estado, pedir }
+  return { ...estado, sinPermiso: estado.fallo === SIN_PERMISO, pedir }
 }

@@ -96,7 +96,7 @@ function PrivacidadPage() {
         </p>
         <p>
           Si en el mapa pulsas «Dónde estoy», tu ubicación se usa en tu dispositivo para enseñártela mientras lo tienes
-          abierto. No la guardamos ni la ve tu grupo, pero el mapa pide a OpenStreetMap las imágenes de esa zona.
+          abierto. Si enciendes «Avísame al pasar cerca», también mientras uses la app durante un viaje, para compararla con vuestros planes. No la guardamos ni la ve tu grupo, pero el mapa pide a OpenStreetMap las imágenes de esa zona.
         </p>
         <p>
           La previsión del tiempo es de Open-Meteo. Al abrir el itinerario o el grupo de un viaje, tu navegador
