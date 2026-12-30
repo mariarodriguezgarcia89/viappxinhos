@@ -51,7 +51,7 @@ self.addEventListener('push', (evento) => {
   evento.waitUntil(Promise.all([
     self.registration.showNotification(titulo ?? 'viAppxiños', {
       body: texto ?? 'Hay novedades en tus viajes',
-      icon: '/icono-192.png',
+      icon: '/corazon-192.png',
       badge: '/insignia-96.png',
       tag: etiqueta,
       lang: 'es',
