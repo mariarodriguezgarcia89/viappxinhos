@@ -59,6 +59,9 @@ function reunir(viaje, actividades, alojamientos, transportes) {
   ]
 }
 
+// Para que el mensaje no se quede fuera de la pantalla
+const aLaVista = (nodo) => nodo?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+
 function Mapa({ viaje, actividades, transportes }) {
   const { hay, puntos, guardar, error, recargar } = useCoordenadas(viaje.id)
   const reservas = useDatos(`/viajes/${viaje.id}/alojamientos`)
@@ -70,6 +73,7 @@ function Mapa({ viaje, actividades, transportes }) {
   const [fallo, setFallo] = useState('')
   const ubicacion = useUbicacion()
   const [centrarme, setCentrarme] = useState(0)
+  const [pedidaPor, setPedidaPor] = useState(null) // lo que falla se dice al lado de lo que se ha tocado
   const avisarCerca = useCerca()
   const { sinPermiso } = ubicacion
   useEffect(() => {
@@ -143,6 +147,14 @@ function Mapa({ viaje, actividades, transportes }) {
     }
   }
 
+  const falloUbicacion = (quien) =>
+    ubicacion.fallo &&
+    pedidaPor === quien && (
+      <p ref={aLaVista} role="alert" className="error">
+        {ubicacion.fallo}
+      </p>
+    )
+
   return (
     <>
       {dias.length > 1 && (
@@ -173,6 +185,7 @@ function Mapa({ viaje, actividades, transportes }) {
               className="secundario donde-estoy"
               aria-busy={ubicacion.pidiendo && !ubicacion.punto}
               onClick={() => {
+                setPedidaPor('mapa')
                 ubicacion.pedir()
                 setCentrarme((n) => n + 1)
               }}
@@ -183,11 +196,7 @@ function Mapa({ viaje, actividades, transportes }) {
           )}
         </div>
       </Suspense>
-      {ubicacion.fallo && (
-        <p role="alert" className="error">
-          {ubicacion.fallo}
-        </p>
-      )}
+      {falloUbicacion('mapa')}
       {fallo && (
         <p role="alert" className="error">
           {fallo}
@@ -201,6 +210,7 @@ function Mapa({ viaje, actividades, transportes }) {
           className="fila avisar-cerca"
           onClick={() => {
             ponerCerca(!avisarCerca)
+            setPedidaPor('cerca')
             if (!avisarCerca) ubicacion.pedir() // aquí se pide el permiso, y se ve si falla
           }}
         >
@@ -212,6 +222,7 @@ function Mapa({ viaje, actividades, transportes }) {
           <span className="interruptor" aria-hidden="true" />
         </button>
       )}
+      {falloUbicacion('cerca')}
       {siguiente && (
         <p role="status" className="suave">
           Buscando {siguiente.lugar}…
