@@ -9,6 +9,7 @@ import Vacio from '../components/Vacio.jsx'
 import Rueda from '../ruleta/Rueda.jsx'
 import { DURACION, EN_JUEGO, LARGO_MAXIMO, giroHasta } from '../ruleta/rueda.js'
 import { haceCuanto } from '../viajes/fechas.js'
+import { quienEs } from '../viajes/personas.js'
 import { useDatos } from '../viajes/useDatos.js'
 import { useEnvio } from '../viajes/useEnvio.js'
 
@@ -65,7 +66,7 @@ function Ruleta({ viaje }) {
     setSalido({ persona: juegan.find(({ id }) => id === tirada.elegida_id), texto: tirada.texto })
     recargar()
   })
-  const nombreDe = (id) => participantes.find((persona) => persona.id === id)?.nombre
+  const nombreDe = (id) => quienEs(viaje, id)?.nombre
 
   if (participantes.length < 2) return <Vacio icono="ruleta">Para girar la ruleta hace falta alguien más en el viaje.</Vacio>
   return (

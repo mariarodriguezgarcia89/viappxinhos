@@ -7,6 +7,7 @@ import Clave from './Clave.jsx'
 import Detalle from './Detalle.jsx'
 import PlazoCancelar from './PlazoCancelar.jsx'
 import { diaCorto } from './fechas.js'
+import { quienEs } from './personas.js'
 import { SITIOS } from './sitios.js'
 import { useEnvio } from './useEnvio.js'
 
@@ -31,7 +32,7 @@ function Claves({ numero, pin }) {
 
 function Alojamiento({ alojamiento, viaje, onEditar, onBorrar, onMantener }) {
   const { enviando, error, enviar } = useEnvio(onBorrar)
-  const quien = viaje.participantes.find((persona) => persona.id === alojamiento.reservado_por)
+  const quien = quienEs(viaje, alojamiento.reservado_por)
   const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alojamiento.direccion)}`
   return (
     <article className="tarjeta alojamiento">

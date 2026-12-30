@@ -4,6 +4,7 @@ import CampoFormulario from '../components/CampoFormulario.jsx'
 import ElegirFoto from '../fotos/ElegirFoto.jsx'
 import { useFoto } from '../fotos/useFoto.js'
 import CargarReserva from './CargarReserva.jsx'
+import { grupoCon } from './personas.js'
 import { SITIOS } from './sitios.js'
 import { useEnvio } from './useEnvio.js'
 
@@ -88,7 +89,7 @@ function FormularioAlojamiento({ alojamiento, viaje, onGuardar, onCancelar }) {
           </CampoFormulario>
           <CampoFormulario {...opcional('reservado_por')} etiqueta="Reservó" como="select">
             <option value="">Sin indicar</option>
-            {viaje.participantes.map((persona) => (
+            {grupoCon(viaje, alojamiento?.reservado_por).map((persona) => (
               <option key={persona.id} value={persona.id}>
                 {persona.nombre}
               </option>

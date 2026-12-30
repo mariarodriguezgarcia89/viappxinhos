@@ -4018,3 +4018,221 @@ button.elegir-archivo {
   gap: 0.6rem;
   padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* Si alguien se baja del viaje */
+.hecho {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--color-menta);
+  border-radius: var(--radio-control);
+  overflow-wrap: anywhere;
+}
+
+.salir-del-viaje .fila span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.salir-del-viaje .fila small {
+  display: block;
+  color: var(--color-suave);
+  font-weight: 400;
+}
+
+.salir-del-viaje .sin-avatar {
+  flex-shrink: 0;
+  width: 46px;
+  height: 50px;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.viaje > .fila-peligro,
+.borrar-viaje {
+  margin-top: 0.75rem;
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.casilla input,
+.baja-asumir input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-primario);
+}
+
+.baja {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.baja .quien-juega small {
+  color: var(--color-suave);
+}
+
+.baja-escena {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.1rem;
+  padding: 1rem 1rem 0;
+  background: #cfe3ea;
+  border-radius: var(--radio);
+}
+
+.baja-escena svg {
+  flex-shrink: 0;
+}
+
+.baja-escena > div {
+  align-self: center;
+  min-width: 0;
+  padding-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.baja-escena h2 {
+  margin: 0 0 0.6rem;
+}
+
+.baja-escena p {
+  position: relative;
+  width: fit-content;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  background: var(--color-tarjeta);
+  border-radius: 14px;
+}
+
+/* El pico del bocadillo, hacia el personaje */
+.baja-escena p::before {
+  content: '';
+  position: absolute;
+  top: 0.9rem;
+  left: -9px;
+  border: solid transparent;
+  border-width: 6px 10px 6px 0;
+  border-right-color: var(--color-tarjeta);
+}
+
+.baja-bloque {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem 1rem;
+}
+
+.baja-bloque h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.baja-bloque ul {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.baja-bloque li {
+  display: flex;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.baja-bloque li > span:last-child {
+  min-width: 0;
+}
+
+.baja-bloque li strong,
+.baja-bloque li small {
+  display: block;
+}
+
+.baja-bloque li small {
+  color: var(--color-suave);
+}
+
+.baja-bloque li .ojo {
+  color: #8a5600;
+  font-weight: 600;
+}
+
+.baja-bloque li[data-plazo='a-tiempo'] .loseta-icono {
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.baja-bloque li:not([data-plazo='a-tiempo']) .loseta-icono {
+  background: #ece6d8;
+  color: var(--color-suave);
+}
+
+.baja-saldo {
+  display: grid;
+  padding: 0.75rem 1rem;
+  background: var(--color-menta);
+  border-radius: var(--radio-control);
+}
+
+.baja-saldo[data-debe='true'] {
+  background: #fbeedb;
+}
+
+.baja-saldo strong {
+  font-family: var(--fuente-titulos);
+  font-size: 1.8rem;
+  line-height: 1.15;
+}
+
+.baja-reparto {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.baja-reparto .icono {
+  margin-top: 2px;
+  color: var(--color-primario);
+}
+
+.baja-asumir fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.baja-asumir label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+
+.baja-asumir label span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.baja-cosas li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: 0.55rem;
+  background: var(--color-primario);
+}

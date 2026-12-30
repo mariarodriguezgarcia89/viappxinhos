@@ -9,6 +9,7 @@ import FormularioGasto from './FormularioGasto.jsx'
 import { CATEGORIAS } from './categorias.js'
 import { enEuros, euros } from './dinero.js'
 import { diaCorto, fechaDeHoy } from './fechas.js'
+import { quienEs } from './personas.js'
 import { useDatos } from './useDatos.js'
 import { useEnvio } from './useEnvio.js'
 
@@ -146,11 +147,16 @@ function Gastos({ viaje }) {
   if (!datos) return <EstadoCarga error={error} onReintentar={recargar} />
   const { gastos, total, mi_parte, saldos, deudas } = datos
 
-  const nombre = (id) => viaje.participantes.find((persona) => persona.id === id)?.nombre ?? YA_NO_ESTA
-  const personasDe = (gasto) => [
+  const nombre = (id) => quienEs(viaje, id)?.nombre ?? YA_NO_ESTA
+  // Quien se bajó del viaje puede tener parte en un gasto, pero hay que marcarle a propósito
+  const gente = [
     ...viaje.participantes,
+    ...(viaje.bajas ?? []).map((persona) => ({ ...persona, nombre: `${persona.nombre} (ya no va)` })),
+  ]
+  const personasDe = (gasto) => [
+    ...gente,
     ...[...new Set([gasto.pagado_por, ...gasto.entre])]
-      .filter((id) => !viaje.participantes.some((persona) => persona.id === id))
+      .filter((id) => !gente.some((persona) => persona.id === id))
       .map((id) => ({ id, nombre: YA_NO_ESTA })),
   ]
   // Quien va más por debajo del grupo, para que las cuentas se igualen solas
@@ -187,8 +193,8 @@ function Gastos({ viaje }) {
       )}
       {editando?.nuevo ? (
         <FormularioGasto
-          propuesta={editando.nuevo}
-          personas={viaje.participantes}
+          propuesta={{ entre: viaje.participantes.map(({ id }) => id), ...editando.nuevo }}
+          personas={gente}
           onGuardar={guardar()}
           onCancelar={() => setEditando(null)}
         />

@@ -6,6 +6,7 @@ import { validarId } from '../middlewares/requiereParticipante.js'
 import { validar } from '../middlewares/validar.js'
 import { tipoDeArchivo } from '../viajes/archivo.js'
 import { avisar } from '../viajes/avisar.js'
+import { sonDelViaje } from '../viajes/baja.js'
 import { esquemaTransporte } from '../viajes/esquemas.js'
 import { anadirMantener } from './cancelaciones.js'
 
@@ -60,12 +61,16 @@ async function estanEnElViaje(viajeId, personas) {
   return rows[0].cuantas === distintas.length
 }
 
-// Quien reserva y quienes viajan tienen que estar en el viaje.
+// Quienes viajan tienen que estar en el viaje. Quien reservó puede haberse bajado de él.
 async function comprobarPersonas(req, res, next) {
+  const { viajeId } = req.params
   const { reservado_por, viajeros } = req.body
-  const personas = { reservado_por: reservado_por ? [reservado_por] : [], viajeros }
-  for (const [campo, ids] of Object.entries(personas)) {
-    if (!(await estanEnElViaje(req.params.viajeId, ids))) {
+  const valen = {
+    reservado_por: !reservado_por || (await sonDelViaje(viajeId, [reservado_por])),
+    viajeros: await estanEnElViaje(viajeId, viajeros),
+  }
+  for (const [campo, vale] of Object.entries(valen)) {
+    if (!vale) {
       return res
         .status(400)
         .json({ error: 'Datos no válidos', detalles: [{ campo, mensaje: 'Elige a gente del grupo' }] })

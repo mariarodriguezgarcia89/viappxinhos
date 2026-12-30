@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import Avatar from '../avatar/Avatar.jsx'
 import EstadoCarga from '../components/EstadoCarga.jsx'
@@ -120,11 +120,18 @@ function TarjetaViaje({ viaje }) {
 function InicioPage() {
   const { usuaria } = useAuth()
   const { datos, error, recargar } = useDatos('/viajes')
+  const hecho = useLocation().state?.hecho // al volver de borrar un viaje o de bajarse de él
   useLlevarProximos(datos?.viajes)
 
   return (
     <section>
       <Saludo usuaria={usuaria} />
+      {hecho && (
+        <p className="hecho" role="status">
+          <Icono nombre="hecho" />
+          {hecho}
+        </p>
+      )}
       <OfrecerNotificaciones />
       <Cancelaciones />
       <Avisos />

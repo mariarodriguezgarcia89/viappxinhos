@@ -9,8 +9,8 @@ import { enEuros, leerImporte, paraEscribir } from './dinero.js'
 import { fechaDeHoy } from './fechas.js'
 import { useEnvio } from './useEnvio.js'
 
-// 'gasto' es el que se edita. En uno nuevo, 'propuesta' trae lo que se sepa (por ejemplo, de una reserva).
-// 'personas' es el grupo y quien ya no esté pero salga en ese gasto.
+// 'gasto' es el que se edita. En uno nuevo, 'propuesta' trae entre quiénes y lo que se sepa (por ejemplo, de
+// una reserva). 'personas' es el grupo y quien ya no esté.
 function FormularioGasto({ gasto, propuesta, personas, onGuardar, onBorrar, onCancelar }) {
   const { usuaria } = useAuth()
   const inicial = {
@@ -18,7 +18,7 @@ function FormularioGasto({ gasto, propuesta, personas, onGuardar, onBorrar, onCa
     categoria: 'comida',
     fecha: fechaDeHoy(),
     pagado_por: usuaria.id,
-    entre: personas.map(({ id }) => id),
+    entre: [],
     reserva_id: null,
     ...propuesta,
     ...gasto,

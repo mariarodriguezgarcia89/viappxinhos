@@ -4,6 +4,7 @@ import { httpError } from '../httpError.js'
 import { validar } from '../middlewares/validar.js'
 import { validarId } from '../middlewares/requiereParticipante.js'
 import { avisar } from '../viajes/avisar.js'
+import { sonDelViaje } from '../viajes/baja.js'
 import { esquemaAlojamiento } from '../viajes/esquemas.js'
 import { anadirMantener } from './cancelaciones.js'
 
@@ -47,15 +48,10 @@ anadirMantener(alojamientosRouter, 'alojamientos', 'nombre')
 const valores = (datos) => CAMPOS.map((campo) => datos[campo])
 const noEncontrado = () => httpError(404, 'Ese alojamiento no existe')
 
-// Quien figura como que ha reservado tiene que estar en el viaje.
+// Quien figura como que ha reservado tiene que estar en el viaje, o haberse bajado de él.
 async function comprobarQuienReserva(req, res, next) {
   const { reservado_por } = req.body
-  if (!reservado_por) return next()
-  const { rows } = await pool.query('SELECT 1 FROM participantes WHERE viaje_id = $1 AND usuaria_id = $2', [
-    req.params.viajeId,
-    reservado_por,
-  ])
-  if (rows[0]) return next()
+  if (!reservado_por || (await sonDelViaje(req.params.viajeId, [reservado_por]))) return next()
   res.status(400).json({
     error: 'Datos no válidos',
     detalles: [{ campo: 'reservado_por', mensaje: 'Elige a alguien del grupo' }],

@@ -8,8 +8,10 @@ import { requiereCreadora, requiereParticipante } from '../middlewares/requiereP
 import { esquemaCodigo, esquemaViaje } from '../viajes/esquemas.js'
 import { avisar } from '../viajes/avisar.js'
 import { generarCodigo } from '../viajes/codigo.js'
+import { notificar } from '../notificaciones/enviar.js'
 import { actividadesRouter } from './actividades.js'
 import { alojamientosRouter } from './alojamientos.js'
+import { bajasRouter, participantesRouter } from './bajas.js'
 import { documentosRouter } from './documentos.js'
 import { fotosRouter } from './fotos.js'
 import { gastosRouter } from './gastos.js'
@@ -92,7 +94,8 @@ export function crearViajesRouter({ maxIntentosCodigo = 20, maxGritos, maxTirada
       try {
         // Si ya participaba, se queda como estaba.
         alta = await pool.query(
-          'INSERT INTO participantes (viaje_id, usuaria_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+          `WITH vuelve AS (DELETE FROM bajas WHERE viaje_id = $1 AND usuaria_id = $2)
+           INSERT INTO participantes (viaje_id, usuaria_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
           [viaje.id, req.usuariaId],
         )
       } catch (err) {
@@ -103,9 +106,9 @@ export function crearViajesRouter({ maxIntentosCodigo = 20, maxGritos, maxTirada
     },
   )
 
-  // Un viaje con su gente. El código de invitación solo lo ve quien lo creó.
+  // Un viaje con su gente y quien se ha bajado. El código de invitación solo lo ve quien lo creó.
   router.get('/:viajeId', requiereParticipante, async (req, res) => {
-    const [viajes, participantes] = await Promise.all([
+    const [viajes, participantes, bajas] = await Promise.all([
       pool.query(`SELECT ${COLUMNAS}, codigo_invitacion FROM viajes WHERE id = $1`, [req.params.viajeId]),
       pool.query(
         `SELECT u.id, u.nombre, u.avatar, p.rol, ${ESTADO_DE_HOY}
@@ -114,10 +117,16 @@ export function crearViajesRouter({ maxIntentosCodigo = 20, maxGritos, maxTirada
          ORDER BY p.rol, p.unida_at`,
         [req.params.viajeId],
       ),
+      pool.query(
+        `SELECT u.id, u.nombre, u.avatar, b.transportes
+         FROM bajas b JOIN usuarias u ON u.id = b.usuaria_id
+         WHERE b.viaje_id = $1 ORDER BY b.created_at`,
+        [req.params.viajeId],
+      ),
     ])
     const { codigo_invitacion, ...viaje } = viajes.rows[0]
     if (req.rol === 'creadora') viaje.codigo_invitacion = codigo_invitacion
-    res.json({ viaje: { ...viaje, rol: req.rol, participantes: participantes.rows } })
+    res.json({ viaje: { ...viaje, rol: req.rol, participantes: participantes.rows, bajas: bajas.rows } })
   })
 
   router.put('/:viajeId', requiereParticipante, validar(esquemaViaje), async (req, res) => {
@@ -133,6 +142,26 @@ export function crearViajesRouter({ maxIntentosCodigo = 20, maxGritos, maxTirada
     res.json({ viaje })
   })
 
+  // Se borra entero, para todo el grupo. Al resto se le dice en el móvil: dentro de la app ya no hay dónde.
+  router.delete('/:viajeId', requiereParticipante, requiereCreadora, async (req, res) => {
+    const { viajeId } = req.params
+    const { rows: resto } = await pool.query(
+      'SELECT usuaria_id FROM participantes WHERE viaje_id = $1 AND usuaria_id <> $2',
+      [viajeId, req.usuariaId],
+    )
+    const { rows } = await pool.query(
+      'DELETE FROM viajes WHERE id = $1 RETURNING nombre, (SELECT nombre FROM usuarias WHERE id = $2) AS autora',
+      [viajeId, req.usuariaId],
+    )
+    if (rows[0]) {
+      notificar(
+        resto.map(({ usuaria_id }) => usuaria_id),
+        { titulo: rows[0].nombre, texto: `${rows[0].autora} ha borrado el viaje`, ruta: '/', etiqueta: `${viajeId}:fuera` },
+      )
+    }
+    res.status(204).end()
+  })
+
   // RF3: código nuevo. El anterior deja de servir.
   router.post('/:viajeId/codigo', requiereParticipante, requiereCreadora, async (req, res) => {
     const { rows } = await pool.query(
@@ -144,12 +173,14 @@ export function crearViajesRouter({ maxIntentosCodigo = 20, maxGritos, maxTirada
 
   router.use('/:viajeId/actividades', requiereParticipante, actividadesRouter)
   router.use('/:viajeId/alojamientos', requiereParticipante, alojamientosRouter)
+  router.use('/:viajeId/bajas', requiereParticipante, bajasRouter)
   router.use('/:viajeId/coordenadas', requiereParticipante, coordenadasRouter)
   router.use('/:viajeId/documentos', requiereParticipante, documentosRouter)
   router.use('/:viajeId/equipaje', requiereParticipante, equipajeRouter)
   router.use('/:viajeId/estado', requiereParticipante, estadoRouter)
   router.use('/:viajeId/gastos', requiereParticipante, gastosRouter)
   router.use('/:viajeId/gritos', requiereParticipante, crearGritosDelViajeRouter({ maxGritos }))
+  router.use('/:viajeId/participantes', requiereParticipante, participantesRouter)
   router.use('/:viajeId/premios', requiereParticipante, premiosRouter)
   router.use('/:viajeId/ruleta', requiereParticipante, crearRuletaRouter({ maxTiradas }))
   router.use('/:viajeId/tareas', requiereParticipante, tareasRouter)

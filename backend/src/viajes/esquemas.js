@@ -174,6 +174,11 @@ export const esquemaPago = z
   .object({ de: persona, a: persona, centimos, fecha })
   .refine((pago) => pago.de !== pago.a, { path: ['a'], message: 'Tienen que ser dos personas distintas' })
 
+// Los gastos en los que el resto se queda con la parte de quien se ha ido
+export const esquemaAsumir = z.object({
+  gastos: z.array(z.uuid({ error: 'Ese gasto no existe' })).min(1, 'Elige al menos un gasto').max(500, 'Demasiados gastos'),
+})
+
 // Un punto del mapa, o ninguno si se buscó y no se encontró
 export const esquemaCoordenadas = z
   .object({

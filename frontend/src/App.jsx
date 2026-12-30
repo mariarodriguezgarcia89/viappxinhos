@@ -14,6 +14,7 @@ import RegistroPage from './pages/RegistroPage.jsx'
 import PersonajePage from './pages/PersonajePage.jsx'
 import PrivacidadPage from './pages/PrivacidadPage.jsx'
 import AvisoLegalPage from './pages/AvisoLegalPage.jsx'
+import BajaPage from './pages/BajaPage.jsx'
 import CuentaPage from './pages/CuentaPage.jsx'
 import NuevoViajePage from './pages/NuevoViajePage.jsx'
 import ViajePage from './pages/ViajePage.jsx'
@@ -23,7 +24,9 @@ import UnirsePage from './pages/UnirsePage.jsx'
 // Cada pantalla se abre desde arriba. Al volver atrás, el navegador recupera por dónde ibas,
 // y al cambiar de apartado dentro de un viaje no se mueve.
 function useEmpezarArriba() {
-  const pantalla = useLocation().pathname.replace(/^(\/viajes\/[^/]+)\/(?!(?:grito|ruleta|premios)$).*/, '$1')
+  const pantalla = useLocation()
+    .pathname.replace(/\/baja\/.*/, '/baja')
+    .replace(/^(\/viajes\/[^/]+)\/(?!(?:grito|ruleta|premios|baja)$).*/, '$1')
   const tipo = useNavigationType()
   useLayoutEffect(() => {
     if (tipo !== 'POP') window.scrollTo(0, 0)
@@ -59,6 +62,7 @@ function App() {
             <Route path="/viajes/:viajeId/grito" element={<GritoPage />} />
             <Route path="/viajes/:viajeId/ruleta" element={<RuletaPage />} />
             <Route path="/viajes/:viajeId/premios" element={<PremiosPage />} />
+            <Route path="/viajes/:viajeId/baja/:personaId?" element={<BajaPage />} />
             <Route path="/viajes/:viajeId/:apartado?" element={<ViajePage />} />
             <Route path="/unirse/:codigo?" element={<UnirsePage />} />
           </Route>
