@@ -22,8 +22,9 @@ function pin({ tipo, icono, cuantos }, elegido) {
 }
 
 // 'pines': [{ clave, lat, lng, tipo, icono, titulo, cuantos, lejos }]. 'centro' es para cuando no hay ninguno.
+// 'yo' es dónde está quien mira ({ lat, lng, precision }) y 'centrarme' cambia cada vez que lo pide.
 // Con 'colocando' sale una mira en el centro: se mueve el mapa por debajo y se confirma.
-function LienzoMapa({ pines, elegido, onElegir, centro, colocando, onColocar, onCancelar }) {
+function LienzoMapa({ pines, elegido, onElegir, centro, yo, centrarme, colocando, onColocar, onCancelar }) {
   const caja = useRef(null)
   const mapa = useRef(null)
 
@@ -64,6 +65,30 @@ function LienzoMapa({ pines, elegido, onElegir, centro, colocando, onColocar, on
       mapa.current.fitBounds(puntos, { paddingTopLeft: [30, 60], paddingBottomRight: [30, 25], maxZoom: 16 })
     } else if (inicio) mapa.current.setView(JSON.parse(inicio), 13)
   }, [encuadre, inicio])
+
+  useEffect(() => {
+    if (!yo) return
+    const punto = [yo.lat, yo.lng]
+    const capa = L.layerGroup([
+      L.circle(punto, { radius: yo.precision, className: 'yo-precision', interactive: false }),
+      L.marker(punto, {
+        icon: L.divIcon({ className: 'yo-mapa', iconSize: [22, 22] }),
+        interactive: false,
+        keyboard: false,
+        alt: 'Estás aquí',
+        zIndexOffset: 500,
+      }),
+    ]).addTo(mapa.current)
+    return () => capa.remove()
+  }, [yo])
+
+  // Se centra al pedirlo y no con cada paso: así se puede mirar otra zona mientras se anda.
+  const centrado = useRef(0)
+  useEffect(() => {
+    if (!yo || centrado.current === centrarme) return
+    centrado.current = centrarme
+    mapa.current.setView([yo.lat, yo.lng], Math.max(mapa.current.getZoom(), 15))
+  }, [yo, centrarme])
 
   return (
     <div className="mapa">

@@ -91,6 +91,10 @@ function PrivacidadPage() {
           dirección IP. La ciudad se busca con Open-Meteo. No les mandamos tu nombre ni tu cuenta. Lo encontrado se guarda para no volver a buscarlo.
         </p>
         <p>
+          Si en el mapa pulsas «Dónde estoy», tu ubicación se usa en tu dispositivo para enseñártela mientras lo tienes
+          abierto. No la guardamos ni la ve tu grupo, pero el mapa pide a OpenStreetMap las imágenes de esa zona.
+        </p>
+        <p>
           La previsión del tiempo es de Open-Meteo. Al abrir el itinerario o el grupo de un viaje, tu navegador
           le pregunta dónde están las ciudades del viaje y qué tiempo hace allí, con tu dirección IP. Si no conoce
           alguna, se busca con Photon. No les mandamos tu nombre ni tu cuenta.

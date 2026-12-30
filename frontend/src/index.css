@@ -3009,6 +3009,35 @@ a.dato strong {
   line-height: 44px;
 }
 
+.con-ubicacion {
+  position: relative;
+}
+
+.donde-estoy {
+  position: absolute;
+  z-index: 1;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: auto;
+  background: var(--color-tarjeta);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 25%);
+}
+
+.yo-mapa {
+  background: #2b74d8;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 45%);
+}
+
+.yo-precision {
+  fill: #2b74d8;
+  fill-opacity: 0.14;
+  stroke: #2b74d8;
+  stroke-opacity: 0.35;
+  stroke-width: 1px;
+}
+
 .pin-mapa,
 .sitio-mapa {
   --color-tipo: #5a7a86;
