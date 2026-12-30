@@ -14,6 +14,8 @@ export default defineConfig({
       // Claves de mentira: en los tests no sale ninguna notificación de verdad.
       VAPID_PUBLICA: 'publica-de-prueba',
       VAPID_PRIVADA: 'privada-de-prueba',
+      BREVO_API_KEY: 'clave-de-prueba',
+      CORREO_REMITENTE: 'app@ejemplo.test',
       CRON_SECRET: 'secreto-de-los-recordatorios-de-prueba',
       JWT_SECRET: process.env.JWT_SECRET ?? 'secreto-solo-para-tests-0123456789abcdef',
     },

@@ -316,7 +316,8 @@ erDiagram
 
 | Tabla | Para qué | Requisito |
 |---|---|---|
-| `usuarias` | Cuentas con email y contraseña cifrada | RF1 |
+| `usuarias` | Cuentas con email y contraseña cifrada. `version_sesion` sube al cambiar la contraseña y cierra las sesiones anteriores | RF1 |
+| `recuperaciones` | Enlace vigente para recuperar la contraseña (solo su huella; vale una hora) | — |
 | `viajes` | Nombre, destino, fechas y código de invitación | RF2, RF3 |
 | `participantes` | Quién está en cada viaje y con qué rol | RF3, RF4 |
 | `actividades` | Itinerario por día, con tipo y enlace | RF5, RF6 |

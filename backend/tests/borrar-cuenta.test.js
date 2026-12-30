@@ -80,7 +80,7 @@ describe.skipIf(!hayBaseDeDatos)('DELETE /auth/yo', () => {
     await borrar('Ana')
     const conSesion = (ruta) => request(app).get(ruta).set('Authorization', `Bearer ${firmarToken(ids.Ana)}`)
     expect((await conSesion('/auth/yo')).status).toBe(401)
-    expect((await conSesion(`/viajes/${ids.Lisboa}`)).status).toBe(404)
+    expect((await conSesion(`/viajes/${ids.Lisboa}`)).status).toBe(401)
     expect((await borrar('Ana')).status).toBe(401)
     const login = await request(app).post('/auth/login').send({ email: 'ana@ejemplo.test', password })
     expect(login.status).toBe(401)

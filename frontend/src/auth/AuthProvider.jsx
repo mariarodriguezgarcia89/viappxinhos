@@ -81,6 +81,14 @@ function AuthProvider({ children }) {
     [guardarSesion],
   )
 
+  // Contraseña nueva con el enlace del correo
+  const restablecer = useCallback(
+    async (codigo, password) => {
+      await guardarSesion(await apiFetch('/auth/restablecer', { method: 'POST', body: { codigo, password } }))
+    },
+    [guardarSesion],
+  )
+
   // Petición a la API con la sesión puesta. Si ha caducado, se cierra y se vuelve al login.
   // Lo que se lee queda guardado en el dispositivo y, si no se llega al servidor, se devuelve esa copia.
   // Con 'fresco', no: o contesta el servidor o falla.
@@ -97,7 +105,8 @@ function AuthProvider({ children }) {
         }
         return datos
       } catch (err) {
-        if (err.status === 401) cerrarSesion()
+        // Si la sesión ya es otra (se ha cambiado la contraseña a la vez), esa sigue
+        if (err.status === 401 && localStorage.getItem(CLAVE_TOKEN) === token) cerrarSesion()
         if (leyendo && err.status === 404) await borrarBajo(ruta)
         const copia = leyendo && !fresco && sinServidor(err) ? await leer(ruta) : null
         if (!copia) throw err
@@ -130,9 +139,51 @@ function AuthProvider({ children }) {
     [pedir],
   )
 
+  const guardarNombre = useCallback(
+    async (nombre) => {
+      const datos = await pedir('/auth/yo', { method: 'PATCH', body: { nombre } })
+      setUsuaria(datos.usuaria)
+    },
+    [pedir],
+  )
+
+  // El token de antes deja de valer: el servidor manda otro para este dispositivo.
+  const cambiarContrasena = useCallback(
+    async (actual, password) => {
+      const datos = await pedir('/auth/yo/contrasena', { method: 'PUT', body: { actual, password } })
+      localStorage.setItem(CLAVE_TOKEN, datos.token)
+      setToken(datos.token)
+    },
+    [pedir],
+  )
+
   const valor = useMemo(
-    () => ({ usuaria, cargando, iniciarSesion, registrarse, cerrarSesion, pedir, guardarAvatar, guardarPortada }),
-    [usuaria, cargando, iniciarSesion, registrarse, cerrarSesion, pedir, guardarAvatar, guardarPortada],
+    () => ({
+      usuaria,
+      cargando,
+      iniciarSesion,
+      registrarse,
+      restablecer,
+      cerrarSesion,
+      pedir,
+      guardarAvatar,
+      guardarPortada,
+      guardarNombre,
+      cambiarContrasena,
+    }),
+    [
+      usuaria,
+      cargando,
+      iniciarSesion,
+      registrarse,
+      restablecer,
+      cerrarSesion,
+      pedir,
+      guardarAvatar,
+      guardarPortada,
+      guardarNombre,
+      cambiarContrasena,
+    ],
   )
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>

@@ -1,17 +1,26 @@
+import { pool } from '../db.js'
 import { verificarToken } from '../auth/tokens.js'
 import { httpError } from '../httpError.js'
 
-// Exige un JWT válido en la cabecera "Authorization: Bearer <token>".
+// Exige un JWT válido y posterior al último cambio de contraseña en la cabecera "Authorization: Bearer <token>".
 // Deja el id de la usuaria en req.usuariaId.
-export function requiereSesion(req, res, next) {
+export async function requiereSesion(req, res, next) {
   const [tipo, token] = (req.headers.authorization ?? '').split(' ')
   if (tipo !== 'Bearer' || !token) {
     return next(httpError(401, 'Tienes que iniciar sesión'))
   }
+  const caducada = httpError(401, 'La sesión no es válida o ha caducado')
+  let sesion
   try {
-    req.usuariaId = verificarToken(token)
-    next()
+    sesion = verificarToken(token)
   } catch {
-    next(httpError(401, 'La sesión no es válida o ha caducado'))
+    return next(caducada)
   }
+  const { rowCount } = await pool.query('SELECT 1 FROM usuarias WHERE id = $1 AND version_sesion = $2', [
+    sesion.id,
+    sesion.version,
+  ])
+  if (!rowCount) return next(caducada)
+  req.usuariaId = sesion.id
+  next()
 }

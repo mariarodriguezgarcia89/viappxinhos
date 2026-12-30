@@ -62,7 +62,7 @@ App web privada: se entra en cada viaje con una invitación. Está pensada para 
 - **Sin conexión**: el viaje entero, con sus billetes y códigos QR, se guarda en el dispositivo.
 - **Notificaciones** en el móvil con la app cerrada, y en Inicio lo que hizo el resto del grupo.
 - **Fotos** de cada destino y de cada plan, de Wikimedia Commons con su autoría, o una propia.
-- **Tu cuenta es tuya**: se borra desde la propia app.
+- **Tu cuenta es tuya**: cambia tu nombre y tu contraseña, recupérala por correo o borra la cuenta desde la propia app.
 
 **Próximamente:** álbum de fotos y playlist.
 
@@ -76,7 +76,8 @@ App web privada: se entra en cada viaje con una invitación. Está pensada para 
 El modelo de datos está en [docs/modelo-datos.md](docs/modelo-datos.md).
 
 ## 🔒 Seguridad
-- Contraseñas con bcrypt y sesiones con JWT.
+- Contraseñas con bcrypt y sesiones con JWT. Al cambiar la contraseña se cierran las sesiones de los demás dispositivos.
+- Los enlaces para recuperarla caducan en una hora, valen una sola vez y en la base de datos solo está su huella. La respuesta no revela si un email tiene cuenta.
 - Cada petición sobre un viaje comprueba que se participa en él. Desde fuera, un viaje ajeno responde igual que uno que no existe.
 - Datos validados en el servidor con Zod, consultas parametrizadas, helmet, CORS limitado al frontend y límite de intentos en el acceso y en los códigos de invitación.
 
@@ -121,6 +122,7 @@ npm test
 - **Base de datos (Neon):** una rama para producción y otras para desarrollo y tests. Las migraciones se aplican con `npm run migrate:up` apuntando a cada una, y en producción antes de publicar el código que las necesita.
 - **API (Render):** Blueprint con [render.yaml](render.yaml). En el panel se rellenan `DATABASE_URL` y `CORS_ORIGIN` (la dirección de la web); `JWT_SECRET` se genera solo.
 - **Notificaciones:** en Render, `VAPID_PUBLICA` y `VAPID_PRIVADA` (se crean con `npx web-push generate-vapid-keys`). Render genera `CRON_SECRET`; hay que copiarlo a los secretos de GitHub Actions para que `recordatorios.yml` avise cada día de los plazos de cancelación. Sin las claves, la app funciona igual y no las ofrece.
+- **Correos (recuperar la contraseña):** en Render, `BREVO_API_KEY` y `CORREO_REMITENTE` (un remitente verificado en Brevo). Sin ellos, la app funciona igual y avisa de que no puede mandar el correo.
 - **Web (Vercel):** carpeta raíz `frontend` y `VITE_API_URL` con la dirección de la API. `VITE_RESPONSABLE` y `VITE_CONTACTO_EMAIL` rellenan el aviso legal y la política de privacidad.
 
 Vercel y Render despliegan solos cada cambio que llega a `main`.
