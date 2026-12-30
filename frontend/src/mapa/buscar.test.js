@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { esLaCalle, limpiar } from './buscar.js'
+import { elegirCiudad, esLaCalle, limpiar } from './buscar.js'
 
 describe('limpiar', () => {
   it.each([
@@ -24,4 +24,24 @@ it('con número de calle, solo vale si es esa calle', () => {
   expect(esLaCalle('Rua das Flores 12', { street: 'Rua das Flores' })).toBe(true)
   expect(esLaCalle('Rua Inventada 12, 4000-000', { street: 'Rua do Campo' })).toBe(false)
   expect(esLaCalle('Catedral', { name: 'Sé do Porto' })).toBe(true)
+})
+
+describe('elegirCiudad', () => {
+  const sitio = (name, country, country_code, population, resto) => ({ name, country, country_code, population, feature_code: 'PPL', ...resto })
+  const cordobas = [sitio('Córdoba', 'Argentina', 'AR', 2106734), sitio('Córdoba', 'España', 'ES', 325708)]
+  const napoles = [sitio('Napoles', 'Filipinas', 'PH', 5440), sitio('Nápoles', 'Italia', 'IT', 909048), sitio('Nápoles', 'México', 'MX', 13)]
+
+  it.each([
+    ['Nápoles, Italia', napoles, 'IT'],
+    ['napoles', napoles, 'IT'],
+    ['Nápoles, México', napoles, 'MX'],
+    ['Córdoba', cordobas, 'ES'],
+    ['Córdoba, Argentina', cordobas, 'AR'],
+  ])('%s', (texto, resultados, pais) => expect(elegirCiudad(resultados, texto).country_code).toBe(pais))
+
+  it('entiende la provincia, y no coge países ni sitios de otro lado', () => {
+    expect(elegirCiudad([sitio('Vigo', 'España', 'ES', 293642, { admin2: 'Provincia de Pontevedra' })], 'Vigo, Pontevedra')).toBeTruthy()
+    expect(elegirCiudad(cordobas, 'Córdoba, Francia')).toBe(null)
+    expect(elegirCiudad([sitio('Rumanía', 'Rumanía', 'RO', 19020271, { feature_code: 'PCLI' })], 'Rumanía')).toBe(null)
+  })
 })
