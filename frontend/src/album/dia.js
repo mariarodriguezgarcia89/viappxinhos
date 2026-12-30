@@ -54,7 +54,8 @@ export function porDias(viaje, fotos) {
   }
   return grupos
 }
-function tituloDelDia(viaje, dia) {
+
+export function tituloDelDia(viaje, dia) {
   const numero = numeroDeDia(viaje, dia)
   if (numero) return `Día ${numero}`
   return dia < viaje.fecha_inicio ? 'Antes del viaje' : 'A la vuelta'

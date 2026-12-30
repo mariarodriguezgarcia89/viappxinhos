@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { sacar, seComparte } from '../compartir.js'
 import Icono from '../components/Icono.jsx'
+import { cargarLetras } from '../dibujo/papel.js'
 import { rango } from '../viajes/fechas.js'
-import { ALTO, ANCHO, cargarLetras, pintarDiploma } from './diploma.js'
+import { ALTO, ANCHO, pintarDiploma } from './diploma.js'
 
 const lista = new Intl.ListFormat('es')
 
@@ -28,19 +30,6 @@ function Diploma({ premio, ganan, votos, viaje, onCerrar }) {
     }
   }, [premio, ganan, viaje])
 
-  const seComparte = Boolean(imagen && navigator.canShare?.({ files: [imagen] }))
-  function sacar() {
-    if (seComparte) {
-      navigator.share({ files: [imagen] }).catch(() => {}) // se ha cancelado
-      return
-    }
-    const enlace = document.createElement('a')
-    enlace.href = URL.createObjectURL(imagen)
-    enlace.download = imagen.name
-    enlace.click()
-    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000)
-  }
-
   return (
     <dialog ref={dialogo} className="diploma" aria-label={premio.nombre} onClose={onCerrar}>
       <canvas
@@ -58,9 +47,9 @@ function Diploma({ premio, ganan, votos, viaje, onCerrar }) {
         <button type="button" className="secundario" onClick={() => dialogo.current.close()}>
           Cerrar
         </button>
-        <button type="button" disabled={!imagen} onClick={sacar}>
+        <button type="button" disabled={!imagen} onClick={() => sacar(imagen)}>
           <Icono nombre="compartir" />
-          {seComparte ? 'Compartir' : 'Descargar'}
+          {seComparte(imagen) ? 'Compartir' : 'Descargar'}
         </button>
       </div>
     </dialog>

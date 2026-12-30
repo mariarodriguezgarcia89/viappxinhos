@@ -9,14 +9,3 @@ export const PREMIOS = [
   { id: 'ronda', nombre: 'La última ronda', motivo: 'Por no querer irse nunca a dormir', icono: 'noche', color: '#43386b' },
   { id: 'alma', nombre: 'El alma del viaje', motivo: 'Porque sin esta persona no habría sido igual', icono: 'estrella', color: '#8a6d00' },
 ]
-
-// Parte un texto en líneas que quepan. 'mide' devuelve el ancho de un texto.
-export function enLineas(texto, ancho, mide) {
-  const lineas = []
-  for (const palabra of texto.split(/\s+/).filter(Boolean)) {
-    const junta = lineas.length ? `${lineas.at(-1)} ${palabra}` : palabra
-    if (lineas.length && mide(junta) <= ancho) lineas[lineas.length - 1] = junta
-    else lineas.push(palabra)
-  }
-  return lineas
-}
